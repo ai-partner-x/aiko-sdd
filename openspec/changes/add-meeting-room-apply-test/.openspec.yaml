@@ -1,0 +1,8 @@
+schema: test-driven
+change-type: s
+scale: small
+status: ready-to-archive
+summary: 会议室预订意图测试包(s 档,含 test-cases + test-evidence)
+references:
+  - openspec/changes/add-meeting-room-apply-pm/acceptance.md
+  - openspec/changes/add-meeting-room-apply/specs/nlp-command-intake/spec.md

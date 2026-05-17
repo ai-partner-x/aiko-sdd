@@ -1,0 +1,108 @@
+name: spec-driven-tech
+version: 1
+description: |
+  开发层 TECH 档(工程主导变更)。产出 adr + design + tasks 三件,跳过 proposal / specs。
+  适用: 重构 / 性能优化 / 依赖升级 / 安全补丁 / 基建迁移,不改外部行为契约。
+  上游 PM 默认全跳;若改动会影响外部可观测行为则触发式必填 acceptance.md(对账门禁)。
+  约束: 严禁改 spec 行为。任何让 PM 制品发生变更的改动都不属于 tech,必须用 m / l 档。
+  详见 docs/agile-tiers.md。
+
+# 适用 change-type: tech
+# 本档独有 adr 制品(架构决策),取代了 proposal 的「为什么」职能。
+# 工程主导,产品视角制品默认全跳;架构必填 adr,architecture / quality-attributes 选填。
+
+artifacts:
+  - id: adr
+    generates: adr.md
+    description: 工程决策记录(为什么改、候选方案、选择理由、后果)
+    template: adr.md
+    instruction: |
+      编写 adr.md。本档位无 proposal,adr 承担「为什么改」+「选了哪个方案」的双重职能。
+
+      四段式(每条 ADR 必填):
+      - **Context**: 背景、约束、触发原因(性能瓶颈数据 / 安全 CVE 编号 / 升级强制截止日)。
+      - **Options**: 候选方案 ≥ 2 个,每个含优缺点、成本估算、风险。
+      - **Decision**: 选定方案 + 理由。
+      - **Consequences**: 正面 / 负面后果、对现有系统的影响、后续动作。
+
+      ID 规范:
+      - ADR-* 三位数序号,与 arch-driven 主档 ADR 共享 ID 空间(顺序衔接,不重复)。
+      - status: proposed | accepted | deprecated | superseded
+      - superseded 时必填 superseded-by: ADR-XXX。
+
+      tech 档典型触发:
+      - 依赖库升级(Spring Boot 主版本、Java 主版本、Python 主版本)
+      - 模型版本切换(Qwen-7B → Qwen-14B)
+      - 存储方案切换(自部署 Milvus → 升级版本)
+      - 性能优化方案选型(异步队列 / 缓存层 / 索引重建)
+      - 安全补丁选型(零停机 vs 滚动重启)
+
+      与 arch-driven 主档 ADR 的关系:
+      - arch-driven 是产品上线前的全局架构决策。
+      - tech 档的 ADR 是上线后日常工程决策。
+      - 两者 ID 空间共享(防止冲突),但归属 change 不同。
+
+      AGENTS.md 守门:
+      - 不允许引入公网 LLM / API / SaaS 选项。
+      - 升级方案必须含降级 / 回滚预案(写在 Consequences)。
+    requires: []
+
+  - id: design
+    generates: design.md
+    description: 技术实施设计(怎么改、数据流、迁移步骤、回滚预案)
+    template: design.md
+    instruction: |
+      编写 design.md。本档位是工程主导,无 spec,design 直接承载「怎么改」。
+
+      章节(全部必填):
+      - **Context**: 引用 adr.md 的 Context,不重写。
+      - **架构引用**: 引用主档 architecture.md ARCH- / 现有 ADR-,声明本次改动落在哪一层。
+      - **实施方案**: 步骤化,含数据流图(mermaid)、状态机变化(若适用)、关键代码路径。
+      - **迁移与回滚**:
+        - 迁移步骤(灰度计划 / 数据迁移 SQL / 配置切换)
+        - 回滚步骤(可执行,与迁移对称)
+        - 回滚验证标准(怎么确认回滚成功)
+      - **可观测性**: 新增指标 / 日志 / 告警(traceId 必含)。
+      - **AGENTS.md 自检**: 不调用公网 / 不破坏 AI 降级 / enterprise-internal-only。
+
+      tech 档独有要求:
+      - 必含「兼容性矩阵」: 升级前后版本 × 关键依赖 × 关键 API,显式标注 break / compat。
+      - 必含「风险时间窗」: 在哪个时间段执行(业务低峰 / 维护窗口)。
+      - 必含「演练记录链接」: stage / pre-prod 演练日期 + 结果。
+
+      禁止:
+      - 在本文写需求(那是 PM 的事,tech 档不该有需求改动)。
+      - 在本文写 capability 行为契约(那是 spec.md,tech 档不应改 spec)。
+    requires:
+      - adr
+
+  - id: tasks
+    generates: tasks.md
+    description: 实施清单(含演练、灰度、回滚验证)
+    template: tasks.md
+    instruction: |
+      编写 tasks.md。tech 档的 tasks 必须含运维演练与回滚演练步骤。
+
+      必填章节:
+      - **1. 演练**: stage / pre-prod 演练任务(必须先于生产)。
+      - **2. 实施**: 生产改动任务,按灰度顺序排列。
+      - **3. 验证**: 引用 design.md 的回滚验证标准 + 兼容性矩阵。
+      - **4. AI 降级验证**(若涉及 AI 模型 / 服务): fallback 路径仍可用。
+      - **5. 回滚**: 与 design.md 回滚步骤一一对应。
+
+      AGENTS.md 守门:
+      - 任何 AI 服务调用必须验证超时 + 熔断仍生效(默认 5s)。
+      - 升级如涉及 GPU / Milvus,必须先备份。
+      - 回滚步骤必须真实演练过,不能纸上谈兵。
+
+      引用上游:
+      - 任务前置注释引用 ADR-* 的 Decision。
+    requires:
+      - design
+
+apply:
+  requires: [tasks]
+  tracks: tasks.md
+  instruction: |
+    tech 档:架构 + 开发 review 通过后 /opsx:apply。
+    生产实施前必须完成 stage 演练并附演练记录。

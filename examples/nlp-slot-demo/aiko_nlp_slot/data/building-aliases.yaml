@@ -1,0 +1,29 @@
+# 楼栋别名词典(对应 GLOSS-001 / GLOSS-002 等)
+# 由 add-nlp-intent-slot-pm/glossary.md 派生
+#
+# 格式:
+#   - id: GLOSS-001
+#     standard: 北京大厦      # 标准名
+#     aliases:
+#       - 总部楼               # 用户可能用的别称
+#       - 主楼
+#
+# 字符串统一存为 NFC 形式(由代码归一化后再写入)
+# 用户输入也会归一化后再匹配
+
+buildings:
+  - id: GLOSS-001
+    standard: 北京大厦
+    aliases:
+      - 总部楼
+      - 主楼
+      - 总部大厦
+  - id: GLOSS-002
+    standard: 上海中心
+    aliases:
+      - 上海楼
+      - 上海塔
+  - id: GLOSS-003
+    standard: 深圳大厦
+    aliases:
+      - 南山楼

@@ -1,0 +1,28 @@
+{
+  "total": 30,
+  "correct": 30,
+  "slot_building_extraction_accuracy": 1.0,
+  "per_subset": {
+    "standard": {
+      "total": 15,
+      "correct": 15,
+      "accuracy": 1.0
+    },
+    "alias": {
+      "total": 8,
+      "correct": 8,
+      "accuracy": 1.0
+    },
+    "fallback": {
+      "total": 7,
+      "correct": 7,
+      "accuracy": 1.0
+    }
+  },
+  "failures": [],
+  "target": ">= 0.92",
+  "timestamp_utc": "2026-05-17T04:02:30+00:00",
+  "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+}
+
+VERDICT: PASS(>= 0.92 target)

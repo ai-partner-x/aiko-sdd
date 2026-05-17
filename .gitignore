@@ -1,0 +1,29 @@
+# macOS / 编辑器
+.DS_Store
+*.swp
+*.swo
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OpenSpec Aiko 本地化副本的产物(由 ./scripts/bootstrap-openspec.sh 构建)
+# 仅 vendor 源码到仓库,产物 (node_modules / dist) 不签入。
+tools/openspec-aiko/node_modules/
+tools/openspec-aiko/dist/
+tools/openspec-aiko/*.tgz
+
+# CI artifact
+openspec-validate-report/
+
+# 临时
+*.tmp
+*.bak
+*.bak.*
+
+# Python demo(examples/nlp-slot-demo)
+examples/**/.venv/
+examples/**/__pycache__/
+examples/**/.pytest_cache/
+examples/**/*.egg-info/

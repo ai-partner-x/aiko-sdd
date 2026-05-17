@@ -1,0 +1,8 @@
+schema: test-driven
+change-type: s
+scale: small
+status: ready-to-archive
+summary: 给 NLP 楼栋槽位识别的测试设计(s 档测试层 1-2 件)
+references:
+  - openspec/changes/add-nlp-intent-slot-pm/acceptance.md
+  - openspec/changes/add-nlp-intent-slot/specs/nlp-command-intake/spec.md

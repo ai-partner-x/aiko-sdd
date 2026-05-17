@@ -1,0 +1,351 @@
+/**
+ * Aiko 扩展层公共入口。
+ *
+ * @compat OpenSpec 1.3.x
+ *
+ * 本模块暴露给 OpenSpec 原文件调用的稳定 API:
+ *   - AikoChangeMetadataSchema / AikoChangeMetadata  扩展后的 metadata zod schema
+ *   - readAikoChangeMetadataLoose                   读取 .openspec.yaml 但不抛错(用于 validate hook)
+ *   - applyAikoChangeDirRules                       校验单个 change 目录
+ *   - isAikoEnabled                                 项目是否启用 Aiko 扩展(由 config.yaml: aiko.enabled 控制)
+ *
+ * 设计原则:
+ *   - Fail-soft: 任何 Aiko 校验崩溃必须返回空数组而不是抛错,以避免阻塞 OpenSpec 原校验。
+ *   - Opt-in: Aiko 扩展默认关闭,需要项目显式在 config.yaml 中启用,以保持向后兼容。
+ *   - 调用方负责用 try-catch 包裹本模块导出的函数(详见 // AIKO-PATCH: 注释)。
+ */
+
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { parse as parseYaml } from 'yaml';
+
+import type { ValidationIssue } from '../core/validation/types.js';
+
+import {
+  AikoChangeMetadataSchema,
+  type AikoChangeMetadata,
+  type AikoChangeTypeValue,
+  type AikoScaleValue,
+} from './change-metadata.aiko.js';
+import { AIKO_MESSAGES } from './messages.js';
+import { VALIDATORS } from './registry.js';
+import {
+  getEnabledValidatorIds,
+  safeRunValidator,
+  type ValidatorContext,
+} from './validator-types.js';
+
+// ── Re-exports(供 OpenSpec 原文件 import) ──────────────────────
+export {
+  AikoChangeMetadataSchema,
+  AikoChangeType,
+  AikoScale,
+  type AikoChangeMetadata,
+  type AikoChangeTypeValue,
+  type AikoScaleValue,
+} from './change-metadata.aiko.js';
+export {
+  TIER_MATRIX,
+  getTierRule,
+  listArtifactsByRule,
+  type ChangeType,
+  type TierRule,
+} from './tier-matrix.js';
+export { validateMatrixCompliance } from './matrix-validator.js';
+export { AIKO_MESSAGES } from './messages.js';
+// Validator Registry 公共 API(供单元测试 / debug 工具使用):
+export { VALIDATORS } from './registry.js';
+export {
+  type AikoValidator,
+  type ValidatorContext,
+  safeRunValidator,
+  getEnabledValidatorIds,
+} from './validator-types.js';
+
+// ── Opt-in 开关(向后兼容) ────────────────────────────────────────
+
+/**
+ * 检测项目是否启用 Aiko 扩展。
+ *
+ * 启用条件(任一满足):
+ *   1. openspec/config.yaml 含 aiko.enabled: true
+ *   2. openspec/config.yaml 含顶层字段 aiko: true
+ *   3. 环境变量 AIKO_OPENSPEC_ENABLED=1 或 true
+ *
+ * 默认: 不启用(保持 OpenSpec 原行为,确保向后兼容)。
+ *
+ * @param projectRoot 项目根目录(含 openspec/ 子目录的路径)
+ */
+export function isAikoEnabled(projectRoot: string): boolean {
+  // 1. 环境变量(优先)
+  const env = process.env.AIKO_OPENSPEC_ENABLED;
+  if (env === '1' || env === 'true') return true;
+  if (env === '0' || env === 'false') return false;
+
+  // 2. 项目 config.yaml
+  const configPath = path.join(projectRoot, 'openspec', 'config.yaml');
+  const configPathYml = path.join(projectRoot, 'openspec', 'config.yml');
+  const cfgFile = fs.existsSync(configPath) ? configPath : (fs.existsSync(configPathYml) ? configPathYml : null);
+  if (!cfgFile) return false;
+
+  try {
+    const raw = parseYaml(fs.readFileSync(cfgFile, 'utf-8')) as Record<string, unknown> | null;
+    if (!raw || typeof raw !== 'object') return false;
+
+    // 顶层字段 aiko: true(简化形式)
+    if (raw.aiko === true) return true;
+
+    // aiko.enabled: true(标准形式)
+    const aiko = raw.aiko;
+    if (aiko && typeof aiko === 'object' && (aiko as { enabled?: unknown }).enabled === true) {
+      return true;
+    }
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
+// ── 默认值推导 ────────────────────────────────────────────────────
+
+/**
+ * Aiko 自定义 schema 是否要求 spec delta?
+ *
+ * spec-driven-* 系列必须有 spec delta(开发层契约)。
+ * pm-driven / arch-driven / test-driven 不写 spec,因此不应该被 OpenSpec 原 "No deltas found" 错误阻塞。
+ */
+export function schemaRequiresDelta(schemaName: string): boolean {
+  if (schemaName.startsWith('spec-driven')) return true;
+  // 其他 Aiko schema(pm/arch/test)与未知 schema 默认 false
+  if (schemaName === 'pm-driven' || schemaName === 'arch-driven' || schemaName === 'test-driven') {
+    return false;
+  }
+  // 未知 schema(用户自定义 fork)按 OpenSpec 默认行为(true,要求 delta)
+  return true;
+}
+
+/**
+ * 过滤 OpenSpec 原 delta 校验产生的"No deltas found"错误。
+ *
+ * 用于 pm-driven / arch-driven / test-driven 等不产出 spec delta 的 schema。
+ * 这些 schema 的 change 应该跑 Aiko 矩阵校验,而不是 OpenSpec 原 delta 校验。
+ */
+export function filterDeltaErrors(issues: ValidationIssue[]): ValidationIssue[] {
+  return issues.filter((issue) => {
+    if (issue.level !== 'ERROR') return true;
+    // OpenSpec 原 delta 缺失错误的 message 关键字
+    const msg = issue.message;
+    if (msg.includes('Change must have at least one delta')) return false;
+    if (msg.includes('No delta sections found')) return false;
+    return true;
+  });
+}
+
+/**
+ * 从 schema 名推导 Aiko change-type。
+ *
+ * 规则:
+ *   - spec-driven-<X>  → <X>(若 X ∈ {xs, s, tech, m, l})
+ *   - 其他(pm-driven / arch-driven / test-driven / spec-driven / 任意 fork) → 'm'(标准档)
+ */
+export function inferChangeTypeFromSchema(schemaName: string): AikoChangeTypeValue {
+  const match = schemaName.match(/^spec-driven-(xs|s|tech|m|l)$/);
+  if (match) {
+    return match[1] as AikoChangeTypeValue;
+  }
+  return 'm';
+}
+
+/**
+ * 从 change-type 推导默认 scale。
+ *
+ * 规则:
+ *   xs    → small
+ *   s     → small
+ *   tech  → small
+ *   m     → medium(默认)
+ *   l     → large
+ */
+export function inferScaleFromChangeType(changeType: AikoChangeTypeValue): AikoScaleValue {
+  switch (changeType) {
+    case 'xs':
+    case 's':
+    case 'tech':
+      return 'small';
+    case 'l':
+      return 'large';
+    case 'm':
+    default:
+      return 'medium';
+  }
+}
+
+/**
+ * 推导 Aiko metadata 字段默认值。
+ *
+ * 给 createChange 等创建场景调用,确保新 change 一开始就具备 Aiko 硬约束所需字段。
+ *
+ * @param schemaName  当前选择的 schema 名
+ * @param overrides   显式传入的字段(优先于推导)
+ */
+export function inferAikoMetadataDefaults(
+  schemaName: string,
+  overrides: { changeType?: AikoChangeTypeValue; scale?: AikoScaleValue } = {}
+): { changeType: AikoChangeTypeValue; scale: AikoScaleValue } {
+  const changeType = overrides.changeType ?? inferChangeTypeFromSchema(schemaName);
+  const scale = overrides.scale ?? inferScaleFromChangeType(changeType);
+  return { changeType, scale };
+}
+
+// ── 内部 helper ──────────────────────────────────────────────────
+
+const METADATA_FILENAME = '.openspec.yaml';
+
+/**
+ * 宽松读取 change 目录下的 .openspec.yaml,只返回 zod parse 成功的部分。
+ *
+ * 与 src/utils/change-metadata.ts:readChangeMetadata 不同,本函数:
+ *   - 不抛错,任何失败都返回 null
+ *   - 不校验 schema 是否存在(避免与 OpenSpec 自己的 schema 校验重复报错)
+ *
+ * 用于 validate 命令的 hook 场景(在 OpenSpec 原校验完成后再补 Aiko 校验)。
+ */
+export function readAikoChangeMetadataLoose(changeDir: string): AikoChangeMetadata | null {
+  const metaPath = path.join(changeDir, METADATA_FILENAME);
+  if (!fs.existsSync(metaPath)) return null;
+
+  let raw: unknown;
+  try {
+    const content = fs.readFileSync(metaPath, 'utf-8');
+    raw = parseYaml(content);
+  } catch {
+    return null;
+  }
+
+  const parsed = AikoChangeMetadataSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  return parsed.data;
+}
+
+/**
+ * 仅读取 schema 字段(不做 Aiko 严格校验)。
+ *
+ * 用于 delta 过滤判断: 即使 .openspec.yaml 缺少 change-type 等 Aiko 必填字段,
+ * 仍能根据 schema 名决定要不要过滤 OpenSpec 原 delta 错误。
+ */
+export function readSchemaFromMetadata(changeDir: string): string | null {
+  const metaPath = path.join(changeDir, METADATA_FILENAME);
+  if (!fs.existsSync(metaPath)) return null;
+
+  try {
+    const content = fs.readFileSync(metaPath, 'utf-8');
+    const raw = parseYaml(content) as { schema?: unknown } | null;
+    if (raw && typeof raw.schema === 'string' && raw.schema.length > 0) {
+      return raw.schema;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+/**
+ * 当 .openspec.yaml 完全缺失或无法读取时,如何报告?
+ *
+ * 业务约束: AGENTS.md §0 要求所有 change 必须显式声明 change-type。
+ *           因此 .openspec.yaml 缺失即视为违反硬约束,返回 ERROR。
+ */
+function reportMissingMetadata(changeDir: string): ValidationIssue[] {
+  const metaPath = path.join(changeDir, METADATA_FILENAME);
+
+  if (!fs.existsSync(metaPath)) {
+    return [
+      {
+        level: 'ERROR',
+        path: METADATA_FILENAME,
+        message: `${METADATA_FILENAME} 缺失。${AIKO_MESSAGES.CHANGE_TYPE_REQUIRED}`,
+      },
+    ];
+  }
+
+  // 文件存在但 zod 校验失败,跑一次严格 parse 拿到详细错误
+  let raw: unknown;
+  try {
+    const content = fs.readFileSync(metaPath, 'utf-8');
+    raw = parseYaml(content);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return [
+      {
+        level: 'ERROR',
+        path: METADATA_FILENAME,
+        message: `${METADATA_FILENAME} YAML 解析失败: ${msg}`,
+      },
+    ];
+  }
+
+  const parsed = AikoChangeMetadataSchema.safeParse(raw);
+  if (parsed.success) return [];
+
+  return parsed.error.issues.map((issue) => ({
+    level: 'ERROR' as const,
+    path: METADATA_FILENAME + (issue.path.length ? `:${issue.path.join('.')}` : ''),
+    message: issue.message,
+  }));
+}
+
+/**
+ * Aiko 单 change 目录扩展校验入口。
+ *
+ * 调用方(例如 validate 命令)在 OpenSpec 原校验完成后调用本函数补充 Aiko 校验。
+ *
+ * 工作流程:
+ *   1. 读取 + zod 校验 .openspec.yaml,失败直接返回 metadata 错误(门禁式)。
+ *   2. 组装 ValidatorContext,遍历 VALIDATORS 逐个运行。
+ *   3. 单个 Validator 抛错被 safeRunValidator 转成 issue,不影响其他 Validator。
+ *
+ * 启用 / 禁用单个 Validator:
+ *   - 环境变量 AIKO_VALIDATORS=matrix,trace 仅运行指定 Validator。
+ *   - Validator 自身的 enabled() 钩子按 ctx 判断是否运行。
+ *
+ * Fail-soft 保证:
+ *   - 本函数不抛错,任何内部异常都转成 ERROR 级 issue 返回。
+ *   - 调用方仍应用 try-catch 包裹以保证最严格的隔离。
+ *
+ * @param changeDir   change 目录绝对路径
+ * @param projectRoot 项目根目录(可选,用于跨 change 引用类校验)
+ * @returns           校验问题列表(可能为空)
+ */
+export function applyAikoChangeDirRules(
+  changeDir: string,
+  projectRoot?: string
+): ValidationIssue[] {
+  try {
+    // 1. 门禁: .openspec.yaml 必须存在且字段合法
+    const metadata = readAikoChangeMetadataLoose(changeDir);
+    if (!metadata) {
+      return reportMissingMetadata(changeDir);
+    }
+
+    // 2. 组装上下文,跑全部已注册 Validator
+    const ctx: ValidatorContext = { changeDir, projectRoot, metadata };
+    const allowedIds = getEnabledValidatorIds();
+    const issues: ValidationIssue[] = [];
+
+    for (const validator of VALIDATORS) {
+      if (allowedIds && !allowedIds.has(validator.id)) continue;
+      issues.push(...safeRunValidator(validator, ctx));
+    }
+
+    return issues;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return [
+      {
+        level: 'ERROR',
+        path: 'aiko-extension',
+        message: `Aiko 扩展校验内部错误: ${msg}`,
+      },
+    ];
+  }
+}

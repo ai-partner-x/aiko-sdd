@@ -1,0 +1,9 @@
+schema: spec-driven-s
+change-type: s
+scale: small
+status: ready-to-archive
+summary: 给 NLP 意图识别加楼栋筛选槽位的工程实现(s 档开发层 3 件套)
+references:
+  - openspec/changes/add-nlp-intent-slot-pm/requirements.md#REQ-FN-NLP-010
+  - openspec/changes/add-nlp-intent-slot-pm/acceptance.md#ACC-NLP-SLOT-BUILDING
+  - openspec/changes/add-nlp-intent-slot-pm/acceptance.md#ACC-NLP-SLOT-FALLBACK

@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.0.3, pluggy-1.6.0
+rootdir: /Users/moyin/Documents/code/local/ai/aiko-sdd/examples/nlp-slot-demo
+configfile: pyproject.toml
+testpaths: tests
+collected 13 items
+
+tests/test_extract_building.py .............                             [100%]
+
+============================== 13 passed in 0.01s ==============================

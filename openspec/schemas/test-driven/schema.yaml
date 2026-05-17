@@ -1,0 +1,87 @@
+name: test-driven
+version: 2
+description: |
+  测试工作流。产出测试包: test-cases / test-evidence。
+  上游: pm-driven (acceptance) + spec-driven-* 5 档变体 (specs)。
+  约束: docs/single-source-of-truth.md (test-cases 必须 trace 到 ACC-*/spec scenario,
+  不允许自己定义新需求)。
+  change-type 分档(docs/agile-tiers.md): xs / s / tech / m / l 决定本 schema 哪些制品启用。
+
+# change-type 矩阵(详见 docs/agile-tiers.md):
+#   xs   全部测试制品跳过(自测 + PR review 即可)
+#   s    test-cases 必填; test-evidence 选填
+#   tech test-cases 必填(必须含回滚演练 + 兼容性矩阵用例); test-evidence 选填
+#   m    test-cases + test-evidence 必填
+#   l    test-cases + test-evidence 必填,且 test-evidence 必须含 7 天观察窗证据
+#
+# AI 起草协议: 起草前必须读 .openspec.yaml 的 change-type 字段,按矩阵决定启用 / 跳过。
+
+artifacts:
+  - id: test-cases
+    generates: test-cases.md
+    description: 测试用例总表 (每条 trace 到 ACC-* 或 spec scenario)
+    template: test-cases.md
+    instruction: |
+      编写 test-cases.md。本文是测试设计层 SSoT。
+
+      原则:
+      - 每条 TC-* 必须 trace 到一条 ACC-* 或一条 spec scenario,不允许游离用例。
+      - 不重新定义需求或验收 (那是 PM 的事)。
+      - 输入数据集、预期输出、验证方法必填。
+      - 测试脚本路径必填 (可以是占位 TBD,但必须显式声明)。
+      - 用例覆盖必须包含 happy path + fallback/error path (与 spec scenario 对称)。
+      - AI 类用例必须含降级路径用例 (与 ACC-*-FALLBACK 对齐)。
+
+      ID 规范:
+      - TC-<DOMAIN>-<NNN>,例 TC-NLP-001 / TC-NLP-002 / TC-REC-010。
+      - 一经 approved 不可改名,只能 deprecated + 新 ID。
+
+      用例类型 (type 字段):
+      - unit / integration / e2e / performance / accuracy / security / fallback
+
+      与 acceptance.md 的差别:
+      - acceptance.md: predicate 形式的"什么算通过"(WHAT)。
+      - test-cases.md: 具体步骤的"怎么验证"(HOW)。
+      - 一条 ACC-* 可对应多条 TC-*。
+
+      禁止:
+      - 在 test-cases.md 中重写 ACC-* predicate (直接引用 ID)。
+      - 用例中含具体期望数值但无 ACC-* 来源 (违反 SSoT)。
+
+      change-type 适配:
+      - xs: 跳过本制品(自测 + PR review 即可)。
+      - s:  必填,最小集为 happy + fallback 各一条。
+      - tech: 必填,必须含回滚演练用例 + 兼容性矩阵用例。
+      - m / l: 必填,完整覆盖全 5 类 scenario(happy / fallback / 性能 / 边界 / 失败模式)。
+    requires: []
+
+  - id: test-evidence
+    generates: test-evidence.md
+    description: 测试证据总账 (每条 ACC-* 的实测值与通过状态)
+    template: test-evidence.md
+    instruction: |
+      编写 test-evidence.md。本文是验收门禁的实测对账表,归档时是"系统已达标"的证据。
+
+      原则:
+      - 每条 ACC-* (来自 acceptance.md) 必须有对应证据条目。
+      - 每条证据必填: 实测值、通过/失败、证据文件路径、跑测日期、跑测人。
+      - 证据文件 (json/log/截图) 必须可追溯到具体 commit / build。
+      - 失败的 ACC-* 必须填阻塞原因,且 change 不允许归档。
+      - 性能/准确率类必须附原始 metric 数据 (jsonl/csv) 链接。
+
+      与 test-cases.md 的差别:
+      - test-cases.md: 设计层"打算怎么测"。
+      - test-evidence.md: 执行层"实际测出来什么"。
+      - 一条 TC-* 跑 N 次,会在 evidence 里出现 N 条记录。
+
+      归档前检查:
+      - 所有 ACC-* status == pass。
+      - 任何 fail 必须有变更单批准例外。
+
+      change-type 适配:
+      - xs: 跳过本制品。
+      - s / tech: 选填(scale: small 可省, scale: medium+ 必填)。
+      - m: 必填。
+      - l: 必填,且必须含 7 天观察窗证据(对应 spec-driven-l tasks §10)。
+    requires:
+      - test-cases

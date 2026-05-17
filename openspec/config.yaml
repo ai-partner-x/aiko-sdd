@@ -1,0 +1,179 @@
+schema: spec-driven-m
+
+# AIKO-PATCH: 启用 Aiko 扩展硬约束(change-type 必填、19×5 矩阵、schema 后缀一致等)。
+# 详见 OpenSpec-1.3.1/src/aiko/README.md 与 docs/agile-tiers.md。
+aiko:
+  enabled: true
+
+# 多 schema 协作约定 (docs/lifecycle.md, docs/agile-tiers.md):
+# - pm-driven         : 产品经理需求层 10 制品(按 change-type 启用)
+# - arch-driven       : 架构设计层 3 制品(按 change-type 启用)
+# - spec-driven-xs    : 开发层 XS 档(仅 tasks)
+# - spec-driven-s     : 开发层 S 档(proposal + specs + tasks)
+# - spec-driven-tech  : 开发层 TECH 档(adr + design + tasks)
+# - spec-driven-m     : 开发层 M 档(proposal + specs + design + tasks,默认)
+# - spec-driven-l     : 开发层 L 档(同 M 但 instruction 更严格)
+# - test-driven       : 测试验证层 2 制品(按 change-type 启用)
+#
+# change-type 决定写哪些制品(文件级开关):
+#   xs   极小变更      仅 tasks                                       1 件
+#   s    小型变更      6 件最小集(PM 3 + 开发 3),触发可补            6-9 件
+#   tech 工程主导      4 件(开发 3 + 架构 ADR),无产品需求             4-7 件
+#   m    中型变更      15 件(标准档,跨子模块)                        15-18 件
+#   l    战略级变更    19 件(全套,跨业务线)                          19 件
+#
+# scale 决定每个制品填多少字段(字段级开关):
+#   small / medium / large 见 docs/requirements-package-principles.md P11
+#
+# 每个 change 必须在 .openspec.yaml 声明:
+#   schema: spec-driven-<档位>     # 对应开发层
+#   change-type: <xs|s|tech|m|l>   # 对应整体档位
+#   scale: <small|medium|large>    # 对应字段填充程度
+
+context: |
+  Project: AI 与数据智能协同的智能空间管理系统。
+  所有角色都在 OpenSpec 中编写标准制品(PM 10 + 架构 3 + 开发 4 + 测试 2 共 19 个)。
+  实际写哪些制品由 change 的 change-type 决定(xs/s/tech/m/l 五档,docs/agile-tiers.md)。
+  当前主流程只包含四角色标准制品定义,不包含外部文档蒸馏。
+  Use OpenSpec changes before implementation. Do not write application code without openspec/changes/<name>/ artifacts.
+  AI capabilities must include manual degradation, no public LLM/API/SaaS calls, enterprise-network-only model/data handling, traceId, audit, retry, and observability.
+  AGENTS.md 硬约束在任何档位都不可省;若档位不含相关容器制品,字段必须就近塞到现有制品。
+  SSoT 约定: 产品愿景只在 vision.md 定义; 用户故事只在 stories.md 定义; 功能需求只在 requirements.md 定义;
+  非功能只在 nfr.md 定义; 验收门禁只在 acceptance.md 定义; 产品设计约束只在 product-design.md 定义;
+  假设依赖风险只在 risks.md 定义; 上线运营只在 rollout.md 定义; 术语只在 glossary.md 定义;
+  AI 详细方案只在 ai-spec.md 定义。架构只在 arch-driven 产物中定义;
+  开发制品 (proposal/specs/design/tasks) 引用上游 ID 不重写内容; 测试制品引用 ACC-*/spec scenario 不游离。
+
+# rules 段按 artifact ID 索引,OpenSpec 自动按当前 change 的 schema 过滤注入。
+# 一份 config 覆盖当前 8 套 schema(pm-driven + arch-driven + 5 档 spec-driven-* + test-driven)。
+rules:
+  # ── pm-driven (需求层 10 制品,按 change-type 启用) ────────────────────
+  vision:
+    - 唯一定义"为什么做 / 给谁 / 做什么范围 / 什么时候发"。
+    - 必填 VISION-* 问题陈述、GOAL-* 北极星指标、PERSONA-* 主 persona、SCOPE-* In/Out-of-Scope。
+    - GOAL-* 必须可量化,含 metric / baseline / target / window。
+    - 不写功能能力、NFR 数字、AI 模型方案。
+    - change-type 矩阵: xs/s/tech 跳过; m/l 必填。
+  stories:
+    - 唯一定义用户视角场景 (SCEN-*) 与用户故事 (STORY-*)。
+    - 必含"作为 / 我想 / 以便"三段格式; 不写系统视角规则。
+    - 一个 STORY-* 只描述一件用户能感知的事。
+    - change-type 矩阵: xs/s/tech 跳过; m/l 必填。
+  requirements:
+    - 只定义需求目标和边界,不写架构选型、实现细节、测试步骤、AI 详细方案。
+    - 每条需求必须含稳定 REQ-* ID、owner、status、priority、acceptance、Non-Goals。
+    - AI 类需求必填 AI-Boundary (allowed/forbidden/fallback),详细方案引用 ai-spec.md。
+    - 每条需求至少关联一条 ACC-*。
+    - REQ-* ID 一经 approved 不可重命名,废弃用 deprecated。
+    - change-type 矩阵: xs/tech 跳过; s/m/l 必填。
+  nfr:
+    - "按 7 类组织: Performance / Availability / Security / Observability / Compatibility / I18N / A11Y。"
+    - 每条 NFR 必填 metric/target/unit/measurement/dataset/baseline 五字段。
+    - 性能类必须引用 AGENTS.md §Performance Budgets 或项目级硬约束的具体数字。
+    - 安全类必须显式声明"不调用公网 LLM/API/SaaS"等硬约束。
+    - 目标值只在 nfr.md 定义,architecture.md / quality-attributes.md 只能引用。
+    - change-type 矩阵: xs/tech 跳过; s 触发(改 NFR 数字时); m/l 必填。
+  acceptance:
+    - predicate 必须可断言,禁止形容词 ("快"/"准"→ metric/target/measurement/dataset/baseline)。
+    - 每条 ACC-* 必须 trace 到一条 REQ-* 或 REQ-NFR-*,不允许游离验收。
+    - 性能/准确率/安全类必填五字段。
+    - 每条 ACC-* 必须给 ≥ 1 条 input/output 示例 (AI ground truth)。
+    - AI 项目必含 ACC-*-FALLBACK,与 ai-spec.md GUARD-*.fallback-chain 一一对应。
+    - change-type 矩阵: xs 跳过; tech 触发(改外部行为时); s/m/l 必填。
+  product-design:
+    - 装产品层设计约束 (原型 / 信息架构 / 交互逻辑 / 集成点 / 已知技术约束)。
+    - 不写表结构、API 字段、视觉规范 (那是 architecture.md / design.md / 设计系统)。
+    - INTERACT-* 必须覆盖 loading / 空态 / 错误态。
+    - change-type 矩阵: xs/s/tech 跳过; m 选填; l 必填。
+  risks:
+    - 装产品视角假设 (ASSUM-*)、依赖 (DEP-*)、风险 (RISK-*)。
+    - "RISK-* 必须按 Marty Cagan 4 类分类: value / usability / feasibility / viability。"
+    - 不重写工程实施风险 (那是 proposal.md)。
+    - change-type 矩阵: xs/s/tech 跳过; m 选填; l 必填。
+  rollout:
+    - 装产品视角灰度 (ROLL-*)、监控埋点 (METRIC-*)、告警 (ALERT-*)、回滚 SOP (SOP-*)。
+    - SOP-* type: rollback 步骤必须可执行,告警接收人不能为空。
+    - 不写代码级监控实现,只写埋什么、阈值多少。
+    - change-type 矩阵: xs 跳过; s/tech 选填; m/l 必填。
+  glossary:
+    - 每个术语唯一 GLOSS-* ID,不可重命名; 中文统一 UTF-8 NFC。
+    - "必填: 中文、英文、别名、定义、示例、反例 (不要使用的同义词)、引用。"
+    - 新增术语必须 产品 + 架构 双 review 后 approved。
+    - change-type 矩阵: xs/tech 跳过; s 选填; m/l 必填。
+  ai-spec:
+    - 仅 AI/ML/LLM/RAG/推荐项目必填; 是 AI 类需求的产品视角规约。
+    - "必含 AI-FRAME-* (问题框架)、MODEL-* (模型需求)、DATA-* (数据需求)、EVAL-* (评估)、GUARD-* (失败模式与护栏)。"
+    - 必含可测试 fallback (与 ACC-*-FALLBACK 一一对应)。
+    - "DATA-* isolation: strict (训练集与评估集严格隔离)。"
+    - "deployment-boundary.network: enterprise-internal-only (不调用公网 LLM/API/SaaS)。"
+    - 不指定具体模型品牌或版本 (那是 adr.md); 不写 Prompt 具体话术 (那是 design.md)。
+    - change-type 矩阵: xs/tech 跳过; s/m 触发(含 AI 时); l 必填(AI 项目)。
+
+  # ── arch-driven (设计层) ───────────────────────────────────────────────
+  architecture:
+    - 只写跨 capability 决策; 不重写需求 (REQ-*/ACC-*/NFR-*),通过 ID 引用。
+    - 不写 capability 内部实现 (那是开发 design.md)。
+    - AI capability 必填降级路径,无降级 review 拒绝通过。
+    - 全部 AI 调用必须在企业内网 (AGENTS.md §Hard Constraints)。
+    - change-type 矩阵: xs/s 跳过; tech 选填; m/l 必填。
+  adr:
+    - "四段式: Context / Options / Decision / Consequences,每段必填。"
+    - "status: proposed | accepted | deprecated | superseded; superseded 必填 superseded-by。"
+    - 选型决策、跨 capability 接口、降级策略、存储方案、有后悔风险的决策必须有 ADR。
+    - AI 模型品牌 / 版本选型 (Qwen / Dify / FunASR 等) 在本文记录,不在 ai-spec.md 写死。
+    - change-type 矩阵: xs 跳过; s 触发(引入新依赖时); tech/m/l 必填。
+  quality-attributes:
+    - 写"实现策略",不写"目标值" (目标值在 nfr.md)。
+    - 每条 QA-* 必须 trace 到 REQ-NFR-* 和 ARCH-*/ADR-*。
+    - 含风险与缓解、验证方式两段。
+    - change-type 矩阵: xs/s/tech 跳过; m 选填; l 必填。
+
+  # ── spec-driven-* (开发层 5 档变体) ────────────────────────────────────
+  proposal:
+    - 引用上游 ID (REQ-*/ACC-*/ARCH-*/ADR-*/QA-*/GUARD-*),不重写需求或架构内容。
+    - 只说明本次工程 change 的触发、spec delta、影响、风险和里程碑。
+    - 实施细节放 design.md,行为契约放 specs。
+    - change-type 矩阵: xs/tech 跳过(tech 用 adr 取代); s/m/l 必填。
+    - s 档 1 页内,m 档 1-2 页,l 档 2-3 页;超过页数说明上游写啰嗦。
+  specs:
+    - 每条 requirement 至少 1 条 happy path + 1 条 fallback/error 场景。
+    - AI 相关 requirement 必须含降级到手动/非 AI 路径。
+    - 性能和准确率场景必须含具体指标。
+    - 使用 WHEN/THEN/AND 或 GIVEN/WHEN/THEN/AND 场景结构。
+    - 每条 requirement 必须 trace.requirement 引用 pm-driven 的 REQ-* 和 ACC-*。
+    - change-type 矩阵: xs/tech 跳过; s/m/l 必填。
+    - l 档必含 5 类 scenario(happy/fallback/性能/边界/失败模式)+ 跨 capability + 多触发条件。
+  design:
+    - 顶部"架构引用"段引用 arch-driven 的 ARCH-*/ADR-*/QA-*,只写 capability 内部细节。
+    - 含数据流、验证证据、可观测性、AI 能力的降级和回滚决策。
+    - 不重写跨 capability 决策 (那是 architecture.md)。
+    - 引用 PM 的 product-design.md 中 DESIGN-/IA-/INTERACT-/INTEG-/CONSTR-*,不重写交互逻辑。
+    - change-type 矩阵: xs/s 跳过(s 用注释承载); tech/m/l 必填。
+    - tech 档必含兼容性矩阵 + 风险时间窗 + 演练记录。
+    - l 档必含跨 capability 协作 + 多场景数据流图。
+  tasks:
+    - 含制品校验、normal-path 测试、degraded-path 测试和指标验证 (如适用)。
+    - 实施步骤可勾选 (`- [ ] X.Y`),供 /opsx:apply 跟踪。
+    - change-type 矩阵: xs/s/tech/m/l 全部必填(任何档位都需要可执行清单)。
+    - xs 档必含影响范围自检 + 升档触发自检 + 回滚步骤。
+    - tech 档必含演练 + 灰度 + 回滚演练。
+    - l 档必含变更单批准 + 7 天观察窗 + 跨业务线协作验证。
+  adr-tech:
+    - 仅 spec-driven-tech 启用。承担「为什么改」+「选了哪个方案」双重职能。
+    - ID 与 arch-driven 主档 ADR 共享空间,顺序衔接不重复。
+    - 必含降级 / 回滚预案(写在 Consequences)。
+
+  # ── test-driven (验证层) ───────────────────────────────────────────────
+  test-cases:
+    - 每条 TC-* 必须 trace 到一条 ACC-* 或 spec scenario,不允许游离用例。
+    - 不重写 ACC-* predicate,通过 ID 引用; 输入/预期/验证方法/执行方式必填。
+    - AI 类必须含 fallback 用例 (与 ACC-*-FALLBACK 对齐)。
+    - change-type 矩阵: xs 跳过; s/tech/m/l 必填。
+    - tech 档必含回滚演练用例 + 兼容性矩阵用例。
+    - l 档必含 5 类 scenario 全覆盖。
+  test-evidence:
+    - "每条 ACC-* 必须有对应证据条目: 实测值、通过/失败、证据文件、commit/build。"
+    - 失败 ACC-* 必填 blocker 字段; 任何 fail 阻塞 change 归档。
+    - 性能/准确率类必附原始 metric 数据 (jsonl/csv)。
+    - change-type 矩阵: xs 跳过; s/tech 选填; m/l 必填。
+    - l 档必含 7 天观察窗证据。
