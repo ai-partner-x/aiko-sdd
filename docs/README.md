@@ -6,7 +6,8 @@
 
 | 顺序 | 文档 | 看什么 |
 | :--- | :--- | :--- |
-| 0 | [quickstart.md](quickstart.md) | **强烈推荐**。从 0 到第一个 change 的 30 分钟上手 |
+| 0 | [master-design.md](master-design.md) | **🏠 总纲 + 全集术语表**。一份读懂 4 角色 19 制品 / 5 档矩阵 / 12 Validator / 4 skill / SSoT / 工作流 |
+| 0+ | [quickstart.md](quickstart.md) | 从 0 到第一个 change 的 30 分钟上手 |
 | 0+ | [end-to-end-walkthrough.md](end-to-end-walkthrough.md) | **真实使用日志**。完整端到端流程从 0 到归档,含 Validator 实测发现(配套 add-meeting-room-apply 三件套) |
 | 1 | [agile-tiers.md](agile-tiers.md) | **必读**。5 档 change-type 决策树 + 19 制品矩阵（敏捷守门）|
 | 2 | [architecture-overview.md](architecture-overview.md) | 四角色 19 个标准制品总览 + 分档视图 |
