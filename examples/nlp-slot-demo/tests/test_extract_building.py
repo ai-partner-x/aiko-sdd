@@ -71,6 +71,23 @@ class TestAliasName:
         assert result.matched_id == "GLOSS-001"
         assert result.matched_alias == "主楼"
 
+    def test_chengdu_office_added_via_xs_change(self, dictionary):
+        """对应 OpenSpec change `expand-building-dictionary`(xs 档)。
+
+        xs 档新增 GLOSS-004 成都办事处 + 3 个别名。
+        本测试守住"标准名 + 别名"双路径都能命中,
+        防止 xs 改动时被误删/误改。
+        """
+        # 标准名命中
+        result_std = extract_building("帮我看成都办事处", dictionary)
+        assert result_std.matched_id == "GLOSS-004"
+        assert result_std.matched_standard == "成都办事处"
+
+        # 别名命中
+        result_alias = extract_building("成都楼有空位吗", dictionary)
+        assert result_alias.matched_id == "GLOSS-004"
+        assert result_alias.matched_alias == "成都楼"
+
 
 # ── Scenario: fallback path 低置信度 ───────────────────────────────
 
@@ -145,3 +162,66 @@ class TestPipelineIntegration:
         result = extract_building(utterance, dictionary)
         assert result.matched_id == expected_id
         assert should_fallback(result) == should_fb
+
+
+# ── tech 档重构守门:MatchConfig 行为不变 ──────────────────────────
+
+
+class TestMatchConfigRefactor:
+    """对应 OpenSpec change `refactor-slot-extractor-config`(tech 档)。
+
+    tech 档铁律:**不改外部行为**。
+    本测试守住:不传 config 时,行为必须与重构前完全一致。
+    """
+
+    def test_default_config_equals_legacy_constants(self):
+        from aiko_nlp_slot import DEFAULT_MATCH_CONFIG
+        from aiko_nlp_slot.slot_extractor import (
+            CONFIDENCE_HIGH,
+            CONFIDENCE_ALIAS,
+            CONFIDENCE_FUZZY,
+            CONFIDENCE_FALLBACK_THRESHOLD,
+        )
+
+        assert DEFAULT_MATCH_CONFIG.confidence_high == CONFIDENCE_HIGH
+        assert DEFAULT_MATCH_CONFIG.confidence_alias == CONFIDENCE_ALIAS
+        assert DEFAULT_MATCH_CONFIG.confidence_fuzzy == CONFIDENCE_FUZZY
+        assert (
+            DEFAULT_MATCH_CONFIG.confidence_fallback_threshold
+            == CONFIDENCE_FALLBACK_THRESHOLD
+        )
+
+    def test_default_config_matches_pre_refactor_behavior(self, dictionary):
+        # 标准名命中:置信度仍是 0.92(与重构前一致)
+        result = extract_building("北京大厦", dictionary)
+        assert result.confidence == 0.92
+
+    def test_custom_config_can_raise_threshold(self, dictionary):
+        # tech 档新能力:不同租户可调阈值
+        from aiko_nlp_slot import MatchConfig
+
+        # "北京大" 与 "北京大厦" 字符重合 3,模糊命中得 confidence_fuzzy(默认 0.65)
+        result = extract_building("北京大", dictionary)
+        assert result.matched_id == "GLOSS-001"
+        assert result.confidence == 0.65  # fuzzy 默认值
+
+        # 提高 fallback 阈值到 0.7,让 0.65 也判为 fallback
+        strict_config = MatchConfig(confidence_fallback_threshold=0.7)
+        assert should_fallback(result, config=strict_config) is True
+        # 默认 0.6 阈值下,0.65 不 fallback
+        assert should_fallback(result) is False
+
+    def test_custom_config_can_lower_threshold(self, dictionary):
+        # 反向:某租户允许低置信度也算命中
+        from aiko_nlp_slot import MatchConfig
+
+        # 用 config 调低 fuzzy_low_confidence,让低重合度命中也给较高置信度
+        # 默认情况下"北京"两字重合 = 2,< fuzzy_high_overlap(3),用 fuzzy_low_confidence(0.4)
+        result = extract_building("北京", dictionary)
+        assert result.confidence == 0.4  # 默认低重合给 0.4
+
+        # loose_config: 允许 0.4 也算命中(threshold 调到 0.3)
+        loose_config = MatchConfig(confidence_fallback_threshold=0.3)
+        assert should_fallback(result, config=loose_config) is False
+        # 默认 threshold 0.6 下,0.4 < 0.6 → fallback
+        assert should_fallback(result) is True

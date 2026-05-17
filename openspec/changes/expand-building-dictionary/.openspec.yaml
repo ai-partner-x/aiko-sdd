@@ -1,0 +1,8 @@
+schema: spec-driven-xs
+change-type: xs
+scale: small
+status: ready-to-archive
+summary: 给楼栋字典扩充新办事处(成都办事处),xs 档 1 件 tasks 样板
+references:
+  - examples/nlp-slot-demo/aiko_nlp_slot/data/building-aliases.yaml
+  - openspec/changes/add-nlp-intent-slot-pm/glossary.md

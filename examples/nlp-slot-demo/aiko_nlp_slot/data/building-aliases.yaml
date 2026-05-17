@@ -27,3 +27,9 @@ buildings:
     standard: 深圳大厦
     aliases:
       - 南山楼
+  - id: GLOSS-004
+    standard: 成都办事处
+    aliases:
+      - 成都楼
+      - 成都中心
+      - 西部办事处

@@ -54,6 +54,31 @@ CONFIDENCE_FUZZY = 0.65
 CONFIDENCE_FALLBACK_THRESHOLD = 0.6  # < 这个值,上层应触发 fallback
 
 
+@dataclass(frozen=True)
+class MatchConfig:
+    """模糊匹配 / 置信度阈值的可配置参数。
+
+    对应 OpenSpec change `refactor-slot-extractor-config`(tech 档)。
+    把硬编码阈值抽出来,以便:
+      - 不同租户配不同阈值
+      - 集成测试时调阈值验证边界
+      - 在 review 时显式可见所有"魔法数字"
+
+    默认值与 tech 档重构前的硬编码值完全一致(行为不变,这是 tech 档铁律)。
+    """
+
+    confidence_high: float = CONFIDENCE_HIGH
+    confidence_alias: float = CONFIDENCE_ALIAS
+    confidence_fuzzy: float = CONFIDENCE_FUZZY
+    confidence_fallback_threshold: float = CONFIDENCE_FALLBACK_THRESHOLD
+    fuzzy_min_overlap: int = 2  # 模糊命中最小字符重合数
+    fuzzy_high_overlap: int = 3  # 高置信度模糊命中阈值
+    fuzzy_low_confidence: float = 0.4  # 低重合度的模糊命中置信度
+
+
+DEFAULT_MATCH_CONFIG = MatchConfig()
+
+
 # ── 辅助:NFC 归一化(AGENTS.md 硬约束) ─────────────────────────────
 
 
@@ -107,6 +132,7 @@ def load_building_dictionary(path: str | Path) -> list[BuildingSlot]:
 def extract_building(
     utterance: str,
     dictionary: Iterable[BuildingSlot],
+    config: MatchConfig | None = None,
 ) -> BuildingSlotResult:
     """从用户中文输入抽取楼栋槽位。
 
@@ -122,10 +148,13 @@ def extract_building(
     Args:
         utterance: 用户原始中文输入(可能是 NFD 形式)
         dictionary: load_building_dictionary 返回的楼栋列表
+        config: 匹配阈值配置(默认 None → 使用 DEFAULT_MATCH_CONFIG)
 
     Returns:
         BuildingSlotResult:命中信息 + 置信度 + 别名记录(若有)
     """
+    cfg = config if config is not None else DEFAULT_MATCH_CONFIG
+
     if not utterance:
         return BuildingSlotResult(None, None, 0.0, None)
 
@@ -138,7 +167,7 @@ def extract_building(
             return BuildingSlotResult(
                 matched_id=slot.id,
                 matched_standard=slot.standard,
-                confidence=CONFIDENCE_HIGH,
+                confidence=cfg.confidence_high,
                 matched_alias=None,
             )
 
@@ -149,11 +178,11 @@ def extract_building(
                 return BuildingSlotResult(
                     matched_id=slot.id,
                     matched_standard=slot.standard,
-                    confidence=CONFIDENCE_ALIAS,
+                    confidence=cfg.confidence_alias,
                     matched_alias=alias,
                 )
 
-    # 3. 模糊命中(单字重合 ≥ 2):本 demo 仅做最小启发,真实场景会更复杂
+    # 3. 模糊命中(单字重合)
     best_overlap = 0
     best_slot: BuildingSlot | None = None
     for slot in dictionary_list:
@@ -162,12 +191,11 @@ def extract_building(
         if overlap > best_overlap:
             best_overlap = overlap
             best_slot = slot
-    if best_slot is not None and best_overlap >= 2:
-        # 模糊命中给低置信度,但仍 < FALLBACK_THRESHOLD,会被上层兜底
+    if best_slot is not None and best_overlap >= cfg.fuzzy_min_overlap:
         return BuildingSlotResult(
             matched_id=best_slot.id,
             matched_standard=best_slot.standard,
-            confidence=CONFIDENCE_FUZZY if best_overlap >= 3 else 0.4,
+            confidence=cfg.confidence_fuzzy if best_overlap >= cfg.fuzzy_high_overlap else cfg.fuzzy_low_confidence,
             matched_alias=None,
         )
 
@@ -175,6 +203,10 @@ def extract_building(
     return BuildingSlotResult(None, None, 0.0, None)
 
 
-def should_fallback(result: BuildingSlotResult) -> bool:
+def should_fallback(
+    result: BuildingSlotResult,
+    config: MatchConfig | None = None,
+) -> bool:
     """根据置信度判断是否应触发 ACC-NLP-SLOT-FALLBACK 降级路径。"""
-    return result.confidence < CONFIDENCE_FALLBACK_THRESHOLD
+    cfg = config if config is not None else DEFAULT_MATCH_CONFIG
+    return result.confidence < cfg.confidence_fallback_threshold

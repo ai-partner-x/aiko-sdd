@@ -111,12 +111,17 @@ export function isAikoEnabled(projectRoot: string): boolean {
 /**
  * Aiko 自定义 schema 是否要求 spec delta?
  *
- * spec-driven-* 系列必须有 spec delta(开发层契约)。
- * pm-driven / arch-driven / test-driven 不写 spec,因此不应该被 OpenSpec 原 "No deltas found" 错误阻塞。
+ * 仅 spec-driven-s/m/l 系列必须有 spec delta(开发层契约)。
+ * spec-driven-xs / spec-driven-tech 矩阵里 specs 为 ─(跳过),不要求 delta。
+ * pm-driven / arch-driven / test-driven 不写 spec,同样不应被 "No deltas found" 阻塞。
  */
 export function schemaRequiresDelta(schemaName: string): boolean {
+  // xs / tech 档:1-3 件套,无 spec
+  if (schemaName === 'spec-driven-xs') return false;
+  if (schemaName === 'spec-driven-tech') return false;
+  // s / m / l 必须有 spec
   if (schemaName.startsWith('spec-driven')) return true;
-  // 其他 Aiko schema(pm/arch/test)与未知 schema 默认 false
+  // 其他 Aiko schema(pm/arch/test)
   if (schemaName === 'pm-driven' || schemaName === 'arch-driven' || schemaName === 'test-driven') {
     return false;
   }
