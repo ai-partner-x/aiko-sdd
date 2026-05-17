@@ -90,7 +90,7 @@ Aiko SDD(Spec-Driven Development)是基于 OpenSpec 1.3.x 扩展的**软件研�
 | :--- | :--- |
 | `review-log.md` | 评审记录 / 升降档决策 / SKIPPED-CONDITIONAL 留痕 |
 
-详见:[architecture-overview.md](architecture-overview.md) / [single-source-of-truth.md](single-source-of-truth.md)
+详见:[agile-tiers.md](agile-tiers.md) / [single-source-of-truth.md](single-source-of-truth.md)
 
 ---
 
@@ -340,7 +340,7 @@ status: ready-to-archive → pre-archive Validator 通过 → 归档
 
 | 术语 | 英文 | 定义 | 出处 |
 | :--- | :--- | :--- | :--- |
-| **角色** | role | Aiko 4 个角色:产品 / 架构 / 开发 / 测试 | architecture-overview.md |
+| **角色** | role | Aiko 4 个角色:产品 / 架构 / 开发 / 测试 | master-design.md §2 |
 | **PM(产品经理)** | product manager | 主笔 PM 10 件套(vision/stories/requirements/nfr/acceptance/...)的角色 | 同上 |
 | **架构师** | architect | 主笔架构 3 件套(architecture/adr/quality-attributes)的角色 | 同上 |
 | **开发** | developer | 主笔开发 4 件套(proposal/specs/design/tasks)的角色 | 同上 |
@@ -487,20 +487,11 @@ status: ready-to-archive → pre-archive Validator 通过 → 归档
 | **30 分钟上手** | [quickstart.md](quickstart.md) | 新成员 day 1 |
 | **决策树 + 19×5 矩阵详细版** | [agile-tiers.md](agile-tiers.md) | 建新 change 时 |
 | **SSoT 准则 + 禁止重复清单** | [single-source-of-truth.md](single-source-of-truth.md) | 起草任意制品时 |
-| **19 制品总览** | [architecture-overview.md](architecture-overview.md) | 新角色入职 |
-| **角色协作 + Review Gate** | [roles-and-handoff.md](roles-and-handoff.md) | 跨角色协作时 |
-| **生命周期(按档位)** | [lifecycle.md](lifecycle.md) | 不知道下一步做什么时 |
-| **PRD 21 章内容参考** | [prd-content-reference.md](prd-content-reference.md) | PM 起草时 |
-| **架构 12+5 章内容参考** | [arch-content-reference.md](arch-content-reference.md) | 架构师起草时 |
-| **PM 包字段清单** | [requirements-package-contents.md](requirements-package-contents.md) | PM 检索字段 |
-| **PM 包 14 条原则** | [requirements-package-principles.md](requirements-package-principles.md) | PM review |
 | **12 个 Validator 完整规则** | [validator-catalog.md](validator-catalog.md) | Validator 报错时 |
 | **本地 + CI 集成** | [openspec-ci.md](openspec-ci.md) | 配置 hook / CI |
-| **OpenSpec Aiko 扩展层架构** | [openspec-aiko-extension.md](openspec-aiko-extension.md) | 加新 Validator 时 |
 | **端到端真实日志** | [end-to-end-walkthrough.md](end-to-end-walkthrough.md) | 想看完整流程 demo |
-| **Level 2 git + hook 测试** | [level2-local-git-hook-test.md](level2-local-git-hook-test.md) | hook 调试 |
-| **Level 3 5 档样板** | [level3-five-tier-samples.md](level3-five-tier-samples.md) | 找档位参照样板 |
 | **跨 change 引用图** | [trace-graph.md](trace-graph.md) | 自动生成,看依赖网络 |
+| **Validator 源码 README** | [../tools/openspec-aiko/src/aiko/README.md](../tools/openspec-aiko/src/aiko/README.md) | 加新 Validator 时 |
 | **项目宪法** | [../AGENTS.md](../AGENTS.md) | **必读** |
 
 ---

@@ -234,6 +234,5 @@ CI / hook 失败时,在终端先跑一次本地校验定位问题:
 ## 相关文档
 
 - [敏捷分档 docs/agile-tiers.md](agile-tiers.md)
-- [OpenSpec Aiko 扩展集成 docs/openspec-aiko-extension.md](openspec-aiko-extension.md)
-- 扩展源码 README:`tools/openspec-aiko/src/aiko/README.md`
+- [Validator 目录 docs/validator-catalog.md](validator-catalog.md)
 - 项目宪法:[../AGENTS.md](../AGENTS.md)

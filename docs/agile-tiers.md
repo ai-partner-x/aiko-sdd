@@ -181,7 +181,7 @@ AI 起草任何制品前必须读 `.openspec.yaml` 的 `change-type` 字段，�
 - 一个 `m` 档 change 可以是 `scale: medium`（默认）或 `scale: large`（关键模块）
 - 一个 `s` 档 change 默认 `scale: small`，但要求多平台兼容时也可以 `scale: medium`
 
-字段三档（core / extended / full）规则不变（见 `requirements-package-principles.md` P11）。change-type 是更上层的「文件级开关」，scale 是「字段级开关」。
+字段三档（core / extended / full）规则不变。change-type 是更上层的「文件级开关」，scale 是「字段级开关」。
 
 ## AGENTS.md 硬约束（任何档位不可省）
 
@@ -210,12 +210,8 @@ AI 起草任何制品前必须读 `.openspec.yaml` 的 `change-type` 字段，�
 
 ## 相关文档
 
-- [架构总览](architecture-overview.md)
-- [角色与制品流转契约](roles-and-handoff.md)
+- [总纲 + 全集术语表](master-design.md)
 - [单一事实源](single-source-of-truth.md)
-- [需求包设计原则](requirements-package-principles.md)
-- [需求包内容清单](requirements-package-contents.md)
-- [制品生命周期](lifecycle.md)
-- [PRD 内容参考清单](prd-content-reference.md)
-- [架构内容参考清单](arch-content-reference.md)
+- [Validator 目录](validator-catalog.md)
+- [快速上手](quickstart.md)
 - 项目宪法：[../AGENTS.md](../AGENTS.md)

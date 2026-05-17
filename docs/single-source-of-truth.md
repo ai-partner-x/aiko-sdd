@@ -211,9 +211,7 @@ trace:
 
 ## 相关文档
 
-- [架构总览](architecture-overview.md)
-- [角色与制品流转契约](roles-and-handoff.md)
-- [需求包设计原则](requirements-package-principles.md)
-- [需求包内容清单](requirements-package-contents.md)
-- [制品生命周期](lifecycle.md)
-- [PRD 内容参考清单](prd-content-reference.md)
+- [总纲 + 全集术语表](master-design.md)
+- [敏捷分档](agile-tiers.md)
+- [Validator 目录](validator-catalog.md)
+- 项目宪法：[../AGENTS.md](../AGENTS.md)

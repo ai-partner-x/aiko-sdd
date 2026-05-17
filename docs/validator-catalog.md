@@ -579,6 +579,5 @@ AIKO_PRE_ARCHIVE=1 ./scripts/aiko-validate.sh
 
 - [敏捷分档](agile-tiers.md):19×5 矩阵与档位决策
 - [单一事实源](single-source-of-truth.md):SSoT 准则与禁止重复清单
-- [Aiko 扩展介绍](openspec-aiko-extension.md):扩展层架构与 patch 清单
 - [本地 / CI 集成](openspec-ci.md):scripts/ 与 GitHub Actions
 - 项目宪法:[../AGENTS.md](../AGENTS.md)

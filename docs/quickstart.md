@@ -24,7 +24,7 @@ aiko-sdd/
 ├── docs/
 │   ├── agile-tiers.md         ← 5 档分档 + 19×5 矩阵
 │   ├── single-source-of-truth.md  ← SSoT 准则
-│   ├── architecture-overview.md   ← 19 制品总览
+│   ├── master-design.md            ← 总纲 + 全集术语表(一份读懂全貌)
 │   ├── validator-catalog.md       ← 7 个 Validator 完整规则
 │   ├── trace-graph.md             ← 跨 change 引用图(自动生成)
 │   └── openspec-ci.md             ← 集成手册
@@ -306,7 +306,6 @@ AIKO_OPENSPEC_ENABLED=0 ./scripts/aiko-validate.sh
 - [项目宪法 AGENTS.md](../AGENTS.md)(必读)
 - [敏捷分档](agile-tiers.md)(决策树 + 19×5 矩阵)
 - [单一事实源](single-source-of-truth.md)(每个事实只在一处)
-- [架构总览](architecture-overview.md)(19 制品全景)
-- [Validator 目录](validator-catalog.md)(7 个 Validator 完整规则)
+- [总纲 + 全集术语表](master-design.md)(一份读懂全貌)
+- [Validator 目录](validator-catalog.md)(12 个 Validator 完整规则)
 - [集成手册](openspec-ci.md)(本地 + CI 详细)
-- [OpenSpec Aiko 扩展](openspec-aiko-extension.md)(扩展层架构)
