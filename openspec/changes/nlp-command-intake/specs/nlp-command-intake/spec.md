@@ -1,5 +1,20 @@
 ## ADDED Requirements
 
+<!--
+trace.upstream(本 spec 实现 PM 包以下 REQ / ACC):
+  - openspec/changes/nlp-command-intake-pm/requirements.md#REQ-FN-NLP-001(自然语言文本解析)
+  - openspec/changes/nlp-command-intake-pm/requirements.md#REQ-FN-NLP-002(语音转写入口)
+  - openspec/changes/nlp-command-intake-pm/requirements.md#REQ-FN-NLP-003(实体校验与字典回查)
+  - openspec/changes/nlp-command-intake-pm/requirements.md#REQ-FN-NLP-004(多轮补全与降级)
+  - openspec/changes/nlp-command-intake-pm/acceptance.md#ACC-NLP-LATENCY
+  - openspec/changes/nlp-command-intake-pm/acceptance.md#ACC-NLP-ACCURACY
+  - openspec/changes/nlp-command-intake-pm/acceptance.md#ACC-NLP-FALLBACK
+  - openspec/changes/nlp-command-intake-pm/acceptance.md#ACC-NLP-MULTI-TURN
+  - openspec/changes/nlp-command-intake-pm/acceptance.md#ACC-SEC-NETWORK
+  - openspec/changes/nlp-command-intake-pm/acceptance.md#ACC-OBS-TRACE
+  - openspec/changes/nlp-command-intake-pm/acceptance.md#ACC-COMPAT-BROWSERS
+-->
+
 ### Requirement: 系统应解析中文文本指令为结构化结果
 
 The system SHALL accept text commands of length 1..200 chars and return structured JSON containing intent, entities, confidence, and trace_id within 5000 ms (P95).

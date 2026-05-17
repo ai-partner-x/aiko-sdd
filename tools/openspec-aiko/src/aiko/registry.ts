@@ -25,6 +25,7 @@ import { nfrAcceptanceCoverageValidator } from './validators/nfr-acceptance-cove
 import { glossaryUsageValidator } from './validators/glossary-usage.js';
 import { scenarioQualityValidator } from './validators/scenario-quality.js';
 import { idUniquenessValidator } from './validators/id-uniqueness.js';
+import { devCoverageValidator } from './validators/dev-coverage.js';
 import { preArchiveValidator } from './validators/pre-archive.js';
 // 后续新增 Validator 在这里 import 并加入 VALIDATORS 数组。
 
@@ -49,5 +50,6 @@ export const VALIDATORS: readonly AikoValidator[] = [
   glossaryUsageValidator,
   scenarioQualityValidator,
   idUniquenessValidator,
+  devCoverageValidator,
   preArchiveValidator,
 ];

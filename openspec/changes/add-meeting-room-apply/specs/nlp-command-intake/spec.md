@@ -1,5 +1,14 @@
 ## ADDED Requirements
 
+<!--
+trace.upstream:
+  - openspec/changes/add-meeting-room-apply-pm/requirements.md#REQ-FN-NLP-020
+  - openspec/changes/add-meeting-room-apply-pm/acceptance.md#ACC-NLP-MEETING-ROOM
+  - openspec/changes/add-meeting-room-apply-pm/acceptance.md#ACC-NLP-MEETING-ROOM-FALLBACK
+
+本 Requirement 实现 PM 包 REQ-FN-NLP-020(会议室预订意图识别)。
+-->
+
 ### Requirement: 系统应识别会议室预订意图并抽取实体
 
 The system SHALL recognize the `meeting_room_apply` intent from Chinese natural language utterances and extract entities (room_size, time, duration, purpose) with confidence ≥ 0.85, falling back to manual form when confidence < 0.6 or AI unavailable.

@@ -18,7 +18,8 @@
 8. [glossary-usage](#8-glossary-usage)
 9. [scenario-quality](#9-scenario-quality)
 10. [id-uniqueness](#10-id-uniqueness)
-11. [pre-archive](#11-pre-archive)
+11. [dev-coverage](#11-dev-coverage)
+12. [pre-archive](#12-pre-archive)
 
 ## 全局开关
 
@@ -432,7 +433,73 @@ ID 前缀清单:VISION / GOAL / PERSONA / SCOPE / MILE / SCEN / STORY / REQ-FN /
 
 ---
 
-## 11. pre-archive
+## 11. dev-coverage
+
+**ID**:`dev-coverage`
+**职责**:校验开发包(spec-driven-*)是否覆盖配套 PM 包的全部 REQ-FN-* / ACC-*。
+**代码**:`src/aiko/validators/dev-coverage.ts`
+**测试**:17 用例
+**enabled**:仅 `spec-driven-*` 启用,且 `aiko.pm-package != none`。
+
+### 命名约定
+
+开发包 `<feature>` 与 PM 包 `<feature>-pm` 配对。
+
+例:`add-meeting-room-apply` ↔ `add-meeting-room-apply-pm`
+
+### 规则
+
+#### A. PM REQ-FN-* 必须在开发 specs 中被引用(ERROR)
+
+PM 包 `requirements.md` 中每个 `REQ-FN-*` ID,必须在开发包 `specs/**/*.md` 中作为字符串至少出现 1 次(通常在 `<!-- trace: ... -->` HTML 注释 / EARS 描述中)。
+
+防止从 PM 包推导开发包时漏功能。
+
+#### B. PM ACC-* 必须在开发包中被引用(ERROR)
+
+PM 包 `acceptance.md` 中每个 `ACC-*` ID,必须在开发包 `tasks.md` / `specs/**/*.md` / `proposal.md` / `design.md` / `review-log.md` 中至少出现 1 次。
+
+通常在 tasks.md 的 ACC checklist 中。
+
+#### C. PM 包含 ai-boundary.fallback 的 REQ → 开发包应有 fallback Scenario / 任务(WARNING)
+
+软提示。检查开发包 specs / tasks 中是否含 "fallback" / "降级" / "兜底" 任一关键词。
+
+### 错误消息
+
+- `DEV_COVERAGE_NO_PM_PACKAGE`:找不到配套 PM 包(INFO,不阻塞)
+- `DEV_COVERAGE_REQ_NOT_COVERED`:PM 包 REQ-FN-X 没在开发 specs 中被引用(ERROR)
+- `DEV_COVERAGE_ACC_NOT_COVERED`:PM 包 ACC-X 没在开发包中被引用(ERROR)
+- `DEV_COVERAGE_AI_FALLBACK_NOT_COVERED`:PM 包含 fallback,开发包无对应(WARNING)
+
+### 显式声明无 PM 包
+
+某些工程改动(纯重构 / 配置变更)没有 PM 包,在 `.openspec.yaml` 加:
+
+```yaml
+schema: spec-driven-tech
+change-type: tech
+scale: small
+aiko:
+  pm-package: none
+```
+
+Validator 直接跳过,不报错。
+
+### 配套 skill
+
+[`.cursor/skills/aiko-pm-to-dev/`](../.cursor/skills/aiko-pm-to-dev/SKILL.md) — AI 用本 Validator 作为推导覆盖率兜底。
+
+### 典型修复
+
+- ERROR PM REQ 未覆盖:在开发 spec 中加对应 Requirement,可在 `## ADDED Requirements` 后加 `<!-- trace.upstream: openspec/changes/<x>-pm/requirements.md#REQ-FN-X -->` 注释引用
+- ERROR PM ACC 未覆盖:在 tasks.md 的 ACC checklist 加该 ACC 验证步骤
+- WARNING fallback 缺失:在 spec 加一个 `#### Scenario: fallback path`
+- 实在不覆盖:在 review-log 显式 SKIPPED-CONDITIONAL 备注,Validator 仍报错(覆盖是硬约束),但人工 review 可决定接受
+
+---
+
+## 12. pre-archive
 
 **ID**:`pre-archive`
 **职责**:归档前完整性检查(opt-in,默认关闭)。

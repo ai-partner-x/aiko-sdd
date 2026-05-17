@@ -107,6 +107,16 @@ export const AIKO_MESSAGES = {
   ID_DUPLICATE_DEFINITION: (id: string, locations: string[]) =>
     `ID "${id}" 在本 change 内被定义多次: ${locations.join(', ')}。每个 ID 只能在一处定义(SSoT 一处定义原则)。`,
 
+  // 开发包覆盖 PM 包(dev-coverage)
+  DEV_COVERAGE_NO_PM_PACKAGE: (devChange: string, expectedPm: string) =>
+    `开发包 "${devChange}" 找不到配套 PM 包 "${expectedPm}"(应位于 openspec/changes/${expectedPm}/)。dev-coverage 校验需要 PM 包做覆盖率比对;若本 change 不依赖 PM 包,请在 .openspec.yaml 加 aiko.pm-package: none 显式声明。`,
+  DEV_COVERAGE_REQ_NOT_COVERED: (devChange: string, reqId: string, pmFile: string) =>
+    `PM 包中 ${pmFile} 定义的 ${reqId} 没在开发包 "${devChange}" specs/ 中被引用(trace.upstream)。请补充对应 Requirement 或在 review-log 显式 SKIPPED-CONDITIONAL 备注。`,
+  DEV_COVERAGE_ACC_NOT_COVERED: (devChange: string, accId: string) =>
+    `PM 包中 ${accId} 没在开发包 "${devChange}" tasks.md 的 ACC checklist / specs / proposal 中被引用。请补充任务步骤或显式备注豁免。`,
+  DEV_COVERAGE_AI_FALLBACK_NOT_COVERED: (devChange: string, reqId: string) =>
+    `PM 包 ${reqId} 含 ai-boundary.fallback,开发包 "${devChange}" 应有对应 fallback Scenario(spec)或 fallback 任务(tasks)。`,
+
   // 中文规范(AGENTS.md §1 §Review / lint 守门)
   LANG_NOT_NFC: (sourceFile: string, line: number, sample: string) =>
     `${sourceFile}:${line} 含未 UTF-8 NFC 归一化的中文字符 "${sample}"。AGENTS.md §1 要求中文实体名(地块/楼栋/工位/部门等)统一 NFC。修复: 用 .normalize('NFC') 重写或在编辑器里另存为 UTF-8 NFC。`,
