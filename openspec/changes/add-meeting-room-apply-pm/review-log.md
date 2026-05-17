@@ -73,3 +73,7 @@ trace:
 - [x] test-evidence 全 EV pass(测试包 add-meeting-room-apply-test)
 - [x] Aiko 校验 strict 全过
 - 状态:ready-to-archive
+
+## 6. Level 2 测试记录
+
+- 2026-05-17 hook 测试通过(本条由 pre-commit hook 校验后入库)
