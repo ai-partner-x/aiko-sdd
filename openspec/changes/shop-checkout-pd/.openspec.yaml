@@ -1,0 +1,8 @@
+schema: pd-driven
+change-type: s
+scale: small
+summary: 商城选品下单支付闭环（商品选择 → 订单 → 支付）
+references: []
+status: draft
+status-source: local
+group: shop-checkout
