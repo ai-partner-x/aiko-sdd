@@ -1,0 +1,10 @@
+schema: test-driven
+change-type: s
+scale: small
+summary: 商城选品下单支付测试包（trace PD ACC）
+references:
+  - type: pd
+    change: shop-checkout-pd
+status: archived
+status-source: local
+group: shop-checkout

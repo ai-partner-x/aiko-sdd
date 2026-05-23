@@ -17,22 +17,39 @@ trace:
 
 ### Context
 
-本项目处于早期 MVP 阶段，首批且唯一的业务场景为采购订单审批链：DRAFT → SUBMITTED → MANAGER_APPROVED → FINANCE_CONFIRMED → ARCHIVED，5 个状态、4 条固定转换，无并行审批、条件分支或退回重审，审批人由角色固定绑定，业务方确认 2-3 个月内无新增审批流类型。
+#### 业务场景约束
 
-技术栈 Spring Boot 3 + PostgreSQL，内网单节点部署，无 K8s、无独立中间件、无集群高可用。团队 3-5 人全栈开发、无 BPM 工程师，需 2-4 周内交付审批闭环。交付速度优先，但状态数超 8 个时应重新评估升档 BPM 引擎；状态机接口需与 BPMN 语义对齐，预留迁移路径。
+MVP 单一场景——采购订单审批链，5 状态 4 转换的固定线性流：
+
+`DRAFT → SUBMITTED → MANAGER_APPROVED → FINANCE_CONFIRMED → ARCHIVED`
+
+无并行审批、无条件分支、无退回重审、审批人按角色固定映射。业务方确认 2-3 个月内不新增其他审批流。
+
+#### 技术与部署约束
+
+技术栈 Spring Boot 3 + PostgreSQL，内网单节点部署：
+
+- **无容器编排**：未采用 K8s/Docker Swarm，不具备弹性扩缩容。
+- **无独立中间件**：未部署 Redis/MQ，异步机制需依赖应用内内存队列。
+- **无集群高可用**：单节点部署，进程崩溃即服务中断，无主从切换或故障自动恢复。
+
+BPM 引擎所需的集群部署、消息总线、持久化调度等基础设施均不可用。
+
+#### 团队与交付约束
+
+团队 3-5 人全栈开发者，无专职 BPM 工程师，缺乏 Activiti/Camunda 运维与流程建模经验。交付窗口 2-4 周，需完成从开发到上线验收的审批闭环。交付速度为第一优先级，引入 BPM 引擎的学习成本和部署复杂度将显著超出时间窗口。
+
+#### 升档评估与迁移预留
+
+- **状态数阈值**：审批链状态超过 **8 个**时应重新评估升档 BPM 引擎（另开 ADR），状态膨胀通常伴随并行审批、条件分支等复杂控制流。
+- **BPMN 语义对齐**：自研状态机核心接口需与 BPMN 2.0 语义对齐（`state ≈ BPMN Task`、`transition ≈ BPMN Sequence Flow`、`event ≈ BPMN Event`），确保未来迁移 Activiti 时可通过适配层平滑切换而非全量重写业务逻辑。
 
 ### Options
 
 1. **In-house 状态机**：`(state, action) → newState + events`
-<<<<<<< Updated upstream
   - ✅ 无依赖，启动快
   - ✅ 状态简单时维护成本低
   - ❌ 工作流复杂化后需重构
-=======
-   - ✅ 无依赖，启动快
-   - ✅ 状态简单时维护成本低
-   - ❌ 工作流复杂化后需重构
->>>>>>> Stashed changes
 2. **Activiti 7**：BPMN 2.0，重（8 张表、SB3 需 patch）
 3. **Camunda 8**：云原生，需 Zeebe 集群（内网不可用）
 

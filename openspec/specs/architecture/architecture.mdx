@@ -49,6 +49,12 @@ flowchart TB
 | 审计 AOP 切面与表结构 | ❌ | 开发 design.md |
 | 采购订单内部业务规则（状态机、字段校验） | ❌ | PD requirements.md |
 
+> **ARCH-001 总结**：系统采用三层分离架构（React 前端 → Spring Boot 后端 → PG/Redis 数据层），
+> 前后端通过 API Gateway 同步交互，后端内部按采购订单、工作流、审计三个核心服务拆分。
+> 关键架构决策——工作流引擎选型与审计落盘机制——分别由 ADR-001 和后续 design.md 承载，
+> 采购订单的业务规则（状态机与字段校验）不在架构层定义，由 PD requirements.md 约束。
+> 下一节 ARCH-010 将展开工作流编排的具体决策与接口契约。
+
 ---
 
 ## ARCH-010：工作流编排

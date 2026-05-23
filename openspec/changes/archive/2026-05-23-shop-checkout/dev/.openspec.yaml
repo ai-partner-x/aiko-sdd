@@ -1,0 +1,12 @@
+schema: spec-driven
+change-type: s
+scale: small
+summary: 商城选品下单支付开发包
+references:
+  - type: pd
+    change: shop-checkout-pd
+  - type: test
+    change: shop-checkout-test
+status: archived
+status-source: local
+group: shop-checkout
