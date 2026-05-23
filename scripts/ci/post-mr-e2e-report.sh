@@ -119,7 +119,7 @@ done
 
 BODY="${BODY}
 
-> 完整日志与 HTML 报告见 Job **Artifacts**（`examples/payment-demo/artifacts/`）。
+> 完整日志与 HTML 报告见 Job **Artifacts**（examples/payment-demo/artifacts/）。
 "
 
 echo "[mr-e2e-report] posting MR !${CI_MERGE_REQUEST_IID} note"
