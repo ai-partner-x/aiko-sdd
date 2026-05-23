@@ -1,21 +1,19 @@
 # GitLab CI — aiko-sdd
 #
-# 在 GitLab Pipeline 中跑 payment-demo PD 验收 E2E，并上传可下载 artifacts：
-#   - pytest / playwright 日志
-#   - Browser 截图 (artifacts/screenshots/)
-#   - Playwright HTML 报告
-#   - JUnit → GitLab「Tests」页签
+# 使用 Playwright 官方镜像（mcr.microsoft.com），避免 docker.io node 镜像被 mirror 403。
+# 单 job 串行：OpenSpec validate → payment-demo PD 验收 E2E → 上传 artifacts。
 
 stages:
-  - validate
-  - test
+  - ci
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   npm_config_cache: "$CI_PROJECT_DIR/.cache/npm"
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
-.cache-pip-npm: &cache-pip-npm
+aiko-payment-ci:
+  stage: ci
+  image: mcr.microsoft.com/playwright:v1.49.0-jammy
   cache:
     key: "${CI_COMMIT_REF_SLUG}-payment-demo"
     paths:
@@ -23,36 +21,16 @@ variables:
       - .cache/npm
       - examples/payment-demo/.venv
       - examples/payment-demo/node_modules
-
-openspec-validate:
-  stage: validate
-  image: node:20-bookworm
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  script:
-    - chmod +x scripts/bootstrap-openspec.sh scripts/aiko-validate.sh
-    - ./scripts/bootstrap-openspec.sh
-    - ./scripts/aiko-validate.sh
-
-payment-demo-e2e:
-  stage: test
-  # Playwright 官方镜像：预装 Chromium，配合 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
-  image: mcr.microsoft.com/playwright:v1.49.0-jammy
-  <<: *cache-pip-npm
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - examples/payment-demo/**/*
-        - openspec/changes/payment/**/*
-        - openspec/changes/payment-test/**/*
-        - scripts/ci/payment-demo-e2e.sh
-        - .gitlab-ci.yml
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - when: manual
-      allow_failure: true
   script:
-    - chmod +x scripts/ci/payment-demo-e2e.sh
+    - node --version
+    - python3 --version
+    - chmod +x scripts/bootstrap-openspec.sh scripts/aiko-validate.sh scripts/ci/payment-demo-e2e.sh
+    - ./scripts/bootstrap-openspec.sh
+    - ./scripts/aiko-validate.sh
     - ./scripts/ci/payment-demo-e2e.sh
   artifacts:
     when: always
