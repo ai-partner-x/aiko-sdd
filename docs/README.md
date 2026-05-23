@@ -48,4 +48,5 @@ docs/
 - AI Skill:[../.cursor/skills/aiko-*/](../.cursor/skills/)
 - Validator 源码:[../tools/openspec-aiko/src/aiko/README.md](../tools/openspec-aiko/src/aiko/README.md)
 - 样板 change:[../openspec/changes/](../openspec/changes/)
-- 真实代码 demo:[../examples/nlp-slot-demo/](../examples/nlp-slot-demo/) · [payment-demo](../examples/payment-demo/)
+- 真实代码 demo:[payment-demo](../examples/payment-demo/) · [shop-checkout-demo](../examples/shop-checkout-demo/)
+- 流转 walkthrough:[shop-checkout-lifecycle.md](walkthroughs/shop-checkout-lifecycle.md)
