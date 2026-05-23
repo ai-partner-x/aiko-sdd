@@ -34,11 +34,21 @@ fi
 
 upload_image() {
   local file="$1"
-  local resp
-  resp="$(curl -sS "${AUTH_HEADER[@]}" --form "file=@${file}" "${API}/uploads")"
-  python3 - <<'PY' "$resp"
+  local resp http_code body
+  resp="$(curl -sS -w $'\n%{http_code}' "${AUTH_HEADER[@]}" --form "file=@${file}" "${API}/uploads")"
+  http_code="${resp##*$'\n'}"
+  body="${resp%$'\n'*}"
+  python3 - <<'PY' "$body" "$http_code" "$file"
 import json, sys
-data = json.loads(sys.argv[1])
+body, code, path = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    data = json.loads(body)
+except json.JSONDecodeError:
+    print(f"[mr-e2e-report] upload failed ({code}) non-JSON for {path}: {body[:200]}", file=sys.stderr)
+    raise SystemExit(1)
+if "url" not in data:
+    print(f"[mr-e2e-report] upload failed ({code}) for {path}: {data}", file=sys.stderr)
+    raise SystemExit(1)
 print(data["url"])
 PY
 }
@@ -108,8 +118,14 @@ BODY="${BODY}
 "
 
 echo "[mr-e2e-report] posting MR !${CI_MERGE_REQUEST_IID} note"
-curl -sS "${AUTH_HEADER[@]}" \
+NOTE_RESP="$(curl -sS -w $'\n%{http_code}' "${AUTH_HEADER[@]}" \
   --data-urlencode "body=${BODY}" \
-  "${API}/merge_requests/${CI_MERGE_REQUEST_IID}/notes" >/dev/null
+  "${API}/merge_requests/${CI_MERGE_REQUEST_IID}/notes")"
+NOTE_CODE="${NOTE_RESP##*$'\n'}"
+NOTE_BODY="${NOTE_RESP%$'\n'*}"
+if [[ "$NOTE_CODE" != "201" ]]; then
+  echo "[mr-e2e-report] post note failed (${NOTE_CODE}): ${NOTE_BODY}" >&2
+  exit 1
+fi
 
 echo "[mr-e2e-report] done"
