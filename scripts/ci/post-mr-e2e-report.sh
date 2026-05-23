@@ -27,7 +27,12 @@ fi
 API="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}"
 AUTH_HEADER=()
 if [[ -n "${AIKO_GITLAB_TOKEN:-}" ]]; then
-  AUTH_HEADER=(--header "PRIVATE-TOKEN: ${AIKO_GITLAB_TOKEN}")
+  # Project CI variable: use Personal Access Token (PRIVATE-TOKEN) or OAuth (Bearer).
+  if [[ "${AIKO_GITLAB_TOKEN}" == glpat-* ]]; then
+    AUTH_HEADER=(--header "PRIVATE-TOKEN: ${AIKO_GITLAB_TOKEN}")
+  else
+    AUTH_HEADER=(--header "Authorization: Bearer ${AIKO_GITLAB_TOKEN}")
+  fi
 else
   AUTH_HEADER=(--header "JOB-TOKEN: ${CI_JOB_TOKEN}")
 fi
