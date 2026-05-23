@@ -86,9 +86,23 @@ function defaultValidateGate(projectRoot) {
   });
 }
 
+function relativeGateLabel(cmdParts, projectRoot) {
+  if (!cmdParts || cmdParts.length === 0) return null;
+  const parts = cmdParts.map((part) => {
+    if (path.isAbsolute(part) && (part === projectRoot || part.startsWith(`${projectRoot}${path.sep}`))) {
+      return path.relative(projectRoot, part);
+    }
+    return part;
+  });
+  if (parts[0] === 'bash' && parts.length === 2) {
+    return parts[1];
+  }
+  return parts.join(' ');
+}
+
 function runGate(cmdParts, projectRoot, env = process.env) {
   if (!cmdParts || cmdParts.length === 0) return { exit: 0, gate: null };
-  const gate = cmdParts.join(' ');
+  const gate = relativeGateLabel(cmdParts, projectRoot);
   const res = spawnSync(cmdParts[0], cmdParts.slice(1), {
     cwd: projectRoot,
     stdio: 'inherit',

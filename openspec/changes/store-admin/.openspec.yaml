@@ -8,35 +8,33 @@ references:
     change: store-admin-pd
   - type: test
     change: store-admin-test
-status: in-progress
+status: ready-to-archive
 status-source: local
 group: store-admin
 aiko:
   pipeline:
     node: ready
+    demo: store-admin-demo
     history:
       - node: impl
-        at: 2026-05-23T11:29:40.234Z
+        at: "2026-05-23T11:29:40.234Z"
         by: scripts/pipeline/advance-node.sh
-        gate: bash
-          /Users/moyin/Documents/code/local/ai/aiko-sdd/scripts/aiko-validate.sh
+        gate: scripts/aiko-validate.sh
         exit: 0
       - node: tdd
-        at: 2026-05-23T11:29:40.325Z
+        at: "2026-05-23T11:29:40.325Z"
         by: scripts/pipeline/advance-node.sh
       - node: e2e_gen
-        at: 2026-05-23T11:29:40.424Z
+        at: "2026-05-23T11:29:40.424Z"
         by: scripts/pipeline/advance-node.sh
       - node: e2e_run
-        at: 2026-05-23T11:29:48.833Z
+        at: "2026-05-23T11:29:48.833Z"
         by: scripts/pipeline/advance-node.sh
-        gate: bash
-          /Users/moyin/Documents/code/local/ai/aiko-sdd/scripts/ci/store-admin-e2e.sh
+        gate: scripts/ci/store-admin-e2e.sh
         exit: 0
       - node: evidence
-        at: 2026-05-23T11:29:48.921Z
+        at: "2026-05-23T11:29:48.921Z"
         by: scripts/pipeline/advance-node.sh
       - node: ready
-        at: 2026-05-23T11:29:49.008Z
+        at: "2026-05-23T11:29:49.008Z"
         by: scripts/pipeline/advance-node.sh
-    demo: store-admin-demo

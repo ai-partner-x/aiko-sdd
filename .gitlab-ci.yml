@@ -112,7 +112,7 @@ aiko-store-admin-ci:
     - chmod +x scripts/bootstrap-openspec.sh scripts/aiko-validate.sh scripts/ci/store-admin-e2e.sh scripts/pipeline/check-pipeline-gate.sh
     - ./scripts/bootstrap-openspec.sh
     - ./scripts/aiko-validate.sh
-    - ./scripts/pipeline/check-pipeline-gate.sh --change store-admin --min-node e2e_run || true
+    - ./scripts/pipeline/check-pipeline-gate.sh --change store-admin --min-node e2e_run
     - ./scripts/ci/store-admin-e2e.sh
   artifacts:
     when: always
