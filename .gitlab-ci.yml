@@ -72,6 +72,7 @@ aiko-shop-checkout-ci:
     - when: manual
   script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv
+    - npm install -g pnpm@9
     - chmod +x scripts/bootstrap-openspec.sh scripts/aiko-validate.sh scripts/ci/shop-checkout-e2e.sh
     - ./scripts/bootstrap-openspec.sh
     - ./scripts/aiko-validate.sh
