@@ -13,7 +13,7 @@ variables:
 
 aiko-payment-ci:
   stage: ci
-  image: mcr.microsoft.com/playwright:v1.49.0-jammy
+  image: mcr.microsoft.com/playwright:v1.60.0-jammy
   cache:
     key: "${CI_COMMIT_REF_SLUG}-payment-demo"
     paths:
