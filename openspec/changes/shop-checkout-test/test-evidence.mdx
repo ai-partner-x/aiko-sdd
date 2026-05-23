@@ -1,0 +1,52 @@
+---
+id: shop-checkout-test
+schema: test-driven
+artifact: test-evidence
+version: 1
+status: pending
+owner: 测试.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/shop-checkout-pd/acceptance.mdx
+    - openspec/changes/shop-checkout-test/test-cases.mdx
+---
+
+# 测试证据：商城选品下单支付
+
+> release 分支正式回填。feature 阶段可留 pending。
+
+## ACC-SC-FLOW-001
+
+```yaml
+id: EV-SC-FLOW-001
+status: pending
+related-acc: ACC-SC-FLOW-001
+related-tc:
+  - TC-SC-API-E2E-001
+  - TC-SC-UI-E2E-001
+verdict: pending
+metric: shop_checkout_pending_e2e_success_rate
+measured: null
+target: "= 1.0"
+evidence: |
+  待 release 验收后填写 Pipeline / 截图路径
+```
+
+## ACC-SC-FLOW-002
+
+```yaml
+id: EV-SC-FLOW-002
+status: pending
+related-acc: ACC-SC-FLOW-002
+related-tc:
+  - TC-SC-API-E2E-002
+  - TC-SC-UI-E2E-002
+verdict: pending
+metric: shop_checkout_paid_e2e_success_rate
+measured: null
+target: "= 1.0"
+evidence: |
+  待 release 验收后填写
+```
