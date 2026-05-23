@@ -15,3 +15,11 @@
 - `./scripts/ci/payment-demo-e2e.sh` → pytest + Playwright 全绿
 - screenshots: TC-PAY-UI-E2E-001/002
 
+
+## Phase 2 — develop L3
+
+- merge feature/payment-lifecycle-demo → develop
+- `./scripts/ci/payment-demo-e2e.sh` → 全量回归全绿
+
+## Phase 3 — release 正式 evidence
+
