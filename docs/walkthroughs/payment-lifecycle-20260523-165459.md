@@ -31,7 +31,7 @@
 - `merge(release/v0.1-payment → main)`
 - `openspec archive --group payment -y --skip-review`
 - 归档位置: `openspec/changes/archive/2026-05-23-payment/{pd,dev,test}/`
-- specs merge: `openspec/specs/payment/spec.md` +2 requirements；acceptance/requirements append
+- specs merge: `openspec/specs/capabilities/payment/spec.mdx` +2 requirements；acceptance/requirements append
 
 ## Phase 5 — 归档后
 
