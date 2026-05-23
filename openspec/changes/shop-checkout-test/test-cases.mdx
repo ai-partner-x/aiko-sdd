@@ -1,0 +1,84 @@
+---
+id: shop-checkout-test
+schema: test-driven
+artifact: test-cases
+version: 1
+status: draft
+owner: 测试.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/shop-checkout-pd/acceptance.mdx
+---
+
+# 测试用例：商城选品下单支付
+
+## 索引
+
+| ID | automation | type | ACC | 流程摘要 | 优先级 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TC-SC-API-E2E-001 | api | e2e | ACC-SC-FLOW-001 | 选品 → 下单 → 支付 pending | P0 |
+| TC-SC-UI-E2E-001 | browser | e2e | ACC-SC-FLOW-001 | 商品页选品 → 结算 → 待支付 | P0 |
+| TC-SC-API-E2E-002 | api | e2e | ACC-SC-FLOW-002 | pending → 回调 → paid 幂等 | P0 |
+| TC-SC-UI-E2E-002 | browser | e2e | ACC-SC-FLOW-002 | 模拟支付 → 成功 → 订单 paid | P0 |
+
+---
+
+## TC-SC-API-E2E-001
+
+```yaml
+id: TC-SC-API-E2E-001
+type: e2e
+automation: api
+priority: P0
+trace:
+  - openspec/changes/shop-checkout-pd/acceptance.mdx#ACC-SC-FLOW-001
+flow: GET 商品 → POST 从商品创建订单 → POST 支付 → pending
+verification: tests/e2e/api/test_shop_to_pending.py::test_product_to_pending
+```
+
+---
+
+## TC-SC-UI-E2E-001
+
+```yaml
+id: TC-SC-UI-E2E-001
+type: e2e
+automation: browser
+priority: P0
+trace:
+  - openspec/changes/shop-checkout-pd/acceptance.mdx#ACC-SC-FLOW-001
+flow: /shop 选「无线鼠标」→ 结算确认 → 待支付页
+verification: tests/e2e/browser/test_shop_to_pending.spec.ts
+```
+
+---
+
+## TC-SC-API-E2E-002
+
+```yaml
+id: TC-SC-API-E2E-002
+type: e2e
+automation: api
+priority: P0
+trace:
+  - openspec/changes/shop-checkout-pd/acceptance.mdx#ACC-SC-FLOW-002
+flow: TC-SC-API-E2E-001 前置 → 回调 → paid → 幂等重放
+verification: tests/e2e/api/test_shop_full_flow.py::test_pending_to_paid_idempotent
+```
+
+---
+
+## TC-SC-UI-E2E-002
+
+```yaml
+id: TC-SC-UI-E2E-002
+type: e2e
+automation: browser
+priority: P0
+trace:
+  - openspec/changes/shop-checkout-pd/acceptance.mdx#ACC-SC-FLOW-002
+flow: 待支付 → 模拟支付成功 → 订单详情 paid
+verification: tests/e2e/browser/test_shop_payment_success.spec.ts
+```
