@@ -3,6 +3,6 @@ change-type: s
 scale: small
 summary: 在线支付单创建与渠道回调（s 档演示）
 references: []
-status: draft
+status: archived
 status-source: local
 group: payment

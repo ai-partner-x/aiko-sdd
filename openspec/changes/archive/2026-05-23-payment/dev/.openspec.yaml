@@ -7,6 +7,6 @@ references:
     change: payment-pd
   - type: test
     change: payment-test
-status: draft
+status: archived
 status-source: local
 group: payment

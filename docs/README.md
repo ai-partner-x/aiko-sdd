@@ -13,7 +13,8 @@
 | 5 | [validator-catalog.md](validator-catalog.md) | 12 个 Validator 完整规则(报错时查表) |
 | 6 | [openspec-ci.md](openspec-ci.md) | 本地 hook + CI 集成 |
 | 7 | [end-to-end-walkthrough.md](end-to-end-walkthrough.md) | 真实场景端到端流程(想深入时看) |
-| 8 | [trace-graph.md](trace-graph.md) | 跨 change 引用图(自动生成) |
+| 8 | [artifact-ci-branch-integration.md](artifact-ci-branch-integration.md) | 四角色制品 × CI × 企业分支衔接(payment 演示) |
+| 9 | [trace-graph.md](trace-graph.md) | 跨 change 引用图(自动生成) |
 
 ## 按角色阅读
 
@@ -22,10 +23,10 @@
 | **全员** | master-design.md + quickstart.md |
 | **PD** | agile-tiers.md(决策树 + 矩阵) + single-source-of-truth.md(什么放在哪里) |
 | **架构师** | 同 PD + validator-catalog.md(报错修) |
-| **开发** | quickstart.md + end-to-end-walkthrough.md + openspec-ci.md |
-| **测试** | quickstart.md + validator-catalog.md(pre-archive 校验) |
+| **开发** | quickstart.md + end-to-end-walkthrough.md + artifact-ci-branch-integration.md + openspec-ci.md |
+| **测试** | quickstart.md + artifact-ci-branch-integration.md + validator-catalog.md(pre-archive 校验) |
 
-## 全部文档(8 份 + 1 自动生成)
+## 全部文档(9 份 + 1 自动生成)
 
 ```text
 docs/
@@ -37,6 +38,7 @@ docs/
 ├── quickstart.md                 30 分钟上手
 ├── openspec-ci.md                本地 + CI 集成
 ├── end-to-end-walkthrough.md     端到端真实场景日志
+├── artifact-ci-branch-integration.md  四角色制品 × CI × 企业分支衔接
 └── trace-graph.md                (自动生成)跨 change 引用 mermaid 图
 ```
 
@@ -46,4 +48,4 @@ docs/
 - AI Skill:[../.cursor/skills/aiko-*/](../.cursor/skills/)
 - Validator 源码:[../tools/openspec-aiko/src/aiko/README.md](../tools/openspec-aiko/src/aiko/README.md)
 - 样板 change:[../openspec/changes/](../openspec/changes/)
-- 真实代码 demo:[../examples/nlp-slot-demo/](../examples/nlp-slot-demo/)
+- 真实代码 demo:[../examples/nlp-slot-demo/](../examples/nlp-slot-demo/) · [payment-demo](../examples/payment-demo/)

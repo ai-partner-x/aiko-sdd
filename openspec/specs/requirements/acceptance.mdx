@@ -260,3 +260,53 @@ trace:
   upstream:
     - REQ-NFR-PERF-012
 ```
+
+## ACC-PAY-CREATE-001：下单至支付 pending 端到端
+
+```yaml
+id: ACC-PAY-CREATE-001
+status: draft
+requirements:
+  - REQ-FN-PAY-001
+predicate: payment_create_e2e_success_rate == 1.0
+metric: payment_create_e2e_success_rate
+target: "= 1.0"
+unit: ratio
+measurement: api-e2e-and-browser-e2e
+dataset: pay-create-flow-20-samples
+baseline: 0.95
+flow: |
+  1. 业务系统创建订单（orderId）
+  2. 调用支付服务创建支付单
+  3. 订单侧与支付侧均可见 status=pending
+trace:
+  upstream:
+    - REQ-FN-PAY-001
+```
+
+---
+
+## ACC-PAY-FLOW-001：完整支付闭环端到端
+
+```yaml
+id: ACC-PAY-FLOW-001
+status: draft
+requirements:
+  - REQ-FN-PAY-001
+  - REQ-FN-PAY-002
+predicate: payment_full_flow_e2e_success_rate == 1.0
+metric: payment_full_flow_e2e_success_rate
+target: "= 1.0"
+unit: ratio
+measurement: api-e2e-and-browser-e2e
+dataset: pay-full-flow-20-samples
+baseline: 0.98
+flow: |
+  1. 业务下单并创建支付单（pending）
+  2. 模拟/真实渠道成功回调
+  3. 业务侧与 UI 均展示 paid；重复回调不重复记账
+trace:
+  upstream:
+    - REQ-FN-PAY-001
+    - REQ-FN-PAY-002
+```
