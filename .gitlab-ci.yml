@@ -28,6 +28,7 @@ aiko-payment-ci:
   script:
     - node --version
     - python3 --version
+    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv
     - npm install -g pnpm@9
     - chmod +x scripts/bootstrap-openspec.sh scripts/aiko-validate.sh scripts/ci/payment-demo-e2e.sh
     - ./scripts/bootstrap-openspec.sh
