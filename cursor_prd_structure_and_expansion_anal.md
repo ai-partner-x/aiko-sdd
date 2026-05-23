@@ -5,7 +5,7 @@ _Exported on 2026/5/16 at GMT+8 9:36:48 from Cursor (3.3.30)_
 
 **User**
 
-你看一下 /Users/moyin/Documents/code/local/openspec/OpenSpec-1.3.1 这个项目，然后在我们当前项目中进行扩展 /Users/moyin/Documents/code/local/ai/aiko-sdd， 我的需求是我的输入是 PRD， 然后在这里面把 PRD 扩展出来， 未来产品经理提供 PRD， 我们这里要定义 PRD 的结构， 还有 PRD 可能会是项目级或模块级会很大， 所以这里面是不是需要拆分， 同时是否还需要有 user story， 你先分析一下
+你看一下 /Users/moyin/Documents/code/local/openspec/OpenSpec-1.3.1 这个项目，然后在我们当前项目中进行扩展 /Users/moyin/Documents/code/local/ai/aiko-sdd， 我的需求是我的输入是 PRD， 然后在这里面把 PRD 扩展出来， 未来产品设计提供 PRD， 我们这里要定义 PRD 的结构， 还有 PRD 可能会是项目级或模块级会很大， 所以这里面是不是需要拆分， 同时是否还需要有 user story， 你先分析一下
 
 ---
 
@@ -117,9 +117,9 @@ MOD-01 试运行把主 capability 收敛为 `nlp-command-intake`，覆盖 F-001 
 - 新增 `prd-driven` 工作流：`openspec/schemas/prd-driven/schema.yaml`
   - 流程为：`prd-map -> story-map -> change-map -> proposal -> specs -> design -> tasks`
 - 新增 PRD intake 模板：
-  - `openspec/schemas/prd-driven/templates/prd-map.md`
-  - `openspec/schemas/prd-driven/templates/story-map.md`
-  - `openspec/schemas/prd-driven/templates/change-map.md`
+  - `openspec/schemas/prd-driven/templates/prd-map.mdx`
+  - `openspec/schemas/prd-driven/templates/story-map.mdx`
+  - `openspec/schemas/prd-driven/templates/change-map.mdx`
 - 新增 Cursor 命令：`.cursor/commands/opsx-prd.md`
   - 后续可以用 `/opsx:prd <change-name> <prd-path>` 从 PRD 生成 OpenSpec artifacts。
 - 新增 Cursor skill：`.cursor/skills/openspec-prd-to-change/SKILL.md`
@@ -157,7 +157,7 @@ MOD-01 试运行把主 capability 收敛为 `nlp-command-intake`，覆盖 F-001 
 
 **User**
 
-PRD 是产品经理的产出， 这个可以流转到开发和测试， 开发我理解是proposal -> specs -> design -> tasks这些产物， 测试的话可以生成测试用例， 可以基于用例去生成测试脚本
+PRD 是产品设计的产出， 这个可以流转到开发和测试， 开发我理解是proposal -> specs -> design -> tasks这些产物， 测试的话可以生成测试用例， 可以基于用例去生成测试脚本
 
 所以这个依赖关系图是怎么样的， 你帮我生成文档
 
@@ -221,7 +221,7 @@ PRD 是产品经理的产出， 这个可以流转到开发和测试， 开发�
 
 我如果想把 prd 融合到 openspec 里面地这样好吗？
 
-比如产品经理也使用 openspec 的一些 skill 来生成 prd， 生成出来的内容确认后， 就由开发人员往后生成proposal.md、spec、design、task， 这样 openspec 是管理所有制品了
+比如产品设计也使用 openspec 的一些 skill 来生成 prd， 生成出来的内容确认后， 就由开发人员往后生成proposal.md、spec、design、task， 这样 openspec 是管理所有制品了
 
 ---
 
@@ -233,7 +233,7 @@ PRD 是产品经理的产出， 这个可以流转到开发和测试， 开发�
 
 核心原则是：
 
-- **PRD 是产品意图和范围**，由产品经理产出、评审确认。
+- **PRD 是产品意图和范围**，由产品设计产出、评审确认。
 - **proposal/spec/design/tasks 是开发契约和执行计划**，由开发基于已确认 PRD 继续生成。
 - **test-cases/test-scripts 是测试验证制品**，由测试基于 PRD + spec + design 生成。
 - OpenSpec 负责把这些制品串起来、版本化、审查、追踪。
@@ -297,7 +297,7 @@ PRD 确认后 -> 生成 proposal/spec/design/tasks/test-cases
 
 这会很好，因为：
 
-- 产品经理也能用 OpenSpec skill 生成结构化 PRD。
+- 产品设计也能用 OpenSpec skill 生成结构化 PRD。
 - PRD 被确认后，开发不用重新理解散文式需求。
 - 每个开发 spec 都能追溯到 PRD。
 - 测试用例能从 spec scenario 稳定生成。
@@ -312,7 +312,7 @@ requirements/ 可以作为外部输入、历史资料或归档源
 
 这个属于项目治理规则变化，后续要正式调整 `AGENTS.md` / 工作流规则。
 
-我的建议：下一步可以把现在的 `prd-driven` 扩展成完整的 `product-driven` schema，让产品经理从 `prd-brief.md` 开始生成 PRD，确认后开发继续往后走。
+我的建议：下一步可以把现在的 `prd-driven` 扩展成完整的 `product-driven` schema，让产品设计从 `prd-brief.md` 开始生成 PRD，确认后开发继续往后走。
 
 ---
 
@@ -329,7 +329,7 @@ requirements/ 可以作为外部输入、历史资料或归档源
 我建议这样分层：
 
 ```text
-产品经理：
+产品设计：
 prd-brief.md -> prd.md
 
 架构师：
@@ -531,7 +531,7 @@ test-evidence.md
 
 特点：
 - PRD、架构、开发、测试都成为 OpenSpec 管理的制品。
-- 产品经理、架构师、开发、测试各自负责不同层。
+- 产品设计、架构师、开发、测试各自负责不同层。
 - 大 PRD 必须拆成多个 change。
 - 质量属性、安全、性能、降级、观测必须前置。
 - 每个 capability 都能从 PRD trace 到测试证据。
@@ -965,7 +965,7 @@ meeting-notes.md
 
 输入层内容可能是：
 
-- 产品经理写的 PRD
+- 产品设计写的 PRD
 - 架构师提出的技术方向
 - 算法同学提出的模型目标
 - 运维发现的性能瓶颈
@@ -1064,7 +1064,7 @@ flowchart LR
 
 **User**
 
-目前就产品经理 prd、和 user story， 架构师的架构， 开发的 proposal.md、spec、 design、 task， 测试的用例
+目前就产品设计 prd、和 user story， 架构师的架构， 开发的 proposal.md、spec、 design、 task， 测试的用例
 
 目前算法、 性能优化、 业务需求都可以放到 prd 中吗？ 还是 prd 里面只是放业务需求， 技术需求这种的需要另一种制品
 
@@ -1121,7 +1121,7 @@ Kafka topic 怎么拆
 我建议按角色分：
 
 ```text
-产品经理：
+产品设计：
 prd.md
 story-map.md
 
@@ -1399,7 +1399,7 @@ Proposal/Spec 负责把已确认需求转成开发契约。
 
 主要内容包括：
 - PRD、需求层、架构层、开发层、测试层的边界
-- 产品经理、架构师、开发、测试各自负责哪些制品
+- 产品设计、架构师、开发、测试各自负责哪些制品
 - PRD 应该放什么、不应该放什么
 - 算法需求、性能优化需求、文档需求应该如何进入需求层
 - `proposal/spec/design/tasks` 的边界
@@ -1635,7 +1635,7 @@ prd 也好， 算法需求也好， 都是需求， 所以都归纳到需求包�
 
 | 阶段 | 主要责任人 | 必需制品 | 可选制品 | Review 门禁 | 下游 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 需求 | 产品经理、业务方、算法/性能/文档负责人 | `requirements.md`, `acceptance.md` | `prd.md`, `story-map.md`, ... | 需求 Review | 设计、开发、测试 |
+| 需求 | 产品设计、业务方、算法/性能/文档负责人 | `requirements.md`, `acceptance.md` | `prd.md`, `story-map.md`, ... | 需求 Review | 设计、开发、测试 |
 | 设计 | 架构师、技术负责人 | `architecture.md` 或 `design.md` | `adr.md`, ... | 设计 Review | 开发、测试 |
 | 开发 | 开发人员 | `proposal.md`, `specs/**/*.md`, `tasks.md` | code, 需求级 `design.md` | 开发 Review | 测试、验收 |
 | 测试 | 测试人员、开发人员 | `test-cases.md` | `test-plan.md`, `test-scripts/`, `test-evidence.md` | 测试用例 Review | 验收、归档 |
@@ -1752,7 +1752,7 @@ GLOSS-*    术语
 id: REQ-FN-NLP-001
 version: 1.0
 status: approved | draft | blocked
-owner: 产品经理姓名
+owner: 产品设计姓名
 sources:
   - PRD-AI-MOD01-001 §2.2
   - 算法需求 ALG-2026-04
@@ -1999,10 +1999,10 @@ security-requirements.md
 文档末尾已经列出下一步要产出的清单。我建议按这个顺序继续：
 
 1. **`docs/requirements-package-contents.md`**：基于 10 条原则，定义需求包包含哪些文件、每个文件的 schema、字段定义、必填可选。
-2. **`openspec/schemas/prd-driven/templates/requirements.md`**：requirements 总览模板（front-matter + ID 索引 + 状态表）。
-3. **`openspec/schemas/prd-driven/templates/acceptance.md`**：验收门禁模板（predicate + 输入输出示例 + 数据集）。
-4. **`openspec/schemas/prd-driven/templates/nfr.md`**：性能/安全/可观测模板。
-5. **`openspec/schemas/prd-driven/templates/glossary.md`**：术语表模板。
+2. **`openspec/schemas/prd-driven/templates/requirements.mdx`**：requirements 总览模板（front-matter + ID 索引 + 状态表）。
+3. **`openspec/schemas/prd-driven/templates/acceptance.mdx`**：验收门禁模板（predicate + 输入输出示例 + 数据集）。
+4. **`openspec/schemas/prd-driven/templates/nfr.mdx`**：性能/安全/可观测模板。
+5. **`openspec/schemas/prd-driven/templates/glossary.mdx`**：术语表模板。
 
 要不要直接开始第 2 步——基于这份原则设计 `requirements-package-contents.md`（需求包内容清单）？
 
@@ -2027,10 +2027,10 @@ security-requirements.md
 | 文件 | 大小 | 作用 |
 | :--- | :--- | :--- |
 | `docs/requirements-package-contents.md` | 16.5 KB | 需求包内容设计文档：文件清单、schema、字段定义、ID 规范、集成路径 |
-| `openspec/schemas/prd-driven/templates/requirements.md` | 3.1 KB | 需求总览模板（含 EARS + Scenario + Non-Goals + AI-Boundary） |
-| `openspec/schemas/prd-driven/templates/acceptance.md` | 4.0 KB | 验收门禁模板（predicate + 输入输出示例 + 验证方法） |
-| `openspec/schemas/prd-driven/templates/nfr.md` | 4.6 KB | 非功能需求模板（5 大类：Performance/Availability/Security/Observability/Compatibility） |
-| `openspec/schemas/prd-driven/templates/glossary.md` | 3.0 KB | 术语表模板（GLOSS-* ID + 中英文 + 别名 + 反例） |
+| `openspec/schemas/prd-driven/templates/requirements.mdx` | 3.1 KB | 需求总览模板（含 EARS + Scenario + Non-Goals + AI-Boundary） |
+| `openspec/schemas/prd-driven/templates/acceptance.mdx` | 4.0 KB | 验收门禁模板（predicate + 输入输出示例 + 验证方法） |
+| `openspec/schemas/prd-driven/templates/nfr.mdx` | 4.6 KB | 非功能需求模板（5 大类：Performance/Availability/Security/Observability/Compatibility） |
+| `openspec/schemas/prd-driven/templates/glossary.mdx` | 3.0 KB | 术语表模板（GLOSS-* ID + 中英文 + 别名 + 反例） |
 
 ## 内容设计要点
 
@@ -2320,7 +2320,7 @@ flowchart LR
 
 **User**
 
-我们定位有点错了， 产品经理也是在这里面工作的， 架构师也在 openspec 里工作， 开发、测试都在 openspec 里工作， 可是他们的制品要要标准， 可流转
+我们定位有点错了， 产品设计也是在这里面工作的， 架构师也在 openspec 里工作， 开发、测试都在 openspec 里工作， 可是他们的制品要要标准， 可流转
 
 ---
 
@@ -2336,11 +2336,11 @@ flowchart LR
 
 1. **新增** `docs/roles-and-handoff.md`——角色定位、制品矩阵、流转契约的核心新文档。
 2. **更新** `docs/architecture-overview.md`——把定位措辞从"PRD intake"改为"四角色协作"。
-3. **更新** `docs/prd-to-openspec.md`——把 PRD 重新定位为"可外部历史，也可 PM 在 OpenSpec 内写"。
+3. **更新** `docs/prd-to-openspec.md`——把 PRD 重新定位为"可外部历史，也可 PD 在 OpenSpec 内写"。
 
 现在更新 `architecture-overview.md`，把"PRD 转换工具"的定位改成"四角色协作平台"。
 
-现在更新 `prd-to-openspec.md`，把 PRD 重新定位为"两种入口"：外部历史 PRD + PM 在 OpenSpec 内直接写。
+现在更新 `prd-to-openspec.md`，把 PRD 重新定位为"两种入口"：外部历史 PRD + PD 在 OpenSpec 内直接写。
 
 重定位完成。下面把变化和新视角讲清楚。
 
@@ -2349,8 +2349,8 @@ flowchart LR
 | 维度 | 旧 | 新 |
 | :--- | :--- | :--- |
 | 项目定位 | PRD intake + AI 转换工具 | **四角色协作平台** |
-| PRD 入口 | 只能是外部只读 PRD | **两种入口**：PM 直接在 OpenSpec 内写，或蒸馏外部历史 PRD |
-| 主笔人 | 隐含"AI 转化、人审" | **每个阶段都有主笔人**：PM/架构师/开发/测试 |
+| PRD 入口 | 只能是外部只读 PRD | **两种入口**：PD 直接在 OpenSpec 内写，或蒸馏外部历史 PRD |
+| 主笔人 | 隐含"AI 转化、人审" | **每个阶段都有主笔人**：PD/架构师/开发/测试 |
 | 流转方式 | 模糊（文档 + AI） | **只通过 ID 引用**（`REQ-*` / `ACC-*` / `GLOSS-*`） |
 | AI 定位 | 主要生产者 | **助手**：起草、lint、索引、DAG 守门，不定稿 |
 
@@ -2366,7 +2366,7 @@ flowchart LR
 
 ### 角色 × 制品矩阵（节选）
 
-| 制品 | PM | 架构师 | 开发 | 测试 |
+| 制品 | PD | 架构师 | 开发 | 测试 |
 | :--- | :---: | :---: | :---: | :---: |
 | `requirements.md` | **W** | R | R | R |
 | `acceptance.md` | **W** | R | R | R+W |
@@ -2398,7 +2398,7 @@ C8 反向索引可生成:   工具可机器生成 trace 图
 
 ```text
 openspec/changes/<name>/
-├── requirements/         # PM 主笔
+├── requirements/         # PD 主笔
 │   ├── requirements.md
 │   ├── acceptance.md
 │   ├── nfr.md
@@ -2425,10 +2425,10 @@ openspec/changes/<name>/
 
 | 阶段 | 主持 | 必到角色 |
 | :--- | :--- | :--- |
-| 需求 Review | PM | 架构师 + 开发 + 测试 |
-| 设计 Review | 架构师 | PM + 开发 + 测试 |
+| 需求 Review | PD | 架构师 + 开发 + 测试 |
+| 设计 Review | 架构师 | PD + 开发 + 测试 |
 | 开发 Review | 开发 | 架构师 + 测试 |
-| 测试 Review | 测试 | 开发 + PM |
+| 测试 Review | 测试 | 开发 + PD |
 
 ## 还要不要继续？
 
@@ -2436,7 +2436,7 @@ openspec/changes/<name>/
 
 1. **架构师模板**：`architecture.md` / `adr.md` / `quality-attributes.md` 三件套（目前缺）。
 2. **测试模板**：`test-cases.md` / `test-plan.md` / `test-evidence.md` 三件套（目前缺）。
-3. **`schema.yaml` 升级**：让 `prd-driven` 工作流支持四角色制品全链路，不只是 PM→开发。
+3. **`schema.yaml` 升级**：让 `prd-driven` 工作流支持四角色制品全链路，不只是 PD→开发。
 4. **change 工作区目录约定**：在 `openspec/schemas/prd-driven/schema.yaml` 里写明子目录结构，让 AI 默认按这个目录生成。
 
 要先补哪一组？我建议先补**架构师模板**（因为目前从需求到开发之间缺一环），再补**测试模板**（让交付链路闭环）。
@@ -2604,10 +2604,10 @@ architecture.md(架构师):
 
 按 SSoT 重构以下文件：
 
-1. `openspec/schemas/prd-driven/templates/requirements.md`——去 EARS、去 Scenario，改为"行为目标 + ACC 引用 + Non-Goals + AI-Boundary"
-2. `openspec/schemas/prd-driven/templates/spec.md`——加 `trace.requirement: REQ-*` 头部
-3. `openspec/schemas/prd-driven/templates/proposal.md`——加"禁止重写"提示
-4. `openspec/schemas/prd-driven/templates/design.md`——加"架构引用"段
+1. `openspec/schemas/prd-driven/templates/requirements.mdx`——去 EARS、去 Scenario，改为"行为目标 + ACC 引用 + Non-Goals + AI-Boundary"
+2. `openspec/schemas/prd-driven/templates/spec.mdx`——加 `trace.requirement: REQ-*` 头部
+3. `openspec/schemas/prd-driven/templates/proposal.mdx`——加"禁止重写"提示
+4. `openspec/schemas/prd-driven/templates/design.mdx`——加"架构引用"段
 5. `docs/requirements-package-contents.md`——调整 requirements 字段总表（移除 EARS、Scenarios）
 6. `docs/requirements-package-principles.md`——调整 P6（EARS 只归 spec）、P7（Scenarios 只归 spec/story-map）
 7. 新增 architecture/adr 模板（这两个之前没建）
@@ -2726,7 +2726,7 @@ docs/architecture-overview.md           (架构总览)
 
 **User**
 
-产品经理写的 PRD， 原型是在产品需求侧的， 架构设计是在系统层面的， 开发是在任务层面的， 测试是基于需求写用例， 或者基于 user story 写用例
+产品设计写的 PRD， 原型是在产品需求侧的， 架构设计是在系统层面的， 开发是在任务层面的， 测试是基于需求写用例， 或者基于 user story 写用例
 
 每一个制品的定位是不一样的， 同时这些又要满足 AI frsit， 这些是 AI 能读懂的
 我们又要基于 openspec 框架来实现所有制品的定义和驱动生成
@@ -2902,7 +2902,7 @@ openspec/specs/
 
 **User**
 
-或者我们是不是产品经理、 架构师、 开发用 opespec、 测试都需要有一套自己的类似 openspec， 不知道对不对
+或者我们是不是产品设计、 架构师、 开发用 opespec、 测试都需要有一套自己的类似 openspec， 不知道对不对
 
 ---
 
@@ -2915,8 +2915,8 @@ openspec/specs/
 | 方案 | 形态 | 工具数 |
 | :--- | :--- | :--- |
 | **方案 1** | 单一 OpenSpec + 子目录区分角色（当前设计） | 1 |
-| **方案 2** | 每个角色一套 OpenSpec-like（PM-Spec / Arch-Spec / OpenSpec / Test-Spec） | 4 |
-| **方案 3** | 单一 OpenSpec + 多 schema（pm-driven / arch-driven / spec-driven / test-driven） | 1 |
+| **方案 2** | 每个角色一套 OpenSpec-like（PD-Spec / Arch-Spec / OpenSpec / Test-Spec） | 4 |
+| **方案 3** | 单一 OpenSpec + 多 schema（pd-driven / arch-driven / spec-driven / test-driven） | 1 |
 
 我推荐 **方案 3**（或退而求其次方案 1），**坚决反对方案 2**。
 
@@ -2926,10 +2926,10 @@ openspec/specs/
 
 | # | 问题 | 后果 |
 | :--- | :--- | :--- |
-| 1 | **ID 空间割裂** | `REQ-FN-NLP-001` 在 PM-Spec、`SCN-*` 在 OpenSpec、`ACC-*` 在 PM-Spec、`TC-*` 在 Test-Spec → 4 套 ID 系统对不上 |
-| 2 | **trace 无法机器校验** | 开发在 OpenSpec 写 `trace.requirement: REQ-FN-NLP-001`，但 OpenSpec 不知道 PM-Spec 是什么，无法验证这个 ID 存不存在、有没有 approved |
+| 1 | **ID 空间割裂** | `REQ-FN-NLP-001` 在 PD-Spec、`SCN-*` 在 OpenSpec、`ACC-*` 在 PD-Spec、`TC-*` 在 Test-Spec → 4 套 ID 系统对不上 |
+| 2 | **trace 无法机器校验** | 开发在 OpenSpec 写 `trace.requirement: REQ-FN-NLP-001`，但 OpenSpec 不知道 PD-Spec 是什么，无法验证这个 ID 存不存在、有没有 approved |
 | 3 | **SSoT 强制失败** | 要保证"不重复"必须跨工具索引，但每个工具数据格式不一样，需要建桥接服务 |
-| 4 | **AI 上下文割裂** | AI 给开发起草 spec 时看不到 PM-Spec 里的需求，要么用户手动复制（重复），要么 AI 跨工具查询（工程量大） |
+| 4 | **AI 上下文割裂** | AI 给开发起草 spec 时看不到 PD-Spec 里的需求，要么用户手动复制（重复），要么 AI 跨工具查询（工程量大） |
 | 5 | **archive 粒度不一致** | 4 套工具各自归档机制不同，"当前生效的需求 + 架构 + spec + 测试"分散在 4 处 |
 | 6 | **维护成本爆炸** | 每个工具的模板、lint、状态机要同步演进；一个 4 人小团队管 4 套元工具 |
 
@@ -2943,7 +2943,7 @@ OpenSpec 1.3.1 支持每个 change 选自己的 schema（通过 `.openspec.yaml`
 openspec/
 ├── config.yaml                # 项目硬约束统一注入
 ├── schemas/                   # 4 套角色 schema 共存
-│   ├── pm-driven/             # PM 用,产出需求包
+│   ├── pd-driven/             # PD 用,产出需求包
 │   │   ├── schema.yaml
 │   │   └── templates/
 │   │       ├── prd.md
@@ -2974,7 +2974,7 @@ openspec/
 
 1. **统一 ID 空间**：`REQ-* / ACC-* / ARCH-* / SCN-* / TC-*` 都在同一 `openspec/` 仓里，机器可索引。
 2. **统一 trace**：AI 起草任一制品时能读到全部上下游。
-3. **每个角色有专属工作流**：PM 用 `/opsx:new <name> --schema pm-driven`，架构师用 `--schema arch-driven`，开发用 `--schema spec-driven`（默认），测试用 `--schema test-driven`。
+3. **每个角色有专属工作流**：PD 用 `/opsx:new <name> --schema pd-driven`，架构师用 `--schema arch-driven`，开发用 `--schema spec-driven`（默认），测试用 `--schema test-driven`。
 4. **archive 仍是 OpenSpec 原生**：不破坏框架。
 5. **维护成本低**：一套 OpenSpec、一个 config.yaml、4 个 schema yaml。
 
@@ -2987,7 +2987,7 @@ OpenSpec 的 `requires` 只能在**单 schema 内**表达依赖。跨 schema 协
 ```text
 openspec/changes/<name>/
 ├── .openspec.yaml             # schema: spec-driven (主 schema)
-├── pm/                        # PM 用 pm-driven 模板产出,但放在子目录
+├── pd/                        # PD 用 pd-driven 模板产出,但放在子目录
 │   ├── requirements.md
 │   ├── acceptance.md
 │   ├── nfr.md
@@ -3007,11 +3007,11 @@ openspec/changes/<name>/
 工作流：
 
 ```text
-PM 在 pm/ 写需求,review approved
+PD 在 pd/ 写需求,review approved
   ↓
 架构师在 arch/ 写架构,review approved
   ↓
-开发在 proposal.md/specs/ 写,引用 pm/ 和 arch/ 的 ID
+开发在 proposal.md/specs/ 写,引用 pd/ 和 arch/ 的 ID
   ↓
 测试在 tests/ 写,引用 ACC-* 和 specs scenarios
   ↓
@@ -3021,7 +3021,7 @@ PM 在 pm/ 写需求,review approved
 ### 落地 B：四个串联的 change（大项目推荐）
 
 ```text
-add-nlp-requirements      # PM 主导,schema: pm-driven
+add-nlp-requirements      # PD 主导,schema: pd-driven
   ↓ archive,产出固定 sink
 add-nlp-architecture      # 架构师主导,schema: arch-driven,引用上一个 archive
   ↓ archive
@@ -3078,15 +3078,15 @@ OpenSpec 只管**规范**和**trace**，不管**执行**。测试**不需要**�
 
 我建议下一步做：
 
-1. 把当前 `openspec/schemas/prd-driven/` **拆**成 `pm-driven` / `arch-driven` / `test-driven` 三个 schema（`spec-driven` 已有 OpenSpec 原生）。
+1. 把当前 `openspec/schemas/prd-driven/` **拆**成 `pd-driven` / `arch-driven` / `test-driven` 三个 schema（`spec-driven` 已有 OpenSpec 原生）。
 2. 每个 schema 内只放本角色相关的 templates。
 3. 在 `.openspec.yaml` 增加 `auxiliary-schemas` 概念（如果 OpenSpec 不支持，就用文档约定，AI 守门）：
 
 ```yaml
 # openspec/changes/<name>/.openspec.yaml
 schema: spec-driven       # 主 schema(决定 archive 时怎么 merge)
-auxiliary-schemas:        # 辅助 schemas(用 PM/arch/test 模板,但不进入 archive merge)
-  - pm-driven
+auxiliary-schemas:        # 辅助 schemas(用 PD/arch/test 模板,但不进入 archive merge)
+  - pd-driven
   - arch-driven
   - test-driven
 ```
@@ -3095,8 +3095,8 @@ auxiliary-schemas:        # 辅助 schemas(用 PM/arch/test 模板,但不进入 
 
 要不要我现在动手做这次重构？大约要：
 
-- 拆 `prd-driven` 成 3 个新 schema（`pm-driven` / `arch-driven` / `test-driven`）
-- 保留 `prd-driven` 作为"PM 模式 B：蒸馏外部 PRD"专用 schema
+- 拆 `prd-driven` 成 3 个新 schema（`pd-driven` / `arch-driven` / `test-driven`）
+- 保留 `prd-driven` 作为"PD 模式 B：蒸馏外部 PRD"专用 schema
 - 更新 `openspec/config.yaml`、`SKILL.md`、`docs/` 引用
 
 ---
@@ -3116,8 +3116,8 @@ auxiliary-schemas:        # 辅助 schemas(用 PM/arch/test 模板,但不进入 
 ## 全流程一句话
 
 ```text
-PM /opsx:prd 或 /opsx:new
-  → PM 写需求包 → 需求 Review approved
+PD /opsx:prd 或 /opsx:new
+  → PD 写需求包 → 需求 Review approved
   → 架构师 /opsx:continue --schema arch-driven → 设计 Review approved
   → 开发 /opsx:continue (spec-driven) → 开发 Review approved
   → 测试 /opsx:continue --schema test-driven → 测试 Review approved
@@ -3133,7 +3133,7 @@ PM /opsx:prd 或 /opsx:new
 ```text
 openspec/changes/<name>/
 ├── .openspec.yaml
-├── pm/         # PM 主笔: prd/requirements/acceptance/nfr/glossary
+├── pd/         # PD 主笔: prd/requirements/acceptance/nfr/glossary
 ├── arch/       # 架构师主笔: architecture/adr/quality-attributes
 ├── proposal.md / specs/ / design.md / tasks.md   # 开发主笔(OpenSpec 原生)
 ├── tests/      # 测试主笔: test-cases/test-scripts/test-evidence
@@ -3167,7 +3167,7 @@ openspec/changes/<name>/
 2. 整个 change folder 移到 changes/archive/                ← 其他制品在这里
 ```
 
-OpenSpec **不知道** `pm/` `arch/` `tests/` 子目录，跟随 change 整体进 archive。
+OpenSpec **不知道** `pd/` `arch/` `tests/` 子目录，跟随 change 整体进 archive。
 
 ### 推荐：短期方案 A + current 索引脚本
 
@@ -3208,7 +3208,7 @@ openspec/
 
 | 命令 | 用途 |
 | :--- | :--- |
-| `/opsx:new <name> --schema pm-driven` | PM 启动需求 |
+| `/opsx:new <name> --schema pd-driven` | PD 启动需求 |
 | `/opsx:prd <name> <path>` | 蒸馏外部 PRD |
 | `/opsx:continue --schema arch-driven` | 架构师启动 |
 | `/opsx:continue` | 开发继续（默认 spec-driven）|
@@ -3224,7 +3224,7 @@ openspec/
 - 上游 approved 后下游能不能改上游？→ 不能，必须退回上游重 review
 - archive 后发现错误？→ 不支持 unarchive，新建 fix change 用 MODIFIED/REMOVED
 - 测试发现 ACC-* 不可达？→ 反向反馈，退回 spec/acceptance
-- 原型/Figma 放哪？→ `pm/assets/` 或 trace.prototypes
+- 原型/Figma 放哪？→ `pd/assets/` 或 trace.prototypes
 - 四阶段都 review 会不会太重？→ 可以并行 review 缓解
 
 ## 尚未做的工具（Part 5）
@@ -3237,7 +3237,7 @@ openspec/
 | `scripts/lint_ssot.py` | 高 | 2 天 |
 | `scripts/lint_trace.py` | 高 | 2 天 |
 | `scripts/build_trace_graph.py` | 中 | 2 天 |
-| `pm-driven` / `arch-driven` / `test-driven` schema | 高 | 1 天 |
+| `pd-driven` / `arch-driven` / `test-driven` schema | 高 | 1 天 |
 | AI 守门 skill 增强 | 高 | 1 天 |
 
 **推荐顺序**：先 schema → 后 lint → 后 index。
@@ -3259,7 +3259,7 @@ docs/
 
 ## 推荐下一步
 
-按 lifecycle 文档 Part 5 顺序，第一件该做的是 **拆 schema**：把目前的 `prd-driven` 拆成 `pm-driven` / `arch-driven` / `test-driven` 三个，让四角色都有专属工作流。这是后续所有流程能跑起来的基础。
+按 lifecycle 文档 Part 5 顺序，第一件该做的是 **拆 schema**：把目前的 `prd-driven` 拆成 `pd-driven` / `arch-driven` / `test-driven` 三个，让四角色都有专属工作流。这是后续所有流程能跑起来的基础。
 
 要不要现在动手做 schema 拆分？预计 1 天工作量（创建 3 个 schema yaml + 4 套 templates 编排 + 更新 config.yaml + 更新 SKILL.md）。
 
@@ -3267,21 +3267,21 @@ docs/
 
 **User**
 
-我们产品经理、架构师、测试写的内容要归档时放哪里？
+我们产品设计、架构师、测试写的内容要归档时放哪里？
 
 ---
 
 **Cursor**
 
-直接给答案：**OpenSpec 原生只为开发的 spec 提供长期 sink（`openspec/specs/`）**。PM/架构师/测试的制品 OpenSpec 不知道，默认跟随 change 整体进 `changes/archive/`。
+直接给答案：**OpenSpec 原生只为开发的 spec 提供长期 sink（`openspec/specs/`）**。PD/架构师/测试的制品 OpenSpec 不知道，默认跟随 change 整体进 `changes/archive/`。
 
 下面给四个落地方案，并推荐一个。
 
 ## 四种放法对比
 
-| 选项 | PM 归档位置 | 架构师归档位置 | 测试归档位置 | 工程量 | 找"当前生效"容易程度 |
+| 选项 | PD 归档位置 | 架构师归档位置 | 测试归档位置 | 工程量 | 找"当前生效"容易程度 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1 完全 archive** | `changes/archive/<name>/pm/` | `changes/archive/<name>/arch/` | `changes/archive/<name>/tests/` | 0 | 难（翻 archive） |
+| **1 完全 archive** | `changes/archive/<name>/pd/` | `changes/archive/<name>/arch/` | `changes/archive/<name>/tests/` | 0 | 难（翻 archive） |
 | **2 archive + current 索引** ⭐ | archive + `current/requirements/` 软链 | archive + `current/architecture/` 软链 | archive + `current/test-cases/` 软链 | 100 行脚本 | 易 |
 | **3 平行 sink** | `openspec/requirements/<cap>/` | `openspec/architecture/<cap>/` | `openspec/test-cases/<cap>/` | 自定义 archive 脚本 | 最易 |
 | **4 全部当 spec** | 复用 `openspec/specs/` | 复用 `openspec/specs/` | 复用 `openspec/specs/` | 0 | 易但反 SSoT |
@@ -3292,7 +3292,7 @@ docs/
 - 选项 1：零工程但找东西累
 - 选项 2：100 行脚本搞定，archive 仍是 single truth，审计完整
 - 选项 3：最优雅但要写自定义 archive 脚本，**不急做**
-- 选项 4：把 PM 需求强行塞 spec.md，破坏 SSoT 定位，**不推荐**
+- 选项 4：把 PD 需求强行塞 spec.md，破坏 SSoT 定位，**不推荐**
 
 ## 推荐方案 2 的目录结构
 
@@ -3300,12 +3300,12 @@ docs/
 openspec/
 ├── config.yaml
 ├── schemas/                            # 4 套 schema 共存
-│   ├── pm-driven/      arch-driven/    spec-driven/    test-driven/
+│   ├── pd-driven/      arch-driven/    spec-driven/    test-driven/
 ├── specs/                              # 行为契约 sink (OpenSpec 原生,delta 合入)
 │   └── <capability>/spec.md
 ├── changes/
 │   ├── <active-name>/                  # 进行中
-│   │   ├── pm/                         # PM 制品
+│   │   ├── pd/                         # PD 制品
 │   │   │   ├── requirements.md
 │   │   │   ├── acceptance.md
 │   │   │   ├── nfr.md
@@ -3322,7 +3322,7 @@ openspec/
 │       └── 2026-05-15-<name>/
 │           └── (整个 change 副本)
 └── current/                            # ⭐ 脚本自动生成,"当前生效"索引
-    ├── requirements/<capability>/      # 软链 → 最新 approved 的 archive/.../pm/
+    ├── requirements/<capability>/      # 软链 → 最新 approved 的 archive/.../pd/
     │   ├── requirements.md
     │   ├── acceptance.md
     │   ├── nfr.md
@@ -3367,15 +3367,15 @@ openspec/
 ```yaml
 # 选项 2 (current/ 软链)
 trace.upstream:
-  - openspec/current/requirements/nlp-command-intake/requirements.md#REQ-FN-NLP-001
-  - openspec/current/architecture/nlp-command-intake/architecture.md#ARCH-NLP-PIPELINE
-  - openspec/current/adr/ADR-2026-05-DIFY-CHOICE.md
+  - openspec/current/requirements/nlp-command-intake/requirements.mdx#REQ-FN-NLP-001
+  - openspec/current/architecture/nlp-command-intake/architecture.mdx#ARCH-NLP-PIPELINE
+  - openspec/current/adr/ADR-2026-05-DIFY-CHOICE.mdx
 
 # 选项 3 (平行 sink)
 trace.upstream:
-  - openspec/requirements/nlp-command-intake/requirements.md#REQ-FN-NLP-001
-  - openspec/architecture/nlp-command-intake/architecture.md#ARCH-NLP-PIPELINE
-  - openspec/adr/ADR-2026-05-DIFY-CHOICE.md
+  - openspec/requirements/nlp-command-intake/requirements.mdx#REQ-FN-NLP-001
+  - openspec/architecture/nlp-command-intake/architecture.mdx#ARCH-NLP-PIPELINE
+  - openspec/adr/ADR-2026-05-DIFY-CHOICE.mdx
 ```
 
 升级方案 2 → 3 时，只需把 `current/` 改成实体目录，引用路径几乎不动。
@@ -3396,7 +3396,7 @@ trace.upstream:
 | # | 动作 | 工作量 |
 | :--- | :--- | :--- |
 | 1 | 创建 `openspec/{requirements,architecture,adr,test-cases,glossary}/` 平行 sink | 0.5 天 |
-| 2 | 写 `scripts/extend_archive.sh`：调用原生 archive + 把 pm/arch/tests 制品合入对应 sink | 2 天 |
+| 2 | 写 `scripts/extend_archive.sh`：调用原生 archive + 把 pd/arch/tests 制品合入对应 sink | 2 天 |
 | 3 | 迁移已有 archive（可选；不迁移则新 archive 进 sink，旧的留 archive） | 1 天 |
 | 4 | 把 trace 路径从 `current/...` 改为 `<sink>/...` | 0.5 天 |
 
@@ -3461,7 +3461,7 @@ changes/add-nlp-intake/specs/nlp-command-intake/spec.md   (delta)
                               ↓
                     合并(merge into sink)
                               ↓
-openspec/specs/nlp-command-intake/spec.md                  (当前生效的行为契约)
+openspec/specs/nlp-command-intake/spec.mdx                  (当前生效的行为契约)
 ```
 
 `openspec/specs/` 就是"行为契约的 sink"。任何人想知道"系统当前怎么运行的"，看这里。
@@ -3474,7 +3474,7 @@ openspec/specs/nlp-command-intake/spec.md                  (当前生效的行�
 
 ```text
 openspec/specs/<capability>/spec.md              # 行为契约 sink (OpenSpec 原生)
-openspec/requirements/<capability>/              # PM 需求 sink (新增,与 specs 平行)
+openspec/requirements/<capability>/              # PD 需求 sink (新增,与 specs 平行)
 openspec/architecture/<capability>/              # 架构 sink (新增,与 specs 平行)
 openspec/adr/                                    # 关键决策 sink (新增)
 openspec/test-cases/<capability>/                # 测试用例 sink (新增)
@@ -3573,7 +3573,7 @@ archive 后到 sink         →  归档后流入沉淀库
 
 ## 为什么精简 + 重命名 `prd-to-openspec.md`
 
-文件名 `prd-to-openspec` 还在隐含"PRD intake + AI 转换工具"的旧定位。重定位后，PRD 只是 PM 的入口之一。
+文件名 `prd-to-openspec` 还在隐含"PRD intake + AI 转换工具"的旧定位。重定位后，PRD 只是 PD 的入口之一。
 
 **精简方向**：
 
@@ -3691,7 +3691,7 @@ docs/
 | 5 | 新增 `docs/README.md` 文档导航 | ✅ 3857 字节 |
 | 6 | `lifecycle.md` 内 `sink` 全部替换为"沉淀库" | ✅ 6 处替换 |
 | 7 | 修复 4 份文档的交叉引用 | ✅ `architecture-overview` / `single-source-of-truth` / `roles-and-handoff` / `requirements-package-principles` |
-| 8 | 更新 `openspec/changes/add-prd-intake-workflow/proposal.md` 引用 | ✅ |
+| 8 | 更新 `openspec/changes/add-prd-intake-workflow/proposal.mdx` 引用 | ✅ |
 | 9 | 更新 `architecture-overview.md` 的 L1 节点图（移除被删节点，加上 `contents` 和 `prd-intake`） | ✅ |
 | 10 | 更新 `architecture-overview.md` 的"宪章速查表"（重排序） | ✅ |
 
@@ -3742,7 +3742,7 @@ PRD 入口
 
 文档整理完毕，可以接着推进真正的工程动作了。优先级顺序：
 
-1. **拆 schema**：把目前的 `prd-driven` 拆成 `pm-driven` / `arch-driven` / `test-driven` 三个 + 保留 `prd-driven` 作为 PRD 蒸馏专用。让四角色各有专属工作流。
+1. **拆 schema**：把目前的 `prd-driven` 拆成 `pd-driven` / `arch-driven` / `test-driven` 三个 + 保留 `prd-driven` 作为 PRD 蒸馏专用。让四角色各有专属工作流。
 2. **写 `scripts/build_current_index.py`**：100 行脚本，归档后自动建 `openspec/current/` 软链索引。
 3. **写 SSoT lint 脚本**：扫描禁止重复清单（grep EARS 不应出现在 requirements.md 等）。
 4. **MOD01 NLP 端到端实跑**：拿真实 PRD 跑通完整 lifecycle，暴露所有理论缺口。
@@ -3761,11 +3761,11 @@ PRD 入口
 
 开始拆 schema。先把任务分解。
 
-读取现有 4 个 PM 模板。
+读取现有 4 个 PD 模板。
 
-开始创建 `pm-driven` schema 和模板。
+开始创建 `pd-driven` schema 和模板。
 
-写 `pm-driven` schema 和 4 个模板。
+写 `pd-driven` schema 和 4 个模板。
 
 创建 `arch-driven` schema 和 3 个模板。
 
@@ -3779,7 +3779,7 @@ PRD 入口
 
 5 个 schema 全部识别。验证模板路径解析。
 
-跑一次端到端 sanity check：用 `pm-driven` 创建临时 change 测试。
+跑一次端到端 sanity check：用 `pd-driven` 创建临时 change 测试。
 
 清理测试 change，并查看 OpenSpec config rules 是否支持 schema-specific 段。
 
@@ -3802,8 +3802,8 @@ PRD 入口
 **OpenSpec 已识别全部 5 个 schema**（`openspec schemas` 输出）：
 
 ```text
-prd-driven   (project) | prd-map → story-map → change-map           PM 蒸馏外部 PRD
-pm-driven    (project) | requirements → acceptance → nfr → glossary  PM 需求包
+prd-driven   (project) | prd-map → story-map → change-map           PD 蒸馏外部 PRD
+pd-driven    (project) | requirements → acceptance → nfr → glossary  PD 需求包
 arch-driven  (project) | architecture → adr → quality-attributes    架构师
 spec-driven  (内置)    | proposal → specs → design → tasks          开发
 test-driven  (project) | test-cases → test-evidence                 测试
@@ -3813,8 +3813,8 @@ test-driven  (project) | test-cases → test-evidence                 测试
 
 | 路径 | 动作 | 说明 |
 | :--- | :--- | :--- |
-| [openspec/schemas/pm-driven/schema.yaml](openspec/schemas/pm-driven/schema.yaml) | 新增 | PM 需求包 4 artifact |
-| [openspec/schemas/pm-driven/templates/](openspec/schemas/pm-driven/templates/) | 新增 | requirements/acceptance/nfr/glossary 4 模板（从 prd-driven 迁移） |
+| [openspec/schemas/pd-driven/schema.yaml](openspec/schemas/pd-driven/schema.yaml) | 新增 | PD 需求包 4 artifact |
+| [openspec/schemas/pd-driven/templates/](openspec/schemas/pd-driven/templates/) | 新增 | requirements/acceptance/nfr/glossary 4 模板（从 prd-driven 迁移） |
 | [openspec/schemas/arch-driven/schema.yaml](openspec/schemas/arch-driven/schema.yaml) | 新增 | 架构层 3 artifact |
 | [openspec/schemas/arch-driven/templates/](openspec/schemas/arch-driven/templates/) | 新增 | architecture/adr/quality-attributes 3 模板（全新设计） |
 | [openspec/schemas/test-driven/schema.yaml](openspec/schemas/test-driven/schema.yaml) | 新增 | 测试包 2 artifact |
@@ -3829,7 +3829,7 @@ test-driven  (project) | test-cases → test-evidence                 测试
 
 1. `openspec schemas` ：5 个 schema 全部识别
 2. `openspec templates --schema <name>` ：每个 schema 模板路径全部解析成功
-3. `openspec new change "<name>" --schema pm-driven` ：成功创建 change 工作区
+3. `openspec new change "<name>" --schema pd-driven` ：成功创建 change 工作区
 4. `openspec instructions requirements --change <name>` ：完整输出 task / project_context / rules / template / instruction（含来自 config.yaml 的 5 条项目级 rule）
 5. ReadLints：无错误
 
@@ -3846,8 +3846,8 @@ test-driven  (project) | test-cases → test-evidence                 测试
 **User**
 
 先生成一下
-prd-driven   (project) | prd-map → story-map → change-map           PM 蒸馏外部 PRD
-pm-driven    (project) | requirements → acceptance → nfr → glossary  PM 需求包
+prd-driven   (project) | prd-map → story-map → change-map           PD 蒸馏外部 PRD
+pd-driven    (project) | requirements → acceptance → nfr → glossary  PD 需求包
 arch-driven  (project) | architecture → adr → quality-attributes    架构师
 spec-driven  (内置)    | proposal → specs → design → tasks          开发
 test-driven  (project) | test-cases → test-evidence                 测试
@@ -3866,9 +3866,9 @@ test-driven  (project) | test-cases → test-evidence                 测试
 
 清理 `mod01-nlp-prd-intake` 老文件（属于 prd-driven v1）。
 
-`mod01-nlp-prd-intake` 已 3/3 完成（prd-driven 蒸馏 OK），4 个下游 change 工作区已建。开始填充 pm-driven 需求包。
+`mod01-nlp-prd-intake` 已 3/3 完成（prd-driven 蒸馏 OK），4 个下游 change 工作区已建。开始填充 pd-driven 需求包。
 
-PM change 4/4 完成。开始填充架构 change。
+PD change 4/4 完成。开始填充架构 change。
 
 arch change 3/3 完成。开始写 spec-driven (`nlp-command-intake` 开发 change) 的 4 个 artifact。
 
@@ -3884,11 +3884,11 @@ spec-driven 4/4 完成 + validate 通过。最后做 test-driven。
 
 | Schema | Change | 制品 | 行数 |
 | :--- | :--- | :--- | :--- |
-| `prd-driven` | [mod01-nlp-prd-intake](openspec/changes/mod01-nlp-prd-intake/) | [prd-map.md](openspec/changes/mod01-nlp-prd-intake/prd-map.md) · [story-map.md](openspec/changes/mod01-nlp-prd-intake/story-map.md) · [change-map.md](openspec/changes/mod01-nlp-prd-intake/change-map.md) | 既有 |
-| `pm-driven` | [nlp-command-intake-pm](openspec/changes/nlp-command-intake-pm/) | [requirements.md](openspec/changes/nlp-command-intake-pm/requirements.md) · [acceptance.md](openspec/changes/nlp-command-intake-pm/acceptance.md) · [nfr.md](openspec/changes/nlp-command-intake-pm/nfr.md) · [glossary.md](openspec/changes/nlp-command-intake-pm/glossary.md) | ~900 |
-| `arch-driven` | [nlp-command-intake-arch](openspec/changes/nlp-command-intake-arch/) | [architecture.md](openspec/changes/nlp-command-intake-arch/architecture.md) · [adr.md](openspec/changes/nlp-command-intake-arch/adr.md) · [quality-attributes.md](openspec/changes/nlp-command-intake-arch/quality-attributes.md) | ~700 |
-| `spec-driven` | [nlp-command-intake](openspec/changes/nlp-command-intake/) | [proposal.md](openspec/changes/nlp-command-intake/proposal.md) · [specs/nlp-command-intake/spec.md](openspec/changes/nlp-command-intake/specs/nlp-command-intake/spec.md) · [design.md](openspec/changes/nlp-command-intake/design.md) · [tasks.md](openspec/changes/nlp-command-intake/tasks.md) | ~700 |
-| `test-driven` | [nlp-command-intake-test](openspec/changes/nlp-command-intake-test/) | [test-cases.md](openspec/changes/nlp-command-intake-test/test-cases.md) · [test-evidence.md](openspec/changes/nlp-command-intake-test/test-evidence.md) | ~750 |
+| `prd-driven` | [mod01-nlp-prd-intake](openspec/changes/mod01-nlp-prd-intake/) | [prd-map.md](openspec/changes/mod01-nlp-prd-intake/prd-map.mdx) · [story-map.md](openspec/changes/mod01-nlp-prd-intake/story-map.mdx) · [change-map.md](openspec/changes/mod01-nlp-prd-intake/change-map.mdx) | 既有 |
+| `pd-driven` | [nlp-command-intake-pd](openspec/changes/nlp-command-intake-pd/) | [requirements.md](openspec/changes/nlp-command-intake-pd/requirements.mdx) · [acceptance.md](openspec/changes/nlp-command-intake-pd/acceptance.mdx) · [nfr.md](openspec/changes/nlp-command-intake-pd/nfr.mdx) · [glossary.md](openspec/changes/nlp-command-intake-pd/glossary.mdx) | ~900 |
+| `arch-driven` | [nlp-command-intake-arch](openspec/changes/nlp-command-intake-arch/) | [architecture.md](openspec/changes/nlp-command-intake-arch/architecture.mdx) · [adr.md](openspec/changes/nlp-command-intake-arch/adr.mdx) · [quality-attributes.md](openspec/changes/nlp-command-intake-arch/quality-attributes.mdx) | ~700 |
+| `spec-driven` | [nlp-command-intake](openspec/changes/nlp-command-intake/) | [proposal.md](openspec/changes/nlp-command-intake/proposal.mdx) · [specs/nlp-command-intake/spec.md](openspec/changes/nlp-command-intake/specs/nlp-command-intake/spec.mdx) · [design.md](openspec/changes/nlp-command-intake/design.mdx) · [tasks.md](openspec/changes/nlp-command-intake/tasks.mdx) | ~700 |
+| `test-driven` | [nlp-command-intake-test](openspec/changes/nlp-command-intake-test/) | [test-cases.md](openspec/changes/nlp-command-intake-test/test-cases.mdx) · [test-evidence.md](openspec/changes/nlp-command-intake-test/test-evidence.mdx) | ~750 |
 
 每个 change `openspec status` 全部 "All artifacts complete"，`openspec validate nlp-command-intake` 通过。
 
@@ -3903,11 +3903,11 @@ Story "Text Command Parsing"                       (mod01-nlp-prd-intake/story-m
   ↓
 primary change = nlp-command-intake                (mod01-nlp-prd-intake/change-map.md)
   ↓
-REQ-FN-NLP-001                                     (nlp-command-intake-pm/requirements.md)
+REQ-FN-NLP-001                                     (nlp-command-intake-pd/requirements.md)
   ↓
-ACC-NLP-LATENCY / ACCURACY / FALLBACK              (nlp-command-intake-pm/acceptance.md)
+ACC-NLP-LATENCY / ACCURACY / FALLBACK              (nlp-command-intake-pd/acceptance.md)
   ↓
-REQ-NFR-PERF-001 / SEC-001 / OBS-001               (nlp-command-intake-pm/nfr.md)
+REQ-NFR-PERF-001 / SEC-001 / OBS-001               (nlp-command-intake-pd/nfr.md)
   ↓
 ARCH-010 (NLP 集成) + ADR-001 (Dify+Qwen 选型)     (nlp-command-intake-arch/architecture.md + adr.md)
   ↓
@@ -3935,10 +3935,10 @@ evidence "ACC-NLP-LATENCY: PASS (P95=1820ms)"      (nlp-command-intake-test/test
 
 ### 你可以这样浏览
 
-1. **PM 视角**：先看 [requirements.md](openspec/changes/nlp-command-intake-pm/requirements.md)（4 条 REQ + EARS + Scenarios + Non-Goals + AI-Boundary）
-2. **架构师视角**：[architecture.md](openspec/changes/nlp-command-intake-arch/architecture.md)（5 个 ARCH 模块 + mermaid 时序/状态机图）→ [adr.md](openspec/changes/nlp-command-intake-arch/adr.md)（3 条 ADR 四段式）
-3. **开发视角**：[design.md](openspec/changes/nlp-command-intake/design.md) 顶部"架构引用"段 → 看看怎么**引用而不重写** ARCH/ADR
-4. **测试视角**：[test-evidence.md](openspec/changes/nlp-command-intake-test/test-evidence.md) 看实测对账 + fail 阻塞示例
+1. **PD 视角**：先看 [requirements.md](openspec/changes/nlp-command-intake-pd/requirements.mdx)（4 条 REQ + EARS + Scenarios + Non-Goals + AI-Boundary）
+2. **架构师视角**：[architecture.md](openspec/changes/nlp-command-intake-arch/architecture.mdx)（5 个 ARCH 模块 + mermaid 时序/状态机图）→ [adr.md](openspec/changes/nlp-command-intake-arch/adr.mdx)（3 条 ADR 四段式）
+3. **开发视角**：[design.md](openspec/changes/nlp-command-intake/design.mdx) 顶部"架构引用"段 → 看看怎么**引用而不重写** ARCH/ADR
+4. **测试视角**：[test-evidence.md](openspec/changes/nlp-command-intake-test/test-evidence.mdx) 看实测对账 + fail 阻塞示例
 
 ---
 
@@ -3975,10 +3975,10 @@ AGENTS.md 当前是英文版"通用 LLM 编码准则"。我先在其顶部加一
 | 新增第 0 节"语言规范（硬约束）" | 立规 | [AGENTS.md](AGENTS.md) |
 | 4 节"通用 LLM 编码准则"英文→中文 | 整改 | [AGENTS.md](AGENTS.md) |
 | schema instruction 英文→中文 + 加"语言: 中文" | 整改 | [openspec/schemas/prd-driven/schema.yaml](openspec/schemas/prd-driven/schema.yaml) |
-| `prd-map.md` 模板英文→中文 | 整改 | [openspec/schemas/prd-driven/templates/prd-map.md](openspec/schemas/prd-driven/templates/prd-map.md) |
-| `story-map.md` 模板英文→中文 | 整改 | [openspec/schemas/prd-driven/templates/story-map.md](openspec/schemas/prd-driven/templates/story-map.md) |
-| `change-map.md` 模板英文→中文 | 整改 | [openspec/schemas/prd-driven/templates/change-map.md](openspec/schemas/prd-driven/templates/change-map.md) |
-| MOD-01 真实示例 3 件英文→中文 | 整改 | [mod01-nlp-prd-intake/prd-map.md](openspec/changes/mod01-nlp-prd-intake/prd-map.md) · [story-map.md](openspec/changes/mod01-nlp-prd-intake/story-map.md) · [change-map.md](openspec/changes/mod01-nlp-prd-intake/change-map.md) |
+| `prd-map.md` 模板英文→中文 | 整改 | [openspec/schemas/prd-driven/templates/prd-map.mdx](openspec/schemas/prd-driven/templates/prd-map.mdx) |
+| `story-map.md` 模板英文→中文 | 整改 | [openspec/schemas/prd-driven/templates/story-map.mdx](openspec/schemas/prd-driven/templates/story-map.mdx) |
+| `change-map.md` 模板英文→中文 | 整改 | [openspec/schemas/prd-driven/templates/change-map.mdx](openspec/schemas/prd-driven/templates/change-map.mdx) |
+| MOD-01 真实示例 3 件英文→中文 | 整改 | [mod01-nlp-prd-intake/prd-map.md](openspec/changes/mod01-nlp-prd-intake/prd-map.mdx) · [story-map.md](openspec/changes/mod01-nlp-prd-intake/story-map.mdx) · [change-map.md](openspec/changes/mod01-nlp-prd-intake/change-map.mdx) |
 
 ### 规则核心要点
 
@@ -4010,7 +4010,7 @@ AGENTS.md 当前是英文版"通用 LLM 编码准则"。我先在其顶部加一
 剩余几个可能含残留英文但不在本次整改范围的位置（属于 OpenSpec 元工具，建议保留）：
 
 - `.cursor/commands/opsx-sync.md` 与 `.cursor/skills/openspec-sync-specs/SKILL.md` — OpenSpec 原生 sync skill 描述
-- `openspec/changes/add-prd-intake-workflow/specs/prd-intake-workflow/spec.md` — 已 archive 状态的元 change spec
+- `openspec/changes/add-prd-intake-workflow/specs/prd-intake-workflow/spec.mdx` — 已 archive 状态的元 change spec
 
 需要进一步把这些也中文化吗？
 
@@ -4034,7 +4034,7 @@ flowchart TB
         prdmap[prd-map] --> storymap[story-map] --> changemap[change-map]
     end
 
-    subgraph S1["② pm-driven（PM 需求包）"]
+    subgraph S1["② pd-driven（PD 需求包）"]
         req[requirements] --> acc[acceptance]
         req --> nfr[nfr]
         req --> glo[glossary]
@@ -4079,8 +4079,8 @@ flowchart TB
 
 | 顺序 | Schema | Change（本次示例） | 何时启动 |
 | :--- | :--- | :--- | :--- |
-| ① | `prd-driven` | `mod01-nlp-prd-intake` | **可选** — 仅"外部 PRD 蒸馏"模式 B 需要；PM 直接写则跳过 |
-| ② | `pm-driven` | `nlp-command-intake-pm` | ① approved 之后（或直接启动） |
+| ① | `prd-driven` | `mod01-nlp-prd-intake` | **可选** — 仅"外部 PRD 蒸馏"模式 B 需要；PD 直接写则跳过 |
+| ② | `pd-driven` | `nlp-command-intake-pd` | ① approved 之后（或直接启动） |
 | ③ | `arch-driven` | `nlp-command-intake-arch` | ② 的 `requirements / acceptance / nfr` approved 之后 |
 | ④ | `spec-driven` | `nlp-command-intake` | ② + ③ 都 approved 之后 |
 | ⑤ | `test-driven` | `nlp-command-intake-test` | ② `acceptance` + ④ `specs` approved 之后 |
@@ -4092,7 +4092,7 @@ flowchart TB
 | Change | 制品依赖（→ 表示"先后") |
 | :--- | :--- |
 | `mod01-nlp-prd-intake` | `prd-map` → `story-map` → `change-map` |
-| `nlp-command-intake-pm` | `requirements` → 三件并行：`acceptance` / `nfr` / `glossary` |
+| `nlp-command-intake-pd` | `requirements` → 三件并行：`acceptance` / `nfr` / `glossary` |
 | `nlp-command-intake-arch` | `architecture` → 两件并行：`adr` / `quality-attributes` |
 | `nlp-command-intake` | `proposal` → `specs` + `design`（并行）→ `tasks` |
 | `nlp-command-intake-test` | `test-cases` → `test-evidence`（实施后才能填证据） |
@@ -4161,10 +4161,10 @@ PRD ──→ pm ──→ arch ──→ spec ──→ tests
 
 | 并行场景 | 怎么并行 |
 | :--- | :--- |
-| `acceptance` / `nfr` / `glossary` 之间 | 同一个 PM change 内 3 件 artifact 并行起草，都只 require `requirements` |
+| `acceptance` / `nfr` / `glossary` 之间 | 同一个 PD change 内 3 件 artifact 并行起草，都只 require `requirements` |
 | `adr` / `quality-attributes` 之间 | 同一个 arch change 内,都只 require `architecture` |
 | `specs` / `design` 之间 | 同一个 spec change 内,都只 require `proposal` |
-| **草稿期** PM 与架构 | PM 在写 `acceptance` 时,架构可以读 `requirements` 草稿提前**起草** `architecture`（但不能 approved） |
+| **草稿期** PD 与架构 | PD 在写 `acceptance` 时,架构可以读 `requirements` 草稿提前**起草** `architecture`（但不能 approved） |
 | **实施期** 开发与测试 | 开发跑 `/opsx:apply` 跟踪 tasks 时,测试同步写 test-cases（用例只依赖 spec scenario） |
 
 但**正式 review approve 必须按顺序**：上游没 approved，下游不允许 approved 进入下一阶段。
@@ -4173,7 +4173,7 @@ PRD ──→ pm ──→ arch ──→ spec ──→ tests
 
 | 不允许并行 | 原因 |
 | :--- | :--- |
-| `pm-driven requirements` 还在 draft 时, 起草 `arch-driven architecture` 的 ARCH-* 引用 | 引用 ID 还不稳定,改了就破坏下游 |
+| `pd-driven requirements` 还在 draft 时, 起草 `arch-driven architecture` 的 ARCH-* 引用 | 引用 ID 还不稳定,改了就破坏下游 |
 | 没有 `acceptance.md` 前写 `test-cases` | TC-* 必须 trace ACC-*,没 ACC-* 就是游离用例 |
 | `spec-driven` 的 `tasks` 在 `specs/design` 没 approved 时勾选 | 实施依据没固化,改 spec 后 tasks 要重做 |
 | `test-evidence` 在 `tasks` 没 100% 完成时填 `pass` | 实施未完成,evidence 是假数据 |
@@ -4184,7 +4184,7 @@ PRD ──→ pm ──→ arch ──→ spec ──→ tests
 openspec/changes/
 ├── mod01-nlp-prd-intake/          ← ① (prd-driven, 可选)
 │   └── 3 件: prd-map / story-map / change-map
-├── nlp-command-intake-pm/         ← ②
+├── nlp-command-intake-pd/         ← ②
 │   └── 4 件: requirements / acceptance / nfr / glossary
 ├── nlp-command-intake-arch/       ← ③
 │   └── 3 件: architecture / adr / quality-attributes
@@ -4219,7 +4219,7 @@ openspec/changes/
 确实 — `requirements/` 目录是**完全空的**。也就是说当前流程：
 
 ```text
-[PRD 怎么写? 没定义]  ──→  prd-driven 蒸馏  ──→  pm-driven  ──→  ...
+[PRD 怎么写? 没定义]  ──→  prd-driven 蒸馏  ──→  pd-driven  ──→  ...
    ↑↑↑ 入口空白
 ```
 
@@ -4231,15 +4231,15 @@ PRD 流程是**两个阶段**，混在一起会乱：
 
 | 阶段 | 谁做 | 产物 | 目前状态 |
 | :--- | :--- | :--- | :--- |
-| **A. PRD 撰写** | PM 从 0 到 1 写 PRD（业务调研、原型、章节起草） | `requirements/prd/<file>.md` | **❌ 没定义** |
-| **B. PRD 蒸馏** | PM 把已 approved 的 PRD 抽成 OpenSpec 制品 | `prd-map / story-map / change-map` | ✅ 已用 prd-driven 实现 |
+| **A. PRD 撰写** | PD 从 0 到 1 写 PRD（业务调研、原型、章节起草） | `requirements/prd/<file>.md` | **❌ 没定义** |
+| **B. PRD 蒸馏** | PD 把已 approved 的 PRD 抽成 OpenSpec 制品 | `prd-map / story-map / change-map` | ✅ 已用 prd-driven 实现 |
 
 ## 三种方案对比
 
 ### 方案 1：PRD 完全在 OpenSpec **外**（最轻）
 
 ```text
-PM 用任意工具 (Word/飞书/Notion) 写 PRD
+PD 用任意工具 (Word/飞书/Notion) 写 PRD
    ↓ export markdown
    ↓ commit 到 requirements/prd/<file>.md
    ↓ PR review approved (走 git 流程,不用 OpenSpec)
@@ -4248,14 +4248,14 @@ PM 用任意工具 (Word/飞书/Notion) 写 PRD
    ↓ prd-driven 蒸馏
 ```
 
-- ✅ 优点：PM 用熟悉工具，迁移成本低
+- ✅ 优点：PD 用熟悉工具，迁移成本低
 - ❌ 缺点：PRD 撰写过程不可追溯（"为什么是这个章节顺序"丢了）；review 用 PR comments，与 OpenSpec review-log 分离
-- 适合：**已有外部 PRD 工具且 PM 不愿迁移**
+- 适合：**已有外部 PRD 工具且 PD 不愿迁移**
 
 ### 方案 2：PRD 在 `requirements/` **仓位** + 标准模板（推荐 ★）
 
 ```text
-PM 用 requirements/_templates/prd-module.md 模板
+PD 用 requirements/_templates/prd-module.md 模板
    ↓ 在 requirements/prd/<phase>/<module>/<file>.md 写
    ↓ git PR + 项目级 review (按宪法走变更单)
    ↓ approved → 状态 status: stable
@@ -4280,7 +4280,7 @@ prd-driven 蒸馏 (引用 archive 路径)
 ```
 
 - ✅ 优点：PRD 撰写过程也全程可追溯（每个章节有起草人、review、approved status）
-- ❌ 缺点：复杂度陡增；PM 学习成本高；对小 PRD 杀鸡用牛刀
+- ❌ 缺点：复杂度陡增；PD 学习成本高；对小 PRD 杀鸡用牛刀
 - 适合：**合规要求极强（金融、医疗）+ PRD 本身就是交付物**
 
 ## 推荐：方案 2（仓位 + 模板 + 变更单流程）
@@ -4288,7 +4288,7 @@ prd-driven 蒸馏 (引用 archive 路径)
 理由：
 1. AGENTS.md 已经规定 `requirements/` 是只读 source of truth，方案 2 就是把它实现
 2. 不增加 schema 数量，5 个 schema 已经够多
-3. PM 写 PRD 时用 Markdown 模板，导出 / 编辑都方便
+3. PD 写 PRD 时用 Markdown 模板，导出 / 编辑都方便
 4. PRD review 走 git PR，团队学习成本最低
 
 ### 落地清单
@@ -4326,11 +4326,11 @@ requirements/
 
 **C. PRD 撰写工作流**（写进新文档 `docs/prd-authoring.md`）：
 ```text
-PM 启动:
+PD 启动:
 1. cp requirements/_templates/prd-module.md requirements/prd/<phase>/<module>/<file>.md
-2. 填章节 (可调 LLM 助手起草,但 PM 把关)
+2. 填章节 (可调 LLM 助手起草,但 PD 把关)
 3. status: draft → reviewing → stable
-4. PR review: 至少 1 个 PM + 1 个架构师 + 1 个开发代表 approved
+4. PR review: 至少 1 个 PD + 1 个架构师 + 1 个开发代表 approved
 5. PRD 变更:
    - 小改 (typo/补充举例) 直接 PR
    - 大改 (改约束/改指标) 必须先提 prd-change-request.md 走变更单
@@ -4369,7 +4369,7 @@ PRD 撰写与变更:
 
 **User**
 
-我们之前说有产品经理是写 PRD， 架构师是系统设计， 开发、 测试， 他们都是基于 openspec 来完成内容生成， 同步有上下衔接依赖， 先不需要考虑蒸馏，我们是先把标准定义好， 同时基于 openspec 可控性
+我们之前说有产品设计是写 PRD， 架构师是系统设计， 开发、 测试， 他们都是基于 openspec 来完成内容生成， 同步有上下衔接依赖， 先不需要考虑蒸馏，我们是先把标准定义好， 同时基于 openspec 可控性
 
 ---
 
@@ -4377,19 +4377,19 @@ PRD 撰写与变更:
 
 明白了——之前是绕弯了。重新对齐方向：
 
-## 重新定位：PRD 不是外部输入，PRD 就是 pm-driven 那一组制品
+## 重新定位：PRD 不是外部输入，PRD 就是 pd-driven 那一组制品
 
-> **核心认识**：传统 PRD = pm-driven 的几个制品的总和。PM 在 OpenSpec 里"写 PRD"，不是另写一个 Word 然后蒸馏。
+> **核心认识**：传统 PRD = pd-driven 的几个制品的总和。PD 在 OpenSpec 里"写 PRD"，不是另写一个 Word 然后蒸馏。
 
 所以：
 - **prd-driven schema 暂时不用**（保留为"未来外部 PRD 兼容入口"，不删但不主推）
-- **PM 直接在 pm-driven 里产出"PRD 等价物"**
+- **PD 直接在 pd-driven 里产出"PRD 等价物"**
 - **架构师在 arch-driven、开发在 spec-driven、测试在 test-driven**
 - 制品之间靠**标准 ID 引用 + trace.upstream** 衔接
 
-## 当前 pm-driven 制品 vs 传统 PRD 章节的覆盖度
+## 当前 pd-driven 制品 vs 传统 PRD 章节的覆盖度
 
-| 传统 PRD 章节 | pm-driven 当前覆盖 | 缺口 |
+| 传统 PRD 章节 | pd-driven 当前覆盖 | 缺口 |
 | :--- | :--- | :--- |
 | 业务背景 / 目标 / 商业价值 | ❌ | **缺 vision/overview** |
 | 用户画像 / 角色 | 部分在 `requirements.md` | 不够完整 |
@@ -4401,13 +4401,13 @@ PRD 撰写与变更:
 | 路线图 / 里程碑 | ❌ | 散在 change 里 |
 | 调研 / 竞品 | ❌ | 一次性 narrative |
 
-**结论**：pm-driven 缺一个 `vision.md`（或叫 `overview.md` / `business-context.md`），承载"**为什么做、为谁做、价值是什么、原型在哪、里程碑**"这类 narrative。其余 4 个制品基本覆盖了。
+**结论**：pd-driven 缺一个 `vision.md`（或叫 `overview.md` / `business-context.md`），承载"**为什么做、为谁做、价值是什么、原型在哪、里程碑**"这类 narrative。其余 4 个制品基本覆盖了。
 
 ## 上下衔接依赖（这就是"可控性"的核心）
 
 ```mermaid
 flowchart TD
-    subgraph PM["PM (pm-driven)"]
+    subgraph PD["PD (pd-driven)"]
         V[vision<br/>为什么做]
         R[requirements<br/>REQ-*]
         A[acceptance<br/>ACC-*]
@@ -4481,14 +4481,14 @@ flowchart TD
 | 5. **审计** | review-log（每个制品 status: draft → reviewing → approved）+ git 提交记录 | ⚠️ 部分（review-log 还没规范化） |
 
 需要补的：
-- 给 pm-driven 加 `vision.md`（缺的那一块）
+- 给 pd-driven 加 `vision.md`（缺的那一块）
 - 规范化 `review-log.md`（每个 change 必带，记录 approved-by）
 - 写 1 个 ID 引用 linter 脚本（验证下游引用的 REQ-/ACC-/ARCH-/ACC-* 在上游真实存在）
 
 ## 待你拍板的 3 个决策
 
-**1. PM 制品要不要加 `vision.md`？**
-- 选 A：加（推荐）→ pm-driven 变成 5 个制品：vision / requirements / acceptance / nfr / glossary
+**1. PD 制品要不要加 `vision.md`？**
+- 选 A：加（推荐）→ pd-driven 变成 5 个制品：vision / requirements / acceptance / nfr / glossary
 - 选 B：不加，把"为什么做"塞进 requirements.md 开头
 - 选 C：完全不写"为什么做"的 narrative（只要可测试的需求）
 
@@ -4505,12 +4505,12 @@ flowchart TD
 **3. `requirements/` 这个外部目录还要不要？**
 - 选 A：保留为"参考性外部资料"目录（旧 PRD、竞品截图、调研报告）但不再是 source of truth
 - 选 B：删掉，所有内容都进 OpenSpec
-- 选 C：保留并继续作为 SoT，pm-driven 只是"标准化镜像"（这是之前的设计，但和你现在的方向矛盾）
+- 选 C：保留并继续作为 SoT，pd-driven 只是"标准化镜像"（这是之前的设计，但和你现在的方向矛盾）
 
 确认这三个后，我做以下事情（**先不写蒸馏**）：
-1. 给 `pm-driven/schema.yaml` 加 `vision` artifact + `templates/vision.md`
-2. 更新 `pm-driven` 的 `requires` 关系：requirements 依赖 vision
-3. 给 nlp-command-intake-pm 加 vision.md 示例
+1. 给 `pd-driven/schema.yaml` 加 `vision` artifact + `templates/vision.md`
+2. 更新 `pd-driven` 的 `requires` 关系：requirements 依赖 vision
+3. 给 nlp-command-intake-pd 加 vision.md 示例
 4. 把 prd-driven schema 标记为 `status: deprecated-or-future`（不删）
 5. 更新 `AGENTS.md` / `config.yaml` / `docs/lifecycle.md` 反映新方向
 6. 写 1 个 ID 引用 linter 脚本（可选，下一步）
@@ -4533,7 +4533,7 @@ flowchart TD
 
 | 场景 | 例子 | 频率 |
 | :--- | :--- | :--- |
-| **历史 PRD** | 项目已有 100 页旧 PRD，PM 不可能重写 | 启动期常见 |
+| **历史 PRD** | 项目已有 100 页旧 PRD，PD 不可能重写 | 启动期常见 |
 | **客户提供** | 甲方给 Word/PDF，乙方实施 | 外包 / 合同制 |
 | **跨团队** | 上游产品团队产出 PRD，本团队实施 | 大组织常见 |
 | **混合工作流** | 高层 narrative 在飞书，结构化需求在 OpenSpec | 过渡期常见 |
@@ -4549,7 +4549,7 @@ flowchart TD
     ↓ export to markdown + 加 frontmatter
 requirements/external/<source>/<file>.md   ← 只读外部资料区
     ↓ 引用 (不复制)
-pm-driven 制品 只放:
+pd-driven 制品 只放:
   - 结构化 IDs (REQ-* / ACC-* / NFR-* / GLOSS-*)
   - 可测试的语句 (EARS/Gherkin)
   - 量化指标 (latency_p95_ms <= 2000)
@@ -4568,7 +4568,7 @@ pm-driven 制品 只放:
               ↓
               prd-map / story-map / change-map (AI 半自动产出中间产物)
               ↓ 人工 review + 修正
-              ↓ 派生到 pm-driven 制品
+              ↓ 派生到 pd-driven 制品
               vision/requirements/acceptance/nfr/glossary
 ```
 
@@ -4580,21 +4580,21 @@ pm-driven 制品 只放:
 ### 模式 C：完整迁移（一次性，淘汰外部）
 
 ```text
-启动期: 老 PRD 一次性拆到 pm-driven 5 个制品
+启动期: 老 PRD 一次性拆到 pd-driven 5 个制品
 之后: 外部 PRD 标记 archived,不再维护
 所有变更只走 OpenSpec
 ```
 
-- 用途：组织决定 **PM 后续完全在 OpenSpec 里工作**，外部 PRD 退场
+- 用途：组织决定 **PD 后续完全在 OpenSpec 里工作**，外部 PRD 退场
 - 优点：最干净，无双写
-- 缺点：迁移成本高，需要 PM 完全转向
+- 缺点：迁移成本高，需要 PD 完全转向
 
 ### 推荐组合
 
 | 阶段 | 用什么模式 |
 | :--- | :--- |
 | **启动期** | 模式 B（蒸馏）做半自动迁移，关键模块用模式 C 完整迁移 |
-| **常态** | 模式 A（引用）—— 外部 PRD 文件 + pm-driven 引用 |
+| **常态** | 模式 A（引用）—— 外部 PRD 文件 + pd-driven 引用 |
 | **未来** | 视组织成熟度，慢慢迁向模式 C |
 
 ## 外部兼容的标准化（这才是"可控性"的关键）
@@ -4626,7 +4626,7 @@ imported-at: 2026-05-15
 imported-by: zhangsan
 imported-commit: abc1234               # 导入时该文件的 commit hash
 approved-by:                           # 谁审过这份外部 PRD (可选)
-  - lisi (PM Lead)
+  - lisi (PD Lead)
 language: zh-CN
 checksum: sha256:...                   # 防漂移
 ---
@@ -4643,13 +4643,13 @@ checksum: sha256:...                   # 防漂移
 ...
 ```
 
-pm-driven 引用：`source: requirements/external/feishu/mod01.md#1.2`
+pd-driven 引用：`source: requirements/external/feishu/mod01.md#1.2`
 
 **不允许**：浮动小标题、emoji 编号、中英混用 heading
 
-### 4. pm-driven 引用外部 PRD 的标准字段
+### 4. pd-driven 引用外部 PRD 的标准字段
 
-每个 pm-driven 制品的 frontmatter 加：
+每个 pd-driven 制品的 frontmatter 加：
 ```yaml
 trace:
   upstream:
@@ -4663,10 +4663,10 @@ trace:
 
 写一个脚本 `scripts/check_external_drift.py`：
 ```text
-对每个 pm-driven 制品的 trace.upstream:
+对每个 pd-driven 制品的 trace.upstream:
   1. 读取 path 文件当前 commit/checksum
   2. 对比 frontmatter 里记的 commit/checksum
-  3. 不一致 → 警告 "外部 PRD 已更新,请 review pm-driven"
+  3. 不一致 → 警告 "外部 PRD 已更新,请 review pd-driven"
   4. CI 必跑,不通过不能 merge
 ```
 
@@ -4675,10 +4675,10 @@ trace:
 ```text
 外部 PRD 改了 (commit 到 requirements/external/)
     ↓
-CI 检测 drift → 列出受影响的 pm-driven 制品
+CI 检测 drift → 列出受影响的 pd-driven 制品
     ↓
-PM 必须在同一个 PR 里:
-  - 更新受影响 pm-driven 制品的内容
+PD 必须在同一个 PR 里:
+  - 更新受影响 pd-driven 制品的内容
   - 更新 trace.upstream 的 commit/checksum
   - 在 review-log 记录 "外部 PRD vN.M 同步"
     ↓
@@ -4689,7 +4689,7 @@ PM 必须在同一个 PR 里:
 
 | 角色 | 外部输入 | OpenSpec 内 | 兼容方式 |
 | :--- | :--- | :--- | :--- |
-| **PM** | 外部 PRD（Word/飞书） | pm-driven 5 制品 | 模式 A 引用 + 模式 B 蒸馏 |
+| **PD** | 外部 PRD（Word/飞书） | pd-driven 5 制品 | 模式 A 引用 + 模式 B 蒸馏 |
 | **架构师** | 外部架构文档（如有） | arch-driven 3 制品 | 模式 A（external/arch/*.md） |
 | **测试** | 外部测试规范（如有） | test-driven 2 制品 | 模式 A（external/test/*.md） |
 | **开发** | — | spec-driven 4 制品 | OpenSpec 内闭环（无外部） |
@@ -4699,9 +4699,9 @@ PM 必须在同一个 PR 里:
 ## prd-driven schema 的最终定位
 
 - 保留，但**重新定位为"外部 PRD 蒸馏工具"**（不是主流程）
-- schema 名建议改成 `prd-import-driven` 或 `prd-distill-driven`，避免和 PM 工作流混淆
+- schema 名建议改成 `prd-import-driven` 或 `prd-distill-driven`，避免和 PD 工作流混淆
 - 使用场景：**首次接入大 PRD**、**客户 PRD 批量导入**、**老项目迁移**
-- skill 命令：`/opsx:prd-import <external-prd-path>`，跑完产生 pm-driven 制品的 draft，PM 修正后发布
+- skill 命令：`/opsx:prd-import <external-prd-path>`，跑完产生 pd-driven 制品的 draft，PD 修正后发布
 
 ## 待你拍板（兼容部分）
 
@@ -4714,10 +4714,10 @@ PM 必须在同一个 PR 里:
 **Q4**：prd-driven schema 要不要改名（避免误用）？建议改成 `prd-import-driven`。
 
 确认 Q1-Q4 后，我做以下事情：
-1. 给 pm-driven 加 `vision.md`（上轮的决策）
+1. 给 pd-driven 加 `vision.md`（上轮的决策）
 2. 建立 `requirements/external/` 仓位标准 + `_template.md`
 3. 写 `docs/external-prd-compat.md`（外部兼容标准）
-4. 更新 `pm-driven` 模板的 `trace.upstream` 字段规范
+4. 更新 `pd-driven` 模板的 `trace.upstream` 字段规范
 5. 把 prd-driven schema 重新定位（改名 + 写"何时用"说明）
 6. （可选）drift detection 脚本骨架
 
@@ -4739,8 +4739,8 @@ PM 必须在同一个 PR 里:
 
 | 角色 | Schema | 制品 | 现状 |
 | :--- | :--- | :--- | :--- |
-| **PM** | `pm-driven` | requirements / acceptance / nfr / glossary | ✅ 4 个已有 |
-| **PM** | `pm-driven` | **vision**（"为什么做" narrative） | ❌ **缺** |
+| **PD** | `pd-driven` | requirements / acceptance / nfr / glossary | ✅ 4 个已有 |
+| **PD** | `pd-driven` | **vision**（"为什么做" narrative） | ❌ **缺** |
 | **架构师** | `arch-driven` | architecture / adr / quality-attributes | ✅ 3 个已有 |
 | **开发** | `spec-driven`（OpenSpec 原生） | proposal / specs / design / tasks | ✅ 4 个已有 |
 | **测试** | `test-driven` | test-cases / test-evidence | ✅ 2 个已有 |
@@ -4750,10 +4750,10 @@ PM 必须在同一个 PR 里:
 
 ## 精简执行清单（只做这 5 件事）
 
-1. **加 `pm-driven/vision.md`**：schema + template + 更新 `requires` 让 requirements 依赖 vision
+1. **加 `pd-driven/vision.md`**：schema + template + 更新 `requires` 让 requirements 依赖 vision
 2. **审查现有 13 个制品的标准**：统一 frontmatter 字段（id/status/version/owner/trace.upstream/lineage/language）、统一 ID 命名（REQ-* / ACC-* / NFR-* / GLOSS-* / ARCH-* / ADR-* / QA-* / TC-*）、统一上下游引用方式
 3. **把 `prd-driven` 移到 `openspec/schemas/_future/prd-driven/`**：保留代码但不在主流程，加 README 说明"蒸馏后续单独立项"
-4. **更新 nlp-command-intake-pm 示例加 vision.md**：让示例链路完整（vision → requirements → acceptance/nfr/glossary）
+4. **更新 nlp-command-intake-pd 示例加 vision.md**：让示例链路完整（vision → requirements → acceptance/nfr/glossary）
 5. **精简 3 份文档**：`docs/architecture-overview.md` / `docs/lifecycle.md` / `AGENTS.md` 删掉外部 PRD / 兼容 / 蒸馏相关段落，只保留"4 角色 14 制品定义"
 
 ## 不做
@@ -4769,8 +4769,8 @@ PM 必须在同一个 PR 里:
 
 **vision.md 加不加？**
 
-- **加（推荐）**：PM 制品 = 5 个，"为什么做"独立成文，可单独 review，业务方主要审 vision
-- **不加**：PM 制品 = 4 个，把业务背景塞进 `requirements.md` 开头一段
+- **加（推荐）**：PD 制品 = 5 个，"为什么做"独立成文，可单独 review，业务方主要审 vision
+- **不加**：PD 制品 = 4 个，把业务背景塞进 `requirements.md` 开头一段
 
 回 "加" 或 "不加"，我就按上面 5 件事开干，不再问别的。
 
@@ -4786,17 +4786,17 @@ PM 必须在同一个 PR 里:
 
 好问题——这是一个**真正的边界冲突**，必须澄清。先看现状。
 
-**不是同一个东西，但当前 proposal 模板里有 ~50% 内容和 PM 重叠**——这是违反 SSoT 的真实问题，必须解决。
+**不是同一个东西，但当前 proposal 模板里有 ~50% 内容和 PD 重叠**——这是违反 SSoT 的真实问题，必须解决。
 
 ## 本质区别
 
-| 维度 | PM 的 vision / requirements | 开发的 proposal |
+| 维度 | PD 的 vision / requirements | 开发的 proposal |
 | :--- | :--- | :--- |
 | **视角** | 产品视角 | **工程变更视角** |
 | **Why** | 业务为什么要做（市场、用户痛点、价值） | 这次 change **为什么必须做**（技术触发、依赖时序） |
 | **What** | 用户能看到的功能（REQ-* 故事） | **spec 层增删改**（delta） |
 | **时效** | 长期稳定（capability 级） | 一次性（change 级，归档后参考） |
-| **沉淀位置** | pm-driven 制品（长期 SSoT） | proposal（change 内） |
+| **沉淀位置** | pd-driven 制品（长期 SSoT） | proposal（change 内） |
 
 ## 当前示例里的 SSoT 违规点
 
@@ -4854,7 +4854,7 @@ trace:
 - 里程碑 2: ...
 ```
 
-**精简效果**：proposal 从"业务 + 工程混合"退化为"纯工程变更视角"，PM 已经写过的内容**全部用 ID + 路径引用**。
+**精简效果**：proposal 从"业务 + 工程混合"退化为"纯工程变更视角"，PD 已经写过的内容**全部用 ID + 路径引用**。
 
 ## 这件事怎么处理
 
@@ -4866,15 +4866,15 @@ trace:
 | **design.md** | 砍掉重复架构内容；引用 ADR-* / ARCH-* |
 | **specs/.md** | 确认 scenario 引用 ACC-* / REQ-* 不复制 |
 | **tasks.md** | 任务项引用 spec scenario,不复述需求 |
-| **PM 4 制品** | 互相引用 REQ-* / ACC-* / NFR-* / GLOSS-*,不重复 |
-| **Arch 3 制品** | 互相引用 ARCH-* / ADR-* / QA-*,引用 PM 上游 ID |
+| **PD 4 制品** | 互相引用 REQ-* / ACC-* / NFR-* / GLOSS-*,不重复 |
+| **Arch 3 制品** | 互相引用 ARCH-* / ADR-* / QA-*,引用 PD 上游 ID |
 | **Test 2 制品** | TC-* 引用 ACC-* 和 spec.scenario,不重述场景 |
 
 ## 待你确认
 
 之前 1 个 vision 问题 + 现在加 1 个 proposal 问题，2 个一起决定：
 
-**Q1**：PM 加 `vision.md`？（**加 / 不加**）
+**Q1**：PD 加 `vision.md`？（**加 / 不加**）
 
 **Q2**：`proposal.md` 按上面精简版改？（**改 / 不改**）
 
@@ -4896,7 +4896,7 @@ trace:
 
 我会把"删除蒸馏相关"按主流程口径处理：移除 `prd-driven` schema、`prd-intake.md`、文档里的 prd-map/story-map/change-map/外部 PRD 入口；示例 change 如果是蒸馏试点也从主流程索引中拿掉。现在先列出实际文件，确认编辑面。
 
-我现在的收敛方案是：不新增 vision、不做外部兼容、不做蒸馏；主流程只保留 13 个标准制品（PM 4 + 架构 3 + 开发 4 + 测试 2）。我会在文档中用同一张"定位表"描述每个制品，并删除 `prd-driven`、`opsx-prd`、`prd-intake` 这条线。
+我现在的收敛方案是：不新增 vision、不做外部兼容、不做蒸馏；主流程只保留 13 个标准制品（PD 4 + 架构 3 + 开发 4 + 测试 2）。我会在文档中用同一张"定位表"描述每个制品，并删除 `prd-driven`、`opsx-prd`、`prd-intake` 这条线。
 
 先重写 `docs/architecture-overview.md`，把它变成标准定义入口：顶部给 DAG，核心部分是一张 13 制品定位表，明确"写什么 / 不写什么 / 上下游"。
 
@@ -4904,9 +4904,9 @@ trace:
 
 蒸馏相关文件已删除。接下来同步剩余主流程文档，重点删掉"模式 B / 外部 PRD / prd-map / story-map / change-map / test-scripts"这些旧概念，并让所有文档都指向 13 个标准制品。
 
-主流程文档已经完成一轮收敛。现在更新机器可读约束：`openspec/config.yaml`、`pm-driven/schema.yaml`、`AGENTS.md` 和 PM 模板中的旧 PRD/蒸馏引用。
+主流程文档已经完成一轮收敛。现在更新机器可读约束：`openspec/config.yaml`、`pd-driven/schema.yaml`、`AGENTS.md` 和 PD 模板中的旧 PRD/蒸馏引用。
 
-我还发现示例 change 里有断开的引用：PM 示例仍指向刚删除的 `mod01-nlp-prd-intake`，开发 proposal 也还保留 `PRD Trace` 表。现在把示例同步成标准制品风格，避免文档和样例互相矛盾。
+我还发现示例 change 里有断开的引用：PD 示例仍指向刚删除的 `mod01-nlp-prd-intake`，开发 proposal 也还保留 `PRD Trace` 表。现在把示例同步成标准制品风格，避免文档和样例互相矛盾。
 
 ---
 
@@ -4933,7 +4933,7 @@ trace:
 
 | 阶段 | 制品 | 主笔 | 唯一定位 | 写什么 | 不写什么 | 上游依赖 | 下游消费 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 需求 | `requirements.md` | PM | 需求目标总表 | `REQ-*`、优先级、状态、关联验收、AI 边界、Non-Goals | 系统实现、架构选型、验收公式、开发任务 | 业务输入、用户调研、约束、变更单 | `acceptance.md`、`nfr.md`、`architecture.md`、`proposal.md`、`specs/**/*.md` |
+| 需求 | `requirements.md` | PD | 需求目标总表 | `REQ-*`、优先级、状态、关联验收、AI 边界、Non-Goals | 系统实现、架构选型、验收公式、开发任务 | 业务输入、用户调研、约束、变更单 | `acceptance.md`、`nfr.md`、`architecture.md`、`proposal.md`、`specs/**/*.md` |
 ... 共 13 行 ...
 ```
 
@@ -4956,15 +4956,15 @@ trace:
 | `docs/roles-and-handoff.md` | 角色矩阵、流转契约对齐 13 制品 |
 | `docs/lifecycle.md` | 删除模式 B / `/opsx:prd` / `test-scripts` |
 | `docs/single-source-of-truth.md` | 事实归属表对齐 13 制品 |
-| `docs/requirements-package-principles.md` | 10 条原则改名并对齐 PM 4 制品 |
-| `docs/requirements-package-contents.md` | PM 4 文件字段说明对齐主流程 |
+| `docs/requirements-package-principles.md` | 10 条原则改名并对齐 PD 4 制品 |
+| `docs/requirements-package-contents.md` | PD 4 文件字段说明对齐主流程 |
 | `openspec/config.yaml` | rules 段只保留 4 套 schema |
-| `openspec/schemas/pm-driven/schema.yaml` | 删除模式 A/B、prd-driven 引用 |
-| `openspec/schemas/pm-driven/templates/*.md` | 4 个模板按"目标 + 边界 + Non-Goals + AI-Boundary"重写 |
+| `openspec/schemas/pd-driven/schema.yaml` | 删除模式 A/B、prd-driven 引用 |
+| `openspec/schemas/pd-driven/templates/*.md` | 4 个模板按"目标 + 边界 + Non-Goals + AI-Boundary"重写 |
 | `AGENTS.md` | 语言规范不再列 prd-map / story-map / change-map |
-| `openspec/changes/nlp-command-intake-pm/*` | 示例制品去掉对蒸馏 change 的引用 |
-| `openspec/changes/nlp-command-intake/proposal.md` | 精简为工程视角，引用上游 ID |
-| `openspec/changes/nlp-command-intake/design.md / tasks.md` | 删除 `PRD trace` / `PRD target` |
+| `openspec/changes/nlp-command-intake-pd/*` | 示例制品去掉对蒸馏 change 的引用 |
+| `openspec/changes/nlp-command-intake/proposal.mdx` | 精简为工程视角，引用上游 ID |
+| `openspec/changes/nlp-command-intake/design.mdx / tasks.md` | 删除 `PRD trace` / `PRD target` |
 
 **残留命中**全是文档顶部"当前主流程不包含外部文档蒸馏"这种**主动边界声明**，是有意保留的指引，不是旧主流程内容。
 
@@ -4980,9 +4980,9 @@ trace:
 
 **Cursor**
 
-我来网上查一下专业 PRD 的结构，再和我们现在 PM 4 件套（requirements/acceptance/nfr/glossary）对比，看缺什么。
+我来网上查一下专业 PRD 的结构，再和我们现在 PD 4 件套（requirements/acceptance/nfr/glossary）对比，看缺什么。
 
-我从 5 个权威来源（Atlassian、Aha!、IdeaPlan、ChatPRD、Marty Cagan SVPG、国内 ONES）合并出业界 PRD 章节清单，并对比我们当前 PM 4 件套，给出 gap。
+我从 5 个权威来源（Atlassian、Aha!、IdeaPlan、ChatPRD、Marty Cagan SVPG、国内 ONES）合并出业界 PRD 章节清单，并对比我们当前 PD 4 件套，给出 gap。
 
 ## 业界通用 PRD 章节（中英文合集）
 
@@ -5023,7 +5023,7 @@ trace:
 
 关键差异：**AI PRD 必须把"概率行为的可接受范围"写清楚**，不再是确定性 input→output 对。Marty Cagan 还强调 PRD 是 **discovery 之后**的产物，不是替代 discovery。
 
-## 我们 PM 4 件套 vs 业界章节（差距分析）
+## 我们 PD 4 件套 vs 业界章节（差距分析）
 
 | 业界章节 | 我们当前归属 | 覆盖度 |
 | :--- | :--- | :---: |
@@ -5037,14 +5037,14 @@ trace:
 | 8 功能需求 | requirements.md `REQ-FN-*` | ✅ |
 | 9 非功能需求 | nfr.md | ✅ |
 | 10 验收标准 | acceptance.md | ✅ |
-| 11 设计与技术 | 不在 PM 层（在 architecture/design），**边界正确** | ✅ |
+| 11 设计与技术 | 不在 PD 层（在 architecture/design），**边界正确** | ✅ |
 | 12 假设与依赖 | **无** | ❌ |
-| 13 风险与缓解 | PM 层无（proposal 写工程风险） | ❌ |
+| 13 风险与缓解 | PD 层无（proposal 写工程风险） | ❌ |
 | 14 上线与运营 | 散在 NFR-OBS / design / tasks，**无统一 rollout** | ⚠️ |
 | 15 里程碑 | 在 proposal（工程视角），**业务里程碑缺** | ⚠️ |
 | 16 术语表 | glossary.md | ✅ |
 | **AI A** AI 问题框架 | requirements 的 `ai-boundary` 只写边界，**没写"为什么用 AI"** | ⚠️ |
-| **AI B** 模型需求 | 不在 PM 层（属架构/算法），**归属待确认** | ❓ |
+| **AI B** 模型需求 | 不在 PD 层（属架构/算法），**归属待确认** | ❓ |
 | **AI C** 数据需求 | **无**（数据集名在 nfr/acceptance 出现，但口径/质量/标注规范缺） | ❌ |
 | **AI D** 评估标准 | acceptance.md（accuracy/latency）+ nfr.md | ✅ |
 | **AI E** 失败模式 / 护栏 | requirements `ai-boundary` + acceptance fallback | ✅ |
@@ -5058,14 +5058,14 @@ trace:
 3. **Personas / 目标用户**
 4. **范围全景**（不只是条目级 `non-goals`，还要全局 In-Scope/Out-of-Scope 总览）
 5. **假设与依赖**（上游系统、第三方、组织假设）
-6. **风险与缓解**（价值/可用性/可行性/商业可行性 4 类，PM 视角）
+6. **风险与缓解**（价值/可用性/可行性/商业可行性 4 类，PD 视角）
 7. **上线与运营 / Rollout**（埋点口径、灰度、回滚、权限、培训、客服）
 
 加上 AI 专属：
 
 8. **AI 问题框架**（为什么用 AI、模型产出类型）— 当前 `ai-boundary` 不含"为什么用 AI"
 9. **数据需求**（数据集口径、质量门禁、标注规范） — 当前只有数据集名字
-10. **模型需求归属**（任务定义、I/O、训练数据）— 在 PM？算法？架构？需要拍板
+10. **模型需求归属**（任务定义、I/O、训练数据）— 在 PD？算法？架构？需要拍板
 
 ## 三种补法可选
 
@@ -5082,22 +5082,22 @@ trace:
 - AI 部分：在 `vision.md` 加 "AI 问题框架"段，回答"为什么用 AI"
 - 数据需求：在 `nfr.md` 增加 `REQ-NFR-DATA-*` 类别
 - 优点：保持职责单一，每个文件回答一个问题
-- 缺点：PM 文件变成 5 个
+- 缺点：PD 文件变成 5 个
 
 ### 方案 C：新增 2 个文件 `vision.md` + `data-requirements.md`（最完整）
 
 - `vision.md`：Why / Goals / Personas / Scope / Assumptions / Risks / Rollout
 - `data-requirements.md`：AI 数据集、采集口径、质量门禁、标注规范、Pipeline 责任人
 - 优点：AI 数据治理独立成文，未来扩展空间大
-- 缺点：PM 文件变成 6 个，对小项目偏重
+- 缺点：PD 文件变成 6 个，对小项目偏重
 
 ## 决策点
 
 请回我哪个方案（**A / B / C**），同时回答这 3 个问题：
 
 1. **Personas / 业务里程碑 / Rollout** 这三段：放 `vision.md` 还是另设？
-2. **AI 模型需求**（任务定义、I/O、训练数据集名单）放 PM 还是 arch-driven 新增 `model-spec.md`？
-3. **风险与缓解** 放 PM 的 `vision.md` 还是开发 `proposal.md`（当前位置）即可？
+2. **AI 模型需求**（任务定义、I/O、训练数据集名单）放 PD 还是 arch-driven 新增 `model-spec.md`？
+3. **风险与缓解** 放 PD 的 `vision.md` 还是开发 `proposal.md`（当前位置）即可？
 
 回完我开始动手，不会再问别的。
 
@@ -5116,7 +5116,7 @@ trace:
 - 位置：`docs/prd-content-reference.md`
 - 性质：参考清单（不是 OpenSpec 制品，不带 front-matter / status / trace）
 - 内容：通用 PRD 16 章 + AI 专属 5 章，每章给"定位 / 必答内容 / 关键问题 / 写作要点 / 反例"5 段
-- 不预设归属（哪段给 PM、哪段给架构、哪段给开发），归属问题留作下一步讨论
+- 不预设归属（哪段给 PD、哪段给架构、哪段给开发），归属问题留作下一步讨论
 
 参考清单已生成：[docs/prd-content-reference.md](/Users/moyin/Documents/code/local/ai/aiko-sdd/docs/prd-content-reference.md)
 
@@ -5134,7 +5134,7 @@ trace:
 
 每个章节都写了"定位 / 必答内容 / 关键问题 / 写作要点 / 反例"五段，避免下一步讨论时再回头查资料。
 
-这份文档是**纯参考资料**，没有写入 OpenSpec 制品体系（无 front-matter / status / trace），也没有动现有 PM 4 件套 / 架构制品 / 任何模板。
+这份文档是**纯参考资料**，没有写入 OpenSpec 制品体系（无 front-matter / status / trace），也没有动现有 PD 4 件套 / 架构制品 / 任何模板。
 
 下一步可以讨论的事我也列在文档末尾"后续讨论"里了，你想从哪一项开始？
 
@@ -5155,7 +5155,7 @@ trace:
 | 维度 | PRD（产品需求文档） | proposal（OpenSpec 工程变更单） |
 | :--- | :--- | :--- |
 | 回答的问题 | 我们要不要做这个产品 / 功能？做到什么程度？ | 现有代码和 spec 要做哪些工程变更？ |
-| 作者 | 产品经理 | 开发同学 |
+| 作者 | 产品设计 | 开发同学 |
 | 视角 | 业务、用户、市场、合规 | 代码、接口、架构、部署、测试 |
 | 决策点 | 立项、版本范围、上线节奏 | 这次 capability 改动能不能批 |
 | 受众 | 产品 / 设计 / 工程 / 测试 / 业务 / 法务 / 客服 / 高管 | 架构师 / 开发 / 测试 |
@@ -5177,8 +5177,8 @@ trace:
 ```
 [业务输入 / PRD]        ← prd-content-reference.md 列的就是这一层应有的内容
         ↓
-PM 制品                requirements.md / acceptance.md / nfr.md / glossary.md
-(PM 把 PRD 拆成 AI-readable 的需求包)
+PD 制品                requirements.md / acceptance.md / nfr.md / glossary.md
+(PD 把 PRD 拆成 AI-readable 的需求包)
         ↓
 架构制品               architecture.md / adr.md / quality-attributes.md
 (架构师把需求转成系统级方案)
@@ -5190,34 +5190,34 @@ PM 制品                requirements.md / acceptance.md / nfr.md / glossary.md
 (测试基于 AC / spec scenario 验证)
 ```
 
-PRD 是**上游输入**，proposal 是**下游中段的工程交付单**。两者之间隔了 PM 制品和架构制品两层。
+PRD 是**上游输入**，proposal 是**下游中段的工程交付单**。两者之间隔了 PD 制品和架构制品两层。
 
 ## 所以下一步讨论的真正问题是
 
-PRD 那 21 章（16 通用 + 5 AI）应该如何对应到我们已有的 PM / 架构 / 算法层制品上，而**不是**对应到 proposal。具体要决策的是：
+PRD 那 21 章（16 通用 + 5 AI）应该如何对应到我们已有的 PD / 架构 / 算法层制品上，而**不是**对应到 proposal。具体要决策的是：
 
-1. **PRD 这 21 章里，有哪些字段应该落进 PM 现有的 4 件套（`requirements / acceptance / nfr / glossary`）？**
-2. **有哪些字段 PM 4 件套放不下，需要新增 PM 制品（比如 `vision.md` 装"Why / Goals / Personas / Scope"，`rollout.md` 装"灰度 / 监控 / 回滚"，`risks.md` 装"风险与假设"）？**
-3. **AI 专属 5 章（问题框架 / 模型 / 数据 / 评估 / 失败模式）落 PM 还是落架构？还是单开 `ai-spec` 类制品？**
+1. **PRD 这 21 章里，有哪些字段应该落进 PD 现有的 4 件套（`requirements / acceptance / nfr / glossary`）？**
+2. **有哪些字段 PD 4 件套放不下，需要新增 PD 制品（比如 `vision.md` 装"Why / Goals / Personas / Scope"，`rollout.md` 装"灰度 / 监控 / 回滚"，`risks.md` 装"风险与假设"）？**
+3. **AI 专属 5 章（问题框架 / 模型 / 数据 / 评估 / 失败模式）落 PD 还是落架构？还是单开 `ai-spec` 类制品？**
 4. **小项目能不能把多个章节合并到一个文件里，避免文件爆炸？**
 
-要不要从问题 1 开始，先把"PRD 21 章 × PM 4 件套"做一次对照映射，看哪些放得下、哪些放不下？
+要不要从问题 1 开始，先把"PRD 21 章 × PD 4 件套"做一次对照映射，看哪些放得下、哪些放不下？
 
 ---
 
 **User**
 
-你先看一下我们 PM 层的制品是否满足
+你先看一下我们 PD 层的制品是否满足
 
 ---
 
 **Cursor**
 
-读完了 4 个模板和 schema。结论：**当前 PM 4 件套只覆盖了 PRD 21 章里的 4 章，远不够装一份完整 PRD**。详细对照如下。
+读完了 4 个模板和 schema。结论：**当前 PD 4 件套只覆盖了 PRD 21 章里的 4 章，远不够装一份完整 PRD**。详细对照如下。
 
-## PRD 21 章 vs PM 4 件套 覆盖矩阵
+## PRD 21 章 vs PD 4 件套 覆盖矩阵
 
-| # | PRD 章节 | 当前 PM 落点 | 覆盖度 | 缺什么 |
+| # | PRD 章节 | 当前 PD 落点 | 覆盖度 | 缺什么 |
 | :--- | :--- | :--- | :---: | :--- |
 | 1 | 元信息 | 4 个 front-matter | 部分 | 缺 changelog 变更记录、关联调研 / 原型链接 |
 | 2 | **问题陈述 Why** | — | 缺 | 没有"为什么做这件事"的位置 |
@@ -5249,30 +5249,30 @@ PRD 那 21 章（16 通用 + 5 AI）应该如何对应到我们已有的 PM / �
 
 ## 关键洞察
 
-当前 PM 4 件套实际上是**面向开发可消费的"需求清单"**，不是**面向决策的"产品需求文档"**。两个东西的差异：
+当前 PD 4 件套实际上是**面向开发可消费的"需求清单"**，不是**面向决策的"产品需求文档"**。两个东西的差异：
 
-| 维度 | 当前 PM 4 件套 | 完整 PRD |
+| 维度 | 当前 PD 4 件套 | 完整 PRD |
 | :--- | :--- | :--- |
 | 主要读者 | 开发 / 测试 / 架构 | 业务 / 高管 / 产品 / 设计 / 工程 / 测试 / 客服 / 法务 |
 | 主要回答 | 系统该做什么、做到什么程度 | 我们为什么做、做给谁、做完怎么验证商业价值、出了事怎么办 |
 | 决策支撑 | 工程决策（怎么做） | 产品决策（要不要做 / 怎么发 / 怎么管） |
 | 缺失能力 | 业务上下文、运营策略、风险管控、商业目标 | — |
 
-也就是说，**目前 PM 4 件套是"PRD 的下游产物"，而不是 PRD 本身**。中间缺了一份"原始 PRD"或一组"PRD 类制品"。
+也就是说，**目前 PD 4 件套是"PRD 的下游产物"，而不是 PRD 本身**。中间缺了一份"原始 PRD"或一组"PRD 类制品"。
 
 ## 三个可选方向
 
 ### 方向 A：维持现状 + 外部承接 PRD
 
-- PM 4 件套不变（继续作为开发可消费的"需求清单"）。
+- PD 4 件套不变（继续作为开发可消费的"需求清单"）。
 - 完整 PRD（21 章）放 OpenSpec 之外（比如 `requirements/prd/` 或飞书 / Notion）。
-- 由 PM 把 PRD 蒸馏成 PM 4 件套，蒸馏过程不在主流程定义（这跟之前删除蒸馏的方向一致）。
-- **优点**：PM 4 件套保持精简，不堆砌业务上下文；OpenSpec 只管"可消费需求"。
+- 由 PD 把 PRD 蒸馏成 PD 4 件套，蒸馏过程不在主流程定义（这跟之前删除蒸馏的方向一致）。
+- **优点**：PD 4 件套保持精简，不堆砌业务上下文；OpenSpec 只管"可消费需求"。
 - **缺点**：完整 PRD 不进 OpenSpec，AI 看不到完整产品上下文；蒸馏丢失风险靠人控制。
 
-### 方向 B：扩展 PM 制品集合，把完整 PRD 全装进来
+### 方向 B：扩展 PD 制品集合，把完整 PRD 全装进来
 
-新增 PM 制品（举例）：
+新增 PD 制品（举例）：
 
 - `vision.md`：装 Why、目标与指标、Personas、范围、里程碑
 - `risks.md`：装假设、依赖、风险与缓解
@@ -5280,18 +5280,18 @@ PRD 那 21 章（16 通用 + 5 AI）应该如何对应到我们已有的 PM / �
 - `ai-spec.md`：装 AI 问题框架、模型需求、数据需求、失败模式
 - `stories.md`：装 STORY-*（如果项目用 user story）
 
-**优点**：完整 PRD 都在 OpenSpec，AI 能读到完整上下文；每个 PM 制品职责单一，符合 SSoT。
-**缺点**：PM 制品文件数量从 4 增到 8-9，小项目文件数量爆炸。
+**优点**：完整 PRD 都在 OpenSpec，AI 能读到完整上下文；每个 PD 制品职责单一，符合 SSoT。
+**缺点**：PD 制品文件数量从 4 增到 8-9，小项目文件数量爆炸。
 
 ### 方向 C：分层 + 小中大项目差异化（折中）
 
-- **核心 PM 4 件套保持不变**（requirements / acceptance / nfr / glossary）—— 所有项目必填。
-- **可选 PM 制品**：vision / risks / rollout / ai-spec / stories —— 中大项目必填，小项目可省略。
+- **核心 PD 4 件套保持不变**（requirements / acceptance / nfr / glossary）—— 所有项目必填。
+- **可选 PD 制品**：vision / risks / rollout / ai-spec / stories —— 中大项目必填，小项目可省略。
 - **schema 通过"必选 vs 可选" artifact 区分**。
 - 提供"小项目模板"和"中大项目模板"两套预设。
 
 **优点**：小项目轻量，中大项目完整；保留 SSoT；与现有 4 件套向后兼容。
-**缺点**：schema 复杂度上升，需要在 `pm-driven/schema.yaml` 里支持 optional artifact 概念。
+**缺点**：schema 复杂度上升，需要在 `pd-driven/schema.yaml` 里支持 optional artifact 概念。
 
 ---
 
@@ -5301,7 +5301,7 @@ PRD 那 21 章（16 通用 + 5 AI）应该如何对应到我们已有的 PM / �
 2. 但 Why / Goals / Personas / Risks / Rollout 这些**确实需要进 OpenSpec**，否则 AI 写 spec / proposal / design 时看不到完整产品意图，容易跑偏
 3. 小项目（比如内部小工具）确实不需要 vision + risks + rollout，强制反而成本
 
-你倾向哪个方向？或者有别的想法？我们先定方向，再讨论具体哪些章节要新增什么 PM 制品。
+你倾向哪个方向？或者有别的想法？我们先定方向，再讨论具体哪些章节要新增什么 PD 制品。
 
 ---
 
@@ -5313,9 +5313,9 @@ pm 层的内容要完全满足我们的21 章要求， 现在的不行就重新�
 
 **Cursor**
 
-好，按"完整覆盖 21 章 + SSoT 原则（每条信息一个家）"重新设计 PM 层制品。先把拆分方案敲定，再动 schema 和模板，避免重写完不符合预期。
+好，按"完整覆盖 21 章 + SSoT 原则（每条信息一个家）"重新设计 PD 层制品。先把拆分方案敲定，再动 schema 和模板，避免重写完不符合预期。
 
-## PM 层重新拆分：10 个制品
+## PD 层重新拆分：10 个制品
 
 按"信息性质"而不是"PRD 章节顺序"拆，保证每个文件职责单一、互不重复。
 
@@ -5377,19 +5377,19 @@ acceptance ←─────────── 把上面所有可验证项汇�
 
 **Q3**：`acceptance.md` 现在只装"验收 GIVEN/WHEN/THEN"，但 PRD 章 10 还包含"测试数据集 / 通过阈值 / 异常路径"——这些都进 acceptance？我倾向是。
 
-**Q4**：`design-constraints.md` 装"原型链接 / 信息架构 / 关键交互 / 集成点"，这部分严格说是**产品 → 工程的输入约束**，不是 PM 内部决策。归 PM 制品对吗？我倾向归 PM，因为这些是产品决策（不是工程方案），架构师 `design.md` 引用它即可。
+**Q4**：`design-constraints.md` 装"原型链接 / 信息架构 / 关键交互 / 集成点"，这部分严格说是**产品 → 工程的输入约束**，不是 PD 内部决策。归 PD 制品对吗？我倾向归 PD，因为这些是产品决策（不是工程方案），架构师 `design.md` 引用它即可。
 
-**Q5**：是否需要给每个新增制品提供"最小示例"（基于现有 `nlp-command-intake-pm` 这个 change 补全 vision / stories / risks / rollout / ai-spec / design-constraints）？我建议**先只动 schema + 模板，例子等所有模板都稳定后一起补**，避免反复改示例。
+**Q5**：是否需要给每个新增制品提供"最小示例"（基于现有 `nlp-command-intake-pd` 这个 change 补全 vision / stories / risks / rollout / ai-spec / design-constraints）？我建议**先只动 schema + 模板，例子等所有模板都稳定后一起补**，避免反复改示例。
 
 ---
 
 确认这 5 个问题后我开始重写：
 
-1. 更新 `openspec/schemas/pm-driven/schema.yaml`（10 个 artifact + instruction + requires 依赖）
+1. 更新 `openspec/schemas/pd-driven/schema.yaml`（10 个 artifact + instruction + requires 依赖）
 2. 新建 6 个模板文件：`vision.md` / `stories.md` / `design-constraints.md` / `risks.md` / `rollout.md` / `ai-spec.md`
 3. 重写 4 个现有模板：`requirements.md` / `nfr.md` / `acceptance.md` / `glossary.md`（仅瘦身和对接新 ID 空间，核心结构不变）
 4. 同步更新文档：`docs/architecture-overview.md`（13 制品 → 19 制品的总览）+ `docs/single-source-of-truth.md`（事实归属表）+ `docs/requirements-package-contents.md`（10 件套说明）
-5. 更新 `AGENTS.md` 的 PM 制品清单和语言规范
+5. 更新 `AGENTS.md` 的 PD 制品清单和语言规范
 
 5 个问题你怎么定？或者整体方案是否还要再调？
 
@@ -5416,12 +5416,12 @@ Q4 信息架构不是技术架构吧， 只是功能层面的架构吗？ 这个
 
 | 名称 | 是什么 | 属于谁 |
 | :--- | :--- | :--- |
-| 信息架构 IA | 信息怎么组织：菜单层级、导航树、内容分类、页面层数、标签体系、搜索结果组织 | **PM / UX**，归 PM 制品 |
-| 交互逻辑 | loading / 空态 / 错误态 / 未登录态 / 操作反馈 / 跨页流转 | **PM / 设计**，归 PM 制品 |
-| 原型 | Figma / Sketch / 流程图 / 高保真截图 | **PM / 设计**，归 PM 制品 |
+| 信息架构 IA | 信息怎么组织：菜单层级、导航树、内容分类、页面层数、标签体系、搜索结果组织 | **PD / UX**，归 PD 制品 |
+| 交互逻辑 | loading / 空态 / 错误态 / 未登录态 / 操作反馈 / 跨页流转 | **PD / 设计**，归 PD 制品 |
+| 原型 | Figma / Sketch / 流程图 / 高保真截图 | **PD / 设计**，归 PD 制品 |
 | 技术架构 | 表结构、服务拆分、API 设计、缓存策略、消息队列、部署拓扑 | **架构师**，归 `architecture.md` |
 
-所以你说的"原型 + 信息架构 + 交互逻辑"全在 PM 范围内，没问题。
+所以你说的"原型 + 信息架构 + 交互逻辑"全在 PD 范围内，没问题。
 
 **重命名建议**：把 `design-constraints.md` 改名 `product-design.md`，避免跟"工程 design"和"架构设计"混淆。
 
@@ -5487,10 +5487,10 @@ Q4 信息架构不是技术架构吧， 只是功能层面的架构吗？ 这个
 ## 实施步骤（等你点 GO）
 
 1. **删除现有示例 change**
-   - `openspec/changes/nlp-command-intake-pm/`
+   - `openspec/changes/nlp-command-intake-pd/`
    - `openspec/changes/nlp-command-intake/`
    - （如有其他下游示例一并删）
-2. **更新 PM schema**：`openspec/schemas/pm-driven/schema.yaml`（10 artifact + 依赖图 + 三档字段规则）
+2. **更新 PD schema**：`openspec/schemas/pd-driven/schema.yaml`（10 artifact + 依赖图 + 三档字段规则）
 3. **新建 6 个模板**：`vision.md` / `stories.md` / `product-design.md` / `risks.md` / `rollout.md` / `ai-spec.md`
 4. **重写 4 个现有模板**：`requirements.md` / `nfr.md` / `acceptance.md` / `glossary.md`（瘦身 + 对接新 ID + 三档注释）
 5. **同步文档**：
@@ -5498,18 +5498,18 @@ Q4 信息架构不是技术架构吧， 只是功能层面的架构吗？ 这个
    - `docs/single-source-of-truth.md`：事实归属表新增 6 个文件
    - `docs/requirements-package-contents.md`：10 件套说明
    - `docs/requirements-package-principles.md`：三档字段规则
-   - `docs/roles-and-handoff.md` / `docs/lifecycle.md`：PM 制品扩展同步
+   - `docs/roles-and-handoff.md` / `docs/lifecycle.md`：PD 制品扩展同步
    - `docs/prd-content-reference.md`：末尾"后续讨论"改为"已落地，详见 single-source-of-truth.md"
-6. **更新 `AGENTS.md`**：PM 制品清单 + 语言规范
-7. **重新生成 PM 层示例**：基于新模板生成新的 `nlp-command-intake-pm/`（10 件套，按中大项目档完整填）
-8. **下游示例（arch / spec / test）** 这次**不重新生成**，等 PM 层稳定后再讨论下游
+6. **更新 `AGENTS.md`**：PD 制品清单 + 语言规范
+7. **重新生成 PD 层示例**：基于新模板生成新的 `nlp-command-intake-pd/`（10 件套，按中大项目档完整填）
+8. **下游示例（arch / spec / test）** 这次**不重新生成**，等 PD 层稳定后再讨论下游
 
 ---
 
 请你最后确认两件事：
 
 - **重命名 `design-constraints.md` → `product-design.md`** 同意吗？
-- **第 7 步重新生成 PM 层示例，下游（arch / spec / test）暂不生成** 同意吗？
+- **第 7 步重新生成 PD 层示例，下游（arch / spec / test）暂不生成** 同意吗？
 
 确认后我就开干。
 
@@ -5527,7 +5527,7 @@ audit 完成。开始执行。
 
 **步骤 1：清理残留目录和过时 change**
 
-**步骤 2：重写 PM schema**
+**步骤 2：重写 PD schema**
 
 **步骤 3：新建 6 个模板**
 
@@ -5537,7 +5537,7 @@ audit 完成。开始执行。
 
 **步骤 6：更新 AGENTS.md 和 config.yaml**
 
-**步骤 7：基于新模板重新生成 PM 示例 change（nlp-command-intake-pm）**
+**步骤 7：基于新模板重新生成 PD 示例 change（nlp-command-intake-pd）**
 
 10 件套全部生成完整。
 
@@ -5548,7 +5548,7 @@ audit 完成。开始执行。
 
 继续做几项关键校验：
 
-全部解析通过：10 个 PM 制品 + 10 个模板 front-matter 合法，schema.yaml 含 10 个 artifact + 依赖正确，config.yaml 19 个制品 rules 全覆盖。
+全部解析通过：10 个 PD 制品 + 10 个模板 front-matter 合法，schema.yaml 含 10 个 artifact + 依赖正确，config.yaml 19 个制品 rules 全覆盖。
 
 全部 9 个任务完成。
 
@@ -5561,16 +5561,16 @@ audit 完成。开始执行。
 - `openspec/schemas/prd-driven/`（残留空目录）
 - `openspec/changes/add-prd-intake-workflow/`
 - `openspec/changes/mod01-nlp-prd-intake/`
-- `openspec/changes/nlp-command-intake-pm/`（重建）
+- `openspec/changes/nlp-command-intake-pd/`（重建）
 - `openspec/changes/nlp-command-intake-arch/`
 - `openspec/changes/nlp-command-intake/`
 - `openspec/changes/nlp-command-intake-test/`
 
-**2. PM Schema 重写**
+**2. PD Schema 重写**
 
-`openspec/schemas/pm-driven/schema.yaml` v3：10 个 artifact + 依赖图 + 三档字段规则。
+`openspec/schemas/pd-driven/schema.yaml` v3：10 个 artifact + 依赖图 + 三档字段规则。
 
-**3. PM 模板 10 个**
+**3. PD 模板 10 个**
 
 | 模板 | 状态 | ID 空间 |
 | :--- | :--- | :--- |
@@ -5592,18 +5592,18 @@ audit 完成。开始执行。
 - `docs/requirements-package-contents.md`：10 件套清单 + ID 规范 + 依赖图
 - `docs/requirements-package-principles.md`：扩展为 13 条原则（新增 P11/P12/P13）
 - `docs/roles-and-handoff.md`：4 角色 × 19 制品矩阵 + 规模分档
-- `docs/lifecycle.md`：PM 工作流 10 步骤 + AI 硬约束 archive 门禁
+- `docs/lifecycle.md`：PD 工作流 10 步骤 + AI 硬约束 archive 门禁
 - `docs/prd-content-reference.md`：末尾"后续讨论"改为"21 章 → 10 制品"映射表
 - `docs/README.md`：导航更新
 
 **5. 配置更新**
 
-- `AGENTS.md`：PM 10 制品清单 + 全部 ID 空间
+- `AGENTS.md`：PD 10 制品清单 + 全部 ID 空间
 - `openspec/config.yaml`：rules 段覆盖 19 个制品
 
-**6. PM 层示例 change**
+**6. PD 层示例 change**
 
-`openspec/changes/nlp-command-intake-pm/` 10 件套（`scale: medium`，含 core + extended 字段）：
+`openspec/changes/nlp-command-intake-pd/` 10 件套（`scale: medium`，含 core + extended 字段）：
 
 ```text
 .openspec.yaml           scale: medium
@@ -5640,7 +5640,7 @@ ai-spec.md               388 行  AI-FRAME-001 + MODEL-001..002 + DATA-001 + EVA
 
 ### 下一步可选
 
-- 基于 PM 10 件套生成下游示例：`nlp-command-intake-arch/`（架构 3 制品）→ `nlp-command-intake/`（开发 4 制品）→ `nlp-command-intake-test/`（测试 2 制品）
+- 基于 PD 10 件套生成下游示例：`nlp-command-intake-arch/`（架构 3 制品）→ `nlp-command-intake/`（开发 4 制品）→ `nlp-command-intake-test/`（测试 2 制品）
 - 若需要，可以补一份 `小项目最小化样板` change，演示 `scale: small` 下哪些字段省略
 - 准备 git commit 收尾（如需提交）
 
@@ -5680,7 +5680,7 @@ ai-spec.md               388 行  AI-FRAME-001 + MODEL-001..002 + DATA-001 + EVA
 | 二 | AI 系统专属 5 章（数据 / 特征 / 训练 / 推理 / 监控架构）| 5 |
 | 三 | Well-Architected 5(+1) 支柱细化 | — |
 | 四 | 章节优先级矩阵（小 / 中 / 大）| — |
-| 五 | 架构师 vs PM vs 开发的边界 | — |
+| 五 | 架构师 vs PD vs 开发的边界 | — |
 | 六 | 现有 3 制品的覆盖度速览 | — |
 
 ### 通用 12 章（按 WHY → CONTEXT → STRATEGY → STRUCTURE → BEHAVIOR → DEPLOY → CROSSCUTTING → DECISION → QUALITY → RISK 组织）
@@ -5723,10 +5723,10 @@ ai-spec.md               388 行  AI-FRAME-001 + MODEL-001..002 + DATA-001 + EVA
 
 1. 章节归到现有 3 制品 vs 新增制品？
 2. C4 4 层视图怎么落地（单文件分节 vs 拆文件）？
-3. AI 专属 5 章归哪里（`architecture.md` / 新增 `ai-architecture.md` / 并入 PM `ai-spec.md`）？
+3. AI 专属 5 章归哪里（`architecture.md` / 新增 `ai-architecture.md` / 并入 PD `ai-spec.md`）？
 4. 跨切面是否独立 `arch-crosscutting.md`？
 5. 部署视图是否独立 `arch-deployment.md`（方便 SRE 单独 review）？
-6. 与 PM 10 制品的字段三档如何对齐？
+6. 与 PD 10 制品的字段三档如何对齐？
 7. ID 规范是否扩展（除 `ARCH-*` / `ADR-*` / `QA-*` 外）？
 
 ---
@@ -5734,7 +5734,7 @@ ai-spec.md               388 行  AI-FRAME-001 + MODEL-001..002 + DATA-001 + EVA
 按你之前的工作流（PRD 也是先列清单再讨论拆分），下一步可以：
 
 1. **先讨论拆分**：从上面 7 个问题里挑出最关键的几个先定方向
-2. **或者先看现有制品**：我读一下当前 `arch-driven` 的 schema 和 3 个模板，给一份具体的"覆盖率矩阵"（类似之前 PM 4 件套 vs PRD 21 章那张表），再讨论
+2. **或者先看现有制品**：我读一下当前 `arch-driven` 的 schema 和 3 个模板，给一份具体的"覆盖率矩阵"（类似之前 PD 4 件套 vs PRD 21 章那张表），再讨论
 
 你想从哪一项开始？
 
@@ -5859,16 +5859,16 @@ C. 规则 + 小模型混合
 
 - `adr.md` 是**架构师层**的 3 个制品之一（与 `architecture.md` / `quality-attributes.md` 并列）
 - ID 空间 `ADR-*`
-- 主要承接 PM `ai-spec.md MODEL-*` 中的"候选模型方案"（PM 列候选 → 架构师做选型 ADR → 开发引用 ADR）
+- 主要承接 PD `ai-spec.md MODEL-*` 中的"候选模型方案"（PD 列候选 → 架构师做选型 ADR → 开发引用 ADR）
 - 关键技术决策（含 AI 模型品牌选型）**只在 adr.md 写一次**，其他地方只引用 ID
 
-需要看一个完整模板可以打开 `openspec/schemas/arch-driven/templates/adr.md`（如果存在），或者下一步讨论架构层拆分时具体看。
+需要看一个完整模板可以打开 `openspec/schemas/arch-driven/templates/adr.mdx`（如果存在），或者下一步讨论架构层拆分时具体看。
 
 ---
 
 **User**
 
-目前我们的 PM 还有 架构师这两个设计是否具备敏捷性， 我们要把敏捷也要放第一位， 你也网上找一下， 一定是要敏捷的团队可以管控的
+目前我们的 PD 还有 架构师这两个设计是否具备敏捷性， 我们要把敏捷也要放第一位， 你也网上找一下， 一定是要敏捷的团队可以管控的
 
 ---
 
@@ -5923,7 +5923,7 @@ PRD 厚度  ∝ 跨团队数  ×  时间跨度  ×  风险等级  ×  外部利�
 | **4 个 Review Gate** | 需求 / 设计 / 开发 / 测试 | 业界趋势：1-2 个核心 review |
 | **ID 不可重命名** | 一经 approved 永久冻结 | "拥抱变化"原则下名字也会演进 |
 | **approved 后改要重 review** | 任何小改都要走流程 | 现实中需求每周都在调整 |
-| **没有逃生通道** | 重构 / bugfix / 配置改动也要走 PM 包 | 纯技术 change 没产品需求 |
+| **没有逃生通道** | 重构 / bugfix / 配置改动也要走 PD 包 | 纯技术 change 没产品需求 |
 | **没有 spike / discovery 入口** | 必须先写完需求才能验证 | "先验证假设再写文档"原则 |
 
 ### 🔥 真实对照敏捷宣言 4 条
@@ -5957,8 +5957,8 @@ PRD 厚度  ∝ 跨团队数  ×  时间跨度  ×  风险等级  ×  外部利�
 | :--- | :--- | :--- | :---: | :--- |
 | **xs**（hotfix / 配置 / 文案 / 一次性脚本）| 几小时 | 仅 `tasks.md` | 1 | 全跳，commit message 即可 |
 | **s**（小特性 / 单 capability / 1-3 周）| 单团队 | requirements + acceptance + glossary + proposal + tasks + test-cases | 6 | vision / stories / nfr / product-design / risks / rollout / ai-spec / architecture / adr / quality-attributes / specs / design |
-| **tech**（重构 / 性能 / 依赖升级 / 安全补丁）| 开发主导 | adr + design + tasks + test-cases | 4 | 全跳 PM 包（无产品需求）|
-| **m**（跨子模块 / 4 周 / 含 NFR）| 单业务线 | PM 6-7 + arch 1-3 + dev 4 + test 2 | 13-16 | I18N / A11Y / Sustainability 大类 |
+| **tech**（重构 / 性能 / 依赖升级 / 安全补丁）| 开发主导 | adr + design + tasks + test-cases | 4 | 全跳 PD 包（无产品需求）|
+| **m**（跨子模块 / 4 周 / 含 NFR）| 单业务线 | PD 6-7 + arch 1-3 + dev 4 + test 2 | 13-16 | I18N / A11Y / Sustainability 大类 |
 | **l**（跨业务线 / 战略 / 含 AI 引入）| 多团队 | 全 19 | 19 | 不跳 |
 
 落地：在 `.openspec.yaml` 加 `change-type` 字段，AI 起草前先按类型给出最小制品集。
@@ -5989,7 +5989,7 @@ approved    关键节点冻结
 - 重构（不改外部行为）
 - 基础设施迁移（K8s 版本、GPU 节点替换）
 
-这些**不应该**走 PM 包，但仍需要 ADR + design + tasks。给个独立 change-type：`tech` / `infra` / `refactor`。
+这些**不应该**走 PD 包，但仍需要 ADR + design + tasks。给个独立 change-type：`tech` / `infra` / `refactor`。
 
 ### 改进 4：Review Gate 按 change-type 收缩
 
@@ -6023,19 +6023,19 @@ approved    关键节点冻结
 
 **Q2**：是否新增 `living` 状态（rollout / risks / stories 默认 living，approved 仅用于 acceptance / nfr / adr）？这能让 approved 后小改不必重 review。
 
-**Q3**：是否增加 `tech` change-type（开发主导，跳过 PM 包）？这能让纯技术 change 不再被产品流程绑架。
+**Q3**：是否增加 `tech` change-type（开发主导，跳过 PD 包）？这能让纯技术 change 不再被产品流程绑架。
 
 **Q4**：是否增加 `spikes/` 目录承接 1-3 天的探索 change？这能让"先验证再写需求"成为合法路径。
 
 **Q5**：是否把 4 个 Review Gate 按 change-type 收缩到 0/1/2/4 弹性档位？
 
-**Q6**：是否对 PM 10 制品做合并选项（小 change 时允许 stories 并入 requirements / risks 并入 rollout）？
+**Q6**：是否对 PD 10 制品做合并选项（小 change 时允许 stories 并入 requirements / risks 并入 rollout）？
 
 我个人建议**先做 Q1+Q2+Q3**（三大敏捷支柱），Q4-Q6 可以后续补。但你拍板。
 
 如果都做，我会更新：
 - 文档：`docs/agile-tiers.md`（新增）+ 现有 docs 同步
-- schema：`pm-driven` / `arch-driven` / `spec-driven` / `test-driven` 加 `required-by-type` 字段
+- schema：`pd-driven` / `arch-driven` / `spec-driven` / `test-driven` 加 `required-by-type` 字段
 - AGENTS.md：明确 change-type 决策规则
 - 一份示例 `s` 档 change（演示 6 制品最小集）
 
@@ -6063,7 +6063,7 @@ approved    关键节点冻结
 
 ### 4 条核心证据（直接引官方）
 
-**证据 1：OpenSpec 哲学（[concepts.md](file:///Users/moyin/Documents/code/local/openspec/OpenSpec-1.3.1/docs/concepts.md) 第 7 行）**
+**证据 1：OpenSpec 哲学（[concepts.md](file:///Users/moyin/Documents/code/local/openspec/OpenSpec-1.3.1/docs/concepts.mdx) 第 7 行）**
 
 ```text
 fluid not rigid         — no phase gates, work on what makes sense
@@ -6112,7 +6112,7 @@ export const ChangeSchema = z.object({
 
 只校验 `name / why / whatChanges / deltas` 4 个字段，**完全没校验 proposal/specs/design/tasks 文件存在**。`artifact-graph/schema.ts` 也只校验"无循环依赖"，不校验"必须全部存在"。
 
-**证据 5：官方还提供了 Rapid Iteration Workflow 示例**（[customization.md](file:///Users/moyin/Documents/code/local/openspec/OpenSpec-1.3.1/docs/customization.md) L283-307）
+**证据 5：官方还提供了 Rapid Iteration Workflow 示例**（[customization.md](file:///Users/moyin/Documents/code/local/openspec/OpenSpec-1.3.1/docs/customization.mdx) L283-307）
 
 ```yaml
 name: rapid
@@ -6158,13 +6158,13 @@ OpenSpec 自己就有"轻量 vs 完整"分级。
 
 在 `openspec/schemas/` 下建 5 个变体（这是 OpenSpec 官方推荐做法，文档原话：`openspec schema fork spec-driven my-workflow`）：
 
-| Schema | artifacts | 适用 change-type | 总文件数（含 PM/Arch/Test）|
+| Schema | artifacts | 适用 change-type | 总文件数（含 PD/Arch/Test）|
 | :--- | :--- | :--- | :---: |
 | `spec-driven-xs` | `tasks` | hotfix / 配置 / 文案 | 1 |
-| `spec-driven-s` | `proposal` + `specs` + `tasks` | 小特性 / 单 capability | 3 + PM 6 + test 1 = 10 |
+| `spec-driven-s` | `proposal` + `specs` + `tasks` | 小特性 / 单 capability | 3 + PD 6 + test 1 = 10 |
 | `spec-driven-tech` | `adr` + `design` + `tasks` | 重构 / 性能 / 升级 | 3 + arch 1 + test 1 = 5 |
-| `spec-driven-m` | `proposal` + `specs` + `design` + `tasks` | 跨子模块 | 4 + PM 7 + arch 2 + test 2 = 15 |
-| `spec-driven-l` | `proposal` + `specs` + `design` + `tasks` | 跨业务线 / 战略 | 4 + PM 10 + arch 3 + test 2 = 19 |
+| `spec-driven-m` | `proposal` + `specs` + `design` + `tasks` | 跨子模块 | 4 + PD 7 + arch 2 + test 2 = 15 |
+| `spec-driven-l` | `proposal` + `specs` + `design` + `tasks` | 跨业务线 / 战略 | 4 + PD 10 + arch 3 + test 2 = 19 |
 
 每个 change 在 `.openspec.yaml` 里选 schema：
 
@@ -6177,7 +6177,7 @@ change-type: small
 
 - 强制约束清晰，CLI 自动按 schema 校验
 - 每个变体的 instruction 可以更精准（只针对该档位的写法）
-- 与 PM/Arch/Test 层的 change-type 字段对齐
+- 与 PD/Arch/Test 层的 change-type 字段对齐
 
 **缺点**：schema 文件变多（5 个文件夹）。
 
@@ -6224,9 +6224,9 @@ OpenSpec 的 `apply` 阶段只检查 `apply.requires` 列表里的存在。其�
    └── spec-driven-l/      # 新建：全套 + 严格 instruction
    ```
 
-2. **同步给 PM / Arch / Test 三套 schema 加 `change-type` 字段**
+2. **同步给 PD / Arch / Test 三套 schema 加 `change-type` 字段**
 
-   每个 PM 制品的 `instruction` 里加：
+   每个 PD 制品的 `instruction` 里加：
 
    ```yaml
    instruction: |
@@ -6250,7 +6250,7 @@ OpenSpec 的 `apply` 阶段只检查 `apply.requires` 列表里的存在。其�
 
 5. **写一个 `s` 档示例 change**
 
-   `nlp-multi-turn-completion-s/` 演示 10 个文件的最小集（PM 6 + dev 3 + test 1）
+   `nlp-multi-turn-completion-s/` 演示 10 个文件的最小集（PD 6 + dev 3 + test 1）
 
 整个改造预计 8-12 个文件改动 + 5 个新 schema 文件夹 + 1 份新 doc + 1 份示例 change。
 
@@ -6278,7 +6278,7 @@ OpenSpec 的 `apply` 阶段只检查 `apply.requires` 列表里的存在。其�
 
 **Cursor**
 
-好。按推荐方案 B 落地：5 档 change-type（xs / s / tech / m / l）+ 5 个 schema 变体 + PM/Arch/Test 适配 + 文档/示例。先列任务清单再开干。
+好。按推荐方案 B 落地：5 档 change-type（xs / s / tech / m / l）+ 5 个 schema 变体 + PD/Arch/Test 适配 + 文档/示例。先列任务清单再开干。
 
 继续读关键 docs 把架构吃透，再敲决策表。
 
@@ -6290,13 +6290,13 @@ OpenSpec 的 `apply` 阶段只检查 `apply.requires` 列表里的存在。其�
 
 核心决策文档落地。开始批量创建 5 个 schema 变体。
 
-5 个 schema 变体全部落地。现在改 PM/Arch/Test schema 加 change-type 适配。改动较小，主要在 description 顶部加分档说明。
+5 个 schema 变体全部落地。现在改 PD/Arch/Test schema 加 change-type 适配。改动较小，主要在 description 顶部加分档说明。
 
 所有 schema 改造完成。继续改 config.yaml + AGENTS.md，然后批量同步 docs。
 
 现在更新 AGENTS.md（增加 change-type 章节），然后批量同步 docs。
 
-示例 change 完整落地（PM 3 件 + 开发 3 件 + 测试 1 件 = 7 件，触发了 ai-spec 但简化合并到 requirements 的 AI-Boundary 字段）。
+示例 change 完整落地（PD 3 件 + 开发 3 件 + 测试 1 件 = 7 件，触发了 ai-spec 但简化合并到 requirements 的 AI-Boundary 字段）。
 
 全部验证通过：8 个 schema YAML 合法、示例 change 文件齐全、无遗留旧引用、markdown 无 lint 错误。
 
@@ -6314,13 +6314,13 @@ OpenSpec 的 `apply` 阶段只检查 `apply.requires` 列表里的存在。其�
 | :--- | :--- | :--- |
 | `spec-driven-xs` | schema.yaml + tasks.md | hotfix / 配置(1 件) |
 | `spec-driven-s` | schema.yaml + proposal.md + spec.md + tasks.md | 小特性(3 件,跳过 design) |
-| `spec-driven-tech` | schema.yaml + adr.md + design.md + tasks.md | 工程主导(3 件,无 PM) |
+| `spec-driven-tech` | schema.yaml + adr.md + design.md + tasks.md | 工程主导(3 件,无 PD) |
 | `spec-driven-m` | schema.yaml + 4 个模板 | 标准档(4 件全) |
 | `spec-driven-l` | schema.yaml + 4 个模板 | 战略档(4 件全 + 最严 instruction) |
 
 ### 三、改造现有 3 个 schema
 
-- `pm-driven/schema.yaml` v3→v4：顶层加 change-type 矩阵；`nfr` / `acceptance` / `ai-spec` 加触发条件式必填说明
+- `pd-driven/schema.yaml` v3→v4：顶层加 change-type 矩阵；`nfr` / `acceptance` / `ai-spec` 加触发条件式必填说明
 - `arch-driven/schema.yaml` v1→v2：顶层加 change-type 矩阵；`architecture` / `adr` / `quality-attributes` 加档位适配，明确 ADR 与 spec-driven-tech 共享 ID 空间
 - `test-driven/schema.yaml` v1→v2：顶层加 change-type 矩阵；`test-cases` / `test-evidence` 加档位适配
 
@@ -6341,7 +6341,7 @@ OpenSpec 的 `apply` 阶段只检查 `apply.requires` 列表里的存在。其�
 
 ### 六、s 档示例 change（演示 7 件最小集）
 
-- `add-nlp-intent-slot-pm/`（PM 3 件：requirements + acceptance + glossary）
+- `add-nlp-intent-slot-pd/`（PD 3 件：requirements + acceptance + glossary）
 - `add-nlp-intent-slot/`（开发 3 件：proposal + specs + tasks，无 design）
 - `add-nlp-intent-slot-test/`（测试 1 件：test-cases）
 
@@ -6365,8 +6365,8 @@ OpenSpec 的 `apply` 阶段只检查 `apply.requires` 列表里的存在。其�
 # xs 档
 /opsx:new fix-nlp-timeout --schema spec-driven-xs --change-type xs
 
-# s 档（PM + 开发 + 测试 三个 change）
-/opsx:new add-foo-pm   --schema pm-driven        --change-type s --scale small
+# s 档（PD + 开发 + 测试 三个 change）
+/opsx:new add-foo-pd   --schema pd-driven        --change-type s --scale small
 /opsx:new add-foo      --schema spec-driven-s    --change-type s
 /opsx:new add-foo-test --schema test-driven      --change-type s
 

@@ -37,6 +37,11 @@ import * as path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import type { ValidationIssue } from '../../core/validation/types.js';
+import {
+  getArtifactIdFromBasename,
+  listArtifactSourceFiles,
+  resolvePdArtifactFile,
+} from '../artifact-sources.js';
 import { AIKO_MESSAGES } from '../messages.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
@@ -92,7 +97,7 @@ export const aiConstraintsValidator: AikoValidator = {
   },
   run({ changeDir }: ValidatorContext): ValidationIssue[] {
     const issues: ValidationIssue[] = [];
-    const mdFiles = listMarkdownFiles(changeDir);
+    const mdFiles = listArtifactSourceFiles(changeDir);
 
     // 约束 2: 每个 ai-boundary 必含 fallback
     issues.push(...checkAiBoundaryFallback(mdFiles, changeDir));
@@ -116,10 +121,11 @@ export const aiConstraintsValidator: AikoValidator = {
 // ── AI 项目探测 ───────────────────────────────────────────────────
 
 function detectAIProject(changeDir: string): boolean {
-  const aiSpecPath = path.join(changeDir, 'ai-spec.md');
-  if (fs.existsSync(aiSpecPath)) return true;
+  if (resolvePdArtifactFile(changeDir, 'ai-spec')) return true;
+  if (fs.existsSync(path.join(changeDir, 'ai-spec.mdx'))) return true;
+  if (fs.existsSync(path.join(changeDir, 'ai-spec.md'))) return true;
 
-  const mdFiles = listMarkdownFiles(changeDir);
+  const mdFiles = listArtifactSourceFiles(changeDir);
   for (const f of mdFiles) {
     let content: string;
     try {
@@ -210,8 +216,9 @@ function findAiBoundaries(yamlBlocks: unknown[]): AiBoundaryHit[] {
 // ── 约束 3: acceptance.md 必含 *-FALLBACK ────────────────────────
 
 function checkAcceptanceFallback(mdFiles: string[], changeDir: string): ValidationIssue[] {
-  const accFile = mdFiles.find((f) => path.basename(f) === 'acceptance.md');
-  if (!accFile) return []; // acceptance.md 不存在不属本 Validator 职责
+  const accFile =
+    mdFiles.find((f) => getArtifactIdFromBasename(path.basename(f)) === 'acceptance') ?? null;
+  if (!accFile) return [];
   let content: string;
   try {
     content = fs.readFileSync(accFile, 'utf-8');
@@ -221,7 +228,7 @@ function checkAcceptanceFallback(mdFiles: string[], changeDir: string): Validati
   // 至少一条 ACC-*-FALLBACK / *-FALLBACK / *-DEGRADATION
   if (/\bACC-[A-Z0-9_-]*FALLBACK\b/.test(content)) return [];
   if (/\bACC-[A-Z0-9_-]*DEGRADATION\b/.test(content)) return [];
-  const sourceRel = path.relative(changeDir, accFile) || 'acceptance.md';
+  const sourceRel = path.relative(changeDir, accFile) || path.basename(accFile);
   return [
     {
       level: 'ERROR',
@@ -295,8 +302,8 @@ function checkDeploymentBoundary(mdFiles: string[], changeDir: string): Validati
   // 全无合规标记;只在已经探测到 AI 项目时报告(由 enabled() 钩子保证),
   // 错误锚定到 ai-spec.md(若存在),否则锚定到 requirements.md。
   const target =
-    mdFiles.find((f) => path.basename(f) === 'ai-spec.md') ??
-    mdFiles.find((f) => path.basename(f) === 'requirements.md') ??
+    mdFiles.find((f) => getArtifactIdFromBasename(path.basename(f)) === 'ai-spec') ??
+    mdFiles.find((f) => getArtifactIdFromBasename(path.basename(f)) === 'requirements') ??
     mdFiles[0];
   if (!target) return [];
   const sourceRel = path.relative(changeDir, target) || path.basename(target);
@@ -312,7 +319,7 @@ function checkDeploymentBoundary(mdFiles: string[], changeDir: string): Validati
 // ── 约束 6: ai-spec DATA-*.isolation: strict ─────────────────────
 
 function checkDataIsolation(mdFiles: string[], changeDir: string): ValidationIssue[] {
-  const aiSpec = mdFiles.find((f) => path.basename(f) === 'ai-spec.md');
+  const aiSpec = mdFiles.find((f) => getArtifactIdFromBasename(path.basename(f)) === 'ai-spec');
   if (!aiSpec) return [];
   let content: string;
   try {
@@ -323,7 +330,7 @@ function checkDataIsolation(mdFiles: string[], changeDir: string): ValidationIss
   // 含 DATA-* 时必含 isolation: strict
   if (!/\bDATA-\d+\b/.test(content)) return [];
   if (/isolation\s*:\s*strict/.test(content)) return [];
-  const sourceRel = path.relative(changeDir, aiSpec) || 'ai-spec.md';
+  const sourceRel = path.relative(changeDir, aiSpec) || path.basename(aiSpec);
   return [
     {
       level: 'ERROR',
@@ -357,27 +364,4 @@ function extractYamlBlocks(content: string): unknown[] {
     }
   }
   return out;
-}
-
-function listMarkdownFiles(dir: string): string[] {
-  const out: string[] = [];
-  walk(dir, out);
-  return out;
-
-  function walk(d: string, acc: string[]): void {
-    let entries: fs.Dirent[];
-    try {
-      entries = fs.readdirSync(d, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      const full = path.join(d, entry.name);
-      if (entry.isDirectory()) {
-        walk(full, acc);
-      } else if (entry.isFile() && entry.name.endsWith('.md')) {
-        acc.push(full);
-      }
-    }
-  }
 }

@@ -2,241 +2,127 @@
 name: /opsx-bulk-archive
 id: opsx-bulk-archive
 category: Workflow
-description: Archive multiple completed changes at once
+description: 统一归档:按 group 把 PD/Dev/Test/Arch 包一起归档,支持状态检查(本地/远端)
 ---
 
-Archive multiple completed changes in a single operation.
+统一归档同一功能的所有制品包。
 
-This skill allows you to batch-archive changes, handling spec conflicts intelligently by checking the codebase to determine what's actually implemented.
+**Input**: 可选 `--group <name>` 指定归档组。如未指定,自动识别或提示选择。
 
-**Input**: None required (prompts for selection)
+**Flags**:
+- `--group <name>`:指定归档组 ID
+- `--skip-review`:跳过 status 检查(宽松模式下默认跳过)
+- `--force`:跳过 validate + status 检查(不推荐)
+- `--dry-run`:只显示会做什么,不实际执行
 
 **Steps**
 
-1. **Get active changes**
+1. **识别关联包**
 
-   Run `openspec list --json` to get all active changes.
+   按 `group` 字段或命名约定(`*-pd` / `*-test` / `*-arch`)识别同组 change。
 
-   If no active changes exist, inform user and stop.
-
-2. **Prompt for change selection**
-
-   Use **AskUserQuestion tool** with multi-select to let user choose changes:
-   - Show each change with its schema
-   - Include an option for "All changes"
-   - Allow any number of selections (1+ works, 2+ is the typical use case)
-
-   **IMPORTANT**: Do NOT auto-select. Always let the user choose.
-
-3. **Batch validation - gather status for all selected changes**
-
-   For each selected change, collect:
-
-   a. **Artifact status** - Run `openspec status --change "<name>" --json`
-      - Parse `schemaName` and `artifacts` list
-      - Note which artifacts are `done` vs other states
-
-   b. **Task completion** - Read `openspec/changes/<name>/tasks.md`
-      - Count `- [ ]` (incomplete) vs `- [x]` (complete)
-      - If no tasks file exists, note as "No tasks"
-
-   c. **Delta specs** - Check `openspec/changes/<name>/specs/` directory
-      - List which capability specs exist
-      - For each, extract requirement names (lines matching `### Requirement: <name>`)
-
-4. **Detect spec conflicts**
-
-   Build a map of `capability -> [changes that touch it]`:
-
-   ```
-   auth -> [change-a, change-b]  <- CONFLICT (2+ changes)
-   api  -> [change-c]            <- OK (only 1 change)
+   ```bash
+   # 读每个 active change 的 .openspec.yaml
+   for dir in openspec/changes/*/; do
+     cat "$dir/.openspec.yaml"  # 取 group / status / schema
+   done
    ```
 
-   A conflict exists when 2+ selected changes have delta specs for the same capability.
+   用 **AskUserQuestion** 确认关联包列表。
 
-5. **Resolve conflicts agentically**
+2. **状态检查**
 
-   **For each conflict**, investigate the codebase:
+   读 `config.yaml` → `aiko.archive.requireReview`。
 
-   a. **Read the delta specs** from each conflicting change to understand what each claims to add/modify
+   - 严格模式:所有包 `status` 必须 ∈ {approved, ready-to-archive}
+   - 远端模式:先 sync 状态再检查
+   - 宽松模式:跳过,仅 WARNING
 
-   b. **Search the codebase** for implementation evidence:
-      - Look for code implementing requirements from each delta spec
-      - Check for related files, functions, or tests
+   展示状态表,阻断或确认继续。
 
-   c. **Determine resolution**:
-      - If only one change is actually implemented -> sync that one's specs
-      - If both implemented -> apply in chronological order (older first, newer overwrites)
-      - If neither implemented -> skip spec sync, warn user
+3. **Task 完成度**
 
-   d. **Record resolution** for each conflict:
-      - Which change's specs to apply
-      - In what order (if both)
-      - Rationale (what was found in codebase)
+   检查各包 `tasks.md` 的 `- [ ]` 数量。有未完成的 → WARNING + 确认。
 
-6. **Show consolidated status table**
+4. **跑 aiko-validate.sh**
 
-   Display a table summarizing all changes:
-
-   ```
-   | Change              | Artifacts | Tasks | Specs   | Conflicts | Status |
-   |---------------------|-----------|-------|---------|-----------|--------|
-   | schema-management   | Done      | 5/5   | 2 delta | None      | Ready  |
-   | project-config      | Done      | 3/3   | 1 delta | None      | Ready  |
-   | add-oauth           | Done      | 4/4   | 1 delta | auth (!)  | Ready* |
-   | add-verify-skill    | 1 left    | 2/5   | None    | None      | Warn   |
+   ```bash
+   ./scripts/aiko-validate.sh
    ```
 
-   For conflicts, show the resolution:
-   ```
-   * Conflict resolution:
-     - auth spec: Will apply add-oauth then add-jwt (both implemented, chronological order)
-   ```
+   有 ERROR → 阻断(除非 `--force`)。
 
-   For incomplete changes, show warnings:
-   ```
-   Warnings:
-   - add-verify-skill: 1 incomplete artifact, 3 incomplete tasks
-   ```
+5. **执行 merge**
 
-7. **Confirm batch operation**
+   按 `config.yaml` `aiko.archive.merge` 配置:
+   - `delta`:调用 `openspec-sync-specs` skill 处理 `specs/<cap>/spec.md`
+   - `append`:按 ID 追加到 `openspec/specs/` 对应目录
 
-   Use **AskUserQuestion tool** with a single confirmation:
+6. **执行归档移动**
 
-   - "Archive N changes?" with options based on status
-   - Options might include:
-     - "Archive all N changes"
-     - "Archive only N ready changes (skip incomplete)"
-     - "Cancel"
-
-   If there are incomplete changes, make clear they'll be archived with warnings.
-
-8. **Execute archive for each confirmed change**
-
-   Process changes in the determined order (respecting conflict resolution):
-
-   a. **Sync specs** if delta specs exist:
-      - Use the openspec-sync-specs approach (agent-driven intelligent merge)
-      - For conflicts, apply in resolved order
-      - Track if sync was done
-
-   b. **Perform the archive**:
-      ```bash
-      mkdir -p openspec/changes/archive
-      mv openspec/changes/<name> openspec/changes/archive/YYYY-MM-DD-<name>
-      ```
-
-   c. **Track outcome** for each change:
-      - Success: archived successfully
-      - Failed: error during archive (record error)
-      - Skipped: user chose not to archive (if applicable)
-
-9. **Display summary**
-
-   Show final results:
-
-   ```
-   ## Bulk Archive Complete
-
-   Archived 3 changes:
-   - schema-management-cli -> archive/2026-01-19-schema-management-cli/
-   - project-config -> archive/2026-01-19-project-config/
-   - add-oauth -> archive/2026-01-19-add-oauth/
-
-   Skipped 1 change:
-   - add-verify-skill (user chose not to archive incomplete)
-
-   Spec sync summary:
-   - 4 delta specs synced to main specs
-   - 1 conflict resolved (auth: applied both in chronological order)
+   ```bash
+   mkdir -p openspec/changes/archive/YYYY-MM-DD-<group>/
+   mv openspec/changes/<feature>-pd  openspec/changes/archive/YYYY-MM-DD-<group>/pd
+   mv openspec/changes/<feature>     openspec/changes/archive/YYYY-MM-DD-<group>/dev
+   mv openspec/changes/<feature>-test openspec/changes/archive/YYYY-MM-DD-<group>/test
+   # arch 如存在
+   mv openspec/changes/<feature>-arch openspec/changes/archive/YYYY-MM-DD-<group>/arch
    ```
 
-   If any failures:
+7. **更新 status → archived**
+
+   修改 archive 中所有 `.openspec.yaml` 的 `status: archived`。
+
+8. **显示总结**
+
    ```
-   Failed 1 change:
-   - some-change: Archive directory already exists
+   ## 统一归档完成
+
+   **Group:** <group-name>
+   **归档位置:** openspec/changes/archive/YYYY-MM-DD-<group>/
+   **包含:** pd/ + dev/ + test/
+   **Specs merge:** + N added, ~ M modified
+   **状态:** 全部通过
    ```
-
-**Conflict Resolution Examples**
-
-Example 1: Only one implemented
-```
-Conflict: specs/auth/spec.md touched by [add-oauth, add-jwt]
-
-Checking add-oauth:
-- Delta adds "OAuth Provider Integration" requirement
-- Searching codebase... found src/auth/oauth.ts implementing OAuth flow
-
-Checking add-jwt:
-- Delta adds "JWT Token Handling" requirement
-- Searching codebase... no JWT implementation found
-
-Resolution: Only add-oauth is implemented. Will sync add-oauth specs only.
-```
-
-Example 2: Both implemented
-```
-Conflict: specs/api/spec.md touched by [add-rest-api, add-graphql]
-
-Checking add-rest-api (created 2026-01-10):
-- Delta adds "REST Endpoints" requirement
-- Searching codebase... found src/api/rest.ts
-
-Checking add-graphql (created 2026-01-15):
-- Delta adds "GraphQL Schema" requirement
-- Searching codebase... found src/api/graphql.ts
-
-Resolution: Both implemented. Will apply add-rest-api specs first,
-then add-graphql specs (chronological order, newer takes precedence).
-```
 
 **Output On Success**
 
 ```
-## Bulk Archive Complete
+## 统一归档完成
 
-Archived N changes:
-- <change-1> -> archive/YYYY-MM-DD-<change-1>/
-- <change-2> -> archive/YYYY-MM-DD-<change-2>/
+**Group:** extract-meeting-action-items
+**归档位置:** openspec/changes/archive/2026-05-18-extract-meeting-action-items/
+**包含:**
+  - pd/ (pd-driven)
+  - dev/ (spec-driven-s)
+  - test/ (test-driven)
 
-Spec sync summary:
-- N delta specs synced to main specs
-- No conflicts (or: M conflicts resolved)
+**Specs merge:**
+  ✓ capabilities/meeting-action-extraction: + 1 added
+  ✓ requirements/glossary: + 4 terms
+  ✓ test-baseline/acceptance-registry: + 6 ACC
+
+All packages archived successfully.
 ```
 
-**Output On Partial Success**
+**Output On Block (status check failed)**
 
 ```
-## Bulk Archive Complete (partial)
+## 归档阻断
 
-Archived N changes:
-- <change-1> -> archive/YYYY-MM-DD-<change-1>/
+以下包未通过状态检查:
+  ✗ extract-meeting-action-items-test: status=in-review (需要 approved)
 
-Skipped M changes:
-- <change-2> (user chose not to archive incomplete)
-
-Failed K changes:
-- <change-3>: Archive directory already exists
-```
-
-**Output When No Changes**
-
-```
-## No Changes to Archive
-
-No active changes found. Create a new change to get started.
+选项:
+  1. 等待 review 通过后重试
+  2. 使用 --skip-review 跳过检查
+  3. 取消
 ```
 
 **Guardrails**
-- Allow any number of changes (1+ is fine, 2+ is the typical use case)
-- Always prompt for selection, never auto-select
-- Detect spec conflicts early and resolve by checking codebase
-- When both changes are implemented, apply specs in chronological order
-- Skip spec sync only when implementation is missing (warn user)
-- Show clear per-change status before confirming
-- Use single confirmation for entire batch
-- Track and report all outcomes (success/skip/fail)
-- Preserve .openspec.yaml when moving to archive
-- Archive directory target uses current date: YYYY-MM-DD-<name>
-- If archive target exists, fail that change but continue with others
+- 归档前必须跑 validate(除非 --force)
+- 严格模式下 status 不满足 → 硬阻断
+- archive 目录已存在 → 阻断
+- merge 失败 → 阻断(不部分归档)
+- 只做 mv,不删除(可回滚)
+- 远端 sync 失败 → WARNING,用本地 status 继续

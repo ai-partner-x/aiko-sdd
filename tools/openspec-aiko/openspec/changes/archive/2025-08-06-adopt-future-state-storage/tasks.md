@@ -1,7 +1,7 @@
 # Implementation Tasks
 
 ## 1. Update Core Documentation
-- [x] 1.1 Update openspec/README.md section on "Creating a Change Proposal"
+- [x] 1.1 Update openspec/README.mdx section on "Creating a Change Proposal"
   - [x] Replace `patches/` with `specs/` in directory structure
   - [x] Update step 3 to show storing complete future state
   - [x] Remove diff syntax instructions (+/- prefixes)

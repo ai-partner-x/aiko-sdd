@@ -7,31 +7,31 @@ The command SHALL properly configure selected AI tools with OpenSpec-specific in
 
 - **WHEN** Claude Code is selected
 - **THEN** create or update `CLAUDE.md` in the project root directory (not inside openspec/)
-- **AND** populate the managed block with a short stub that points teammates to `@/openspec/AGENTS.md`
+- **AND** populate the managed block with a short stub that points teammates to `@/openspec/AGENTS.mdx`
 
 #### Scenario: Configuring CodeBuddy Code
 
 - **WHEN** CodeBuddy Code is selected
 - **THEN** create or update `CODEBUDDY.md` in the project root directory (not inside openspec/)
-- **AND** populate the managed block with a short stub that points teammates to `@/openspec/AGENTS.md`
+- **AND** populate the managed block with a short stub that points teammates to `@/openspec/AGENTS.mdx`
 
 #### Scenario: Configuring Cline
 
 - **WHEN** Cline is selected
 - **THEN** create or update `CLINE.md` in the project root directory (not inside openspec/)
-- **AND** populate the managed block with a short stub that points teammates to `@/openspec/AGENTS.md`
+- **AND** populate the managed block with a short stub that points teammates to `@/openspec/AGENTS.mdx`
 
 #### Scenario: Creating new CLAUDE.md
 
 - **WHEN** CLAUDE.md does not exist
-- **THEN** create new file with stub instructions wrapped in markers so the full workflow stays in `openspec/AGENTS.md`:
+- **THEN** create new file with stub instructions wrapped in markers so the full workflow stays in `openspec/AGENTS.mdx`:
 ```markdown
 <!-- OPENSPEC:START -->
 # OpenSpec Instructions
 
 This project uses OpenSpec to manage AI assistant workflows.
 
-- Full guidance lives in '@/openspec/AGENTS.md'.
+- Full guidance lives in '@/openspec/AGENTS.mdx'.
 - Keep this managed block so 'openspec update' can refresh the instructions.
 <!-- OPENSPEC:END -->
 ```
@@ -41,13 +41,13 @@ The init command SHALL generate slash command files for supported editors using 
 
 #### Scenario: Generating slash commands for Claude Code
 - **WHEN** the user selects Claude Code during initialization
-- **THEN** create `.claude/commands/openspec/proposal.md`, `.claude/commands/openspec/apply.md`, and `.claude/commands/openspec/archive.md`
+- **THEN** create `.claude/commands/openspec/proposal.mdx`, `.claude/commands/openspec/apply.mdx`, and `.claude/commands/openspec/archive.mdx`
 - **AND** populate each file from shared templates so command text matches other tools
 - **AND** each template includes instructions for the relevant OpenSpec workflow stage
 
 #### Scenario: Generating slash commands for CodeBuddy Code
 - **WHEN** the user selects CodeBuddy Code during initialization
-- **THEN** create `.codebuddy/commands/openspec/proposal.md`, `.codebuddy/commands/openspec/apply.md`, and `.codebuddy/commands/openspec/archive.md`
+- **THEN** create `.codebuddy/commands/openspec/proposal.mdx`, `.codebuddy/commands/openspec/apply.mdx`, and `.codebuddy/commands/openspec/archive.mdx`
 - **AND** populate each file from shared templates so command text matches other tools
 - **AND** each template includes instructions for the relevant OpenSpec workflow stage
 

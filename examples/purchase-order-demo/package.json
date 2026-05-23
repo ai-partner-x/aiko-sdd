@@ -1,0 +1,18 @@
+{
+  "name": "purchase-order-demo",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "采购订单管理 CRUD + 状态机演示(Node Express + SQLite)",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0",
+    "vitest": "^3.1.0"
+  }
+}

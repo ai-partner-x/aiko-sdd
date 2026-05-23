@@ -1,0 +1,12 @@
+schema: spec-driven
+change-type: s
+scale: small
+summary: 在线支付开发包（aiko-pd-to-dev dev-only）
+references:
+  - type: pd
+    change: payment-pd
+  - type: test
+    change: payment-test
+status: draft
+status-source: local
+group: payment

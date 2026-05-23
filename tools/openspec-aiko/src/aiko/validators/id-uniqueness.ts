@@ -16,7 +16,7 @@
  *
  * 适用范围:
  *   - 任何 schema 都启用(全档位)
- *   - 跳过 specs/ 下的 ID(specs 中 IDs 是 Requirement 的具体实例,与 PM 包不冲突)
+ *   - 跳过 specs/ 下的 ID(specs 中 IDs 是 Requirement 的具体实例,与 PD 包不冲突)
  *
  * 注:本 Validator 只看"同 change 内"是否重复。跨 change 同 ID 是预期(下游引上游),
  *     由 trace Validator 项目级 ID 兜底正面校验。
@@ -26,6 +26,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import type { ValidationIssue } from '../../core/validation/types.js';
+import { isArtifactSourceFile, listArtifactSourceFiles } from '../artifact-sources.js';
 import { AIKO_MESSAGES } from '../messages.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
@@ -44,7 +45,7 @@ export const idUniquenessValidator: AikoValidator = {
     return true;
   },
   run({ changeDir }: ValidatorContext): ValidationIssue[] {
-    const mdFiles = listMarkdownFiles(changeDir);
+    const mdFiles = listArtifactSourceFiles(changeDir);
     if (mdFiles.length === 0) return [];
 
     /** id → list of "file:line" */
@@ -52,7 +53,7 @@ export const idUniquenessValidator: AikoValidator = {
 
     for (const file of mdFiles) {
       // 跳过 specs/ 下的文件:Spec 中 Requirement / Scenario 的 ID 不算 SSoT 唯一定义
-      // (它们对应 PM 包 REQ-* 的实现,允许同 ID 在 spec 中再次出现)
+      // (它们对应 PD 包 REQ-* 的实现,允许同 ID 在 spec 中再次出现)
       if (file.includes(`${path.sep}specs${path.sep}`)) continue;
 
       const content = safeRead(file);
@@ -147,26 +148,6 @@ function extractIdDefinitions(content: string, sourceRel: string): Occurrence[] 
 }
 
 // ── 工具 ──────────────────────────────────────────────────────────
-
-function listMarkdownFiles(dir: string): string[] {
-  const out: string[] = [];
-  walk(dir, out);
-  return out;
-
-  function walk(d: string, acc: string[]): void {
-    let entries: fs.Dirent[];
-    try {
-      entries = fs.readdirSync(d, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const e of entries) {
-      const full = path.join(d, e.name);
-      if (e.isDirectory()) walk(full, acc);
-      else if (e.isFile() && e.name.endsWith('.md')) acc.push(full);
-    }
-  }
-}
 
 function safeRead(file: string): string | null {
   try {

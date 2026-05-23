@@ -208,7 +208,7 @@ AI:  Change: add-dark-mode
 
      [Reads proposal.md, creates specs based on requirements]
 
-     ✓ Created openspec/changes/add-dark-mode/specs/ui/spec.md
+     ✓ Created openspec/changes/add-dark-mode/specs/ui/spec.mdx
 
      Now available: tasks
      Run /opsx:continue to create the next artifact.
@@ -410,15 +410,15 @@ You: /opsx:sync
 
 AI:  Syncing add-dark-mode delta specs...
 
-     Reading: openspec/changes/add-dark-mode/specs/ui/spec.md
-     Target:  openspec/specs/ui/spec.md
+     Reading: openspec/changes/add-dark-mode/specs/ui/spec.mdx
+     Target:  openspec/specs/ui/spec.mdx
 
      Changes to apply:
      ✓ ADDED: Theme Selection requirement (2 scenarios)
      ✓ ADDED: Accessibility requirement (1 scenario)
 
      Merging...
-     ✓ openspec/specs/ui/spec.md updated
+     ✓ openspec/specs/ui/spec.mdx updated
 
      Change remains active. Run /opsx:archive when ready to complete.
 ```
@@ -478,7 +478,7 @@ AI:  Archiving add-dark-mode...
 
 You: Yes
 
-AI:  ✓ Synced specs to openspec/specs/ui/spec.md
+AI:  ✓ Synced specs to openspec/specs/ui/spec.mdx
      ✓ Moved to openspec/changes/archive/2025-01-24-add-dark-mode/
 
      Change archived successfully.

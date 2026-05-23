@@ -1,0 +1,15 @@
+
+> test:e2e:payment
+> playwright test
+
+[WebServer] INFO:     Started server process [42548]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
+
+Running 2 tests using 2 workers
+
+  ✓  1 tests/e2e/browser/test_checkout_pending.spec.ts:12:5 › checkout to pending page shows paymentId (349ms)
+  ✓  2 tests/e2e/browser/test_payment_success.spec.ts:12:5 › simulate payment success and order detail shows paid (414ms)
+
+  2 passed (1.3s)

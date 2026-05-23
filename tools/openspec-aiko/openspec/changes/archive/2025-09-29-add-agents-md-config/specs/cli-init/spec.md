@@ -35,7 +35,7 @@ This document provides instructions for AI coding assistants on how to use OpenS
 
 This project uses OpenSpec for spec-driven development. Specifications are the source of truth.
 
-See @openspec/AGENTS.md for detailed conventions and guidelines.
+See @openspec/AGENTS.mdx for detailed conventions and guidelines.
 <!-- OPENSPEC:END -->
 ```
 

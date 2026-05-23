@@ -1,0 +1,178 @@
+---
+id: purchase-order-pd
+schema: pd-driven
+artifact: stories
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/vision.mdx
+  downstream:
+    - openspec/changes/purchase-order-pd/requirements.mdx
+    - openspec/changes/purchase-order-pd/product-design.mdx
+---
+# 用户场景与用户故事：采购订单
+
+asdfasdfsdf
+
+asdfasdf
+
+asdf
+
+## 索引
+
+---
+
+
+## SCEN-001：采购员新建并提交订单
+
+```yaml
+id: SCEN-001
+status: draft
+narrative: |
+  采购员李明收到生产部的物料需求，打开「采购 → 新建订单」，
+  选择供应商、填写明细行，设置交货日期与紧急程度，保存草稿或直接提交审批。
+trigger: 收到内部采购需求
+persona: PERSONA-001
+related-stories:
+  - STORY-001
+  - STORY-002
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/vision.mdx#PERSONA-001
+```
+---
+
+
+## SCEN-002：主管审批与驳回
+
+```yaml
+id: SCEN-002
+status: draft
+narrative: |
+  部门主管王芳在待办列表看到按紧急程度排序的采购单，
+  查看明细与交货日期后通过或驳回并填写意见。
+trigger: 采购员提交审批
+persona: PERSONA-002
+related-stories:
+  - STORY-003
+  - STORY-004
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/vision.mdx#PERSONA-002
+```
+---
+
+
+## SCEN-003：财务付款确认
+
+```yaml
+id: SCEN-003
+status: draft
+narrative: |
+  财务专员陈静在「待付款」队列确认预算科目与金额，
+  标记付款完成，订单进入已关闭状态。
+trigger: 主管审批通过
+persona: PERSONA-003
+related-stories:
+  - STORY-003
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/vision.mdx#PERSONA-003
+```
+---
+
+
+## STORY-001：填写完整订单表单
+
+```yaml
+id: STORY-001
+status: draft
+narrative: |
+  作为采购员,
+  我想在一张表单里填写供应商、物料明细、交货日期和备注,
+  以便一次提交完整的采购申请而不被审批退回。
+priority: P0
+persona: PERSONA-001
+scenarios:
+  - SCEN-001
+acceptance:
+  - ACC-PO-FORM-001
+  - ACC-PO-FORM-002
+  - ACC-PO-FORM-003
+trace:
+  upstream:
+    - SCEN-001
+    - GOAL-002
+```
+---
+
+
+## STORY-002：特急订单二次确认
+
+```yaml
+id: STORY-002
+status: draft
+narrative: |
+  作为采购员,
+  我想在选择「特急」时被明确提示审批 SLA 影响,
+  以便避免误选导致不必要的加急成本。
+priority: P1
+persona: PERSONA-001
+scenarios:
+  - SCEN-001
+acceptance:
+  - ACC-PO-URGENCY-001
+trace:
+  upstream:
+    - SCEN-001
+```
+---
+
+
+## STORY-003：移动审批待办
+
+```yaml
+id: STORY-003
+status: draft
+narrative: |
+  作为部门主管或财务专员,
+  我想在手机上按紧急程度查看待审批订单,
+  以便出差期间也能及时处理。
+priority: P1
+persona: PERSONA-002
+scenarios:
+  - SCEN-002
+  - SCEN-003
+acceptance:
+  - ACC-PO-APPROVAL-001
+trace:
+  upstream:
+    - SCEN-002
+    - SCEN-003
+```
+---
+
+
+## STORY-004：驳回后修改重提
+
+```yaml
+id: STORY-004
+status: draft
+narrative: |
+  作为采购员,
+  我想在订单被驳回后直接编辑原单并重新提交,
+  以便保留历史版本与审批意见上下文。
+priority: P0
+persona: PERSONA-001
+scenarios:
+  - SCEN-002
+acceptance:
+  - ACC-PO-WORKFLOW-001
+trace:
+  upstream:
+    - SCEN-002
+```

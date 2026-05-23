@@ -29,7 +29,7 @@ afterEach(async () => {
 
 function makeMeta(overrides: Partial<AikoChangeMetadata> = {}): AikoChangeMetadata {
   return {
-    schema: 'pm-driven',
+    schema: 'pd-driven',
     'change-type': 's',
     scale: 'small',
     ...overrides,
@@ -43,14 +43,14 @@ describe('ssotValidator', () => {
   });
 
   describe('enabled() 钩子', () => {
-    it('enabled for pm-driven', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+    it('enabled for pd-driven', async () => {
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       expect(
         ssotValidator.enabled?.({
           changeDir: tc.changeDir,
           projectRoot: tc.projectRoot,
-          metadata: makeMeta({ schema: 'pm-driven' }),
+          metadata: makeMeta({ schema: 'pd-driven' }),
         })
       ).toBe(true);
     });
@@ -96,7 +96,7 @@ describe('ssotValidator', () => {
     it.each(['vision.md', 'stories.md', 'requirements.md', 'acceptance.md'])(
       'reports ERROR when %s contains SHALL',
       async (fileName) => {
-        const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+        const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
         cleanups.push(tc);
         await tc.writeFile(fileName, '系统 SHALL 在 5 秒内返回结果。\n');
 
@@ -112,7 +112,7 @@ describe('ssotValidator', () => {
     it.each(['vision.md', 'stories.md', 'requirements.md', 'acceptance.md'])(
       'reports ERROR when %s contains MUST',
       async (fileName) => {
-        const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+        const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
         cleanups.push(tc);
         await tc.writeFile(fileName, '会话 MUST 30 分钟后过期。\n');
 
@@ -140,7 +140,7 @@ describe('ssotValidator', () => {
     });
 
     it('passes for plain target summary without EARS', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -160,7 +160,7 @@ describe('ssotValidator', () => {
     it.each(['vision.md', 'stories.md', 'requirements.md', 'acceptance.md'])(
       'reports ERROR when %s contains "#### Scenario:" header',
       async (fileName) => {
-        const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+        const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
         cleanups.push(tc);
         await tc.writeFile(
           fileName,
@@ -177,7 +177,7 @@ describe('ssotValidator', () => {
     );
 
     it('does NOT trigger on "## Scenario:" (level 2)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile('stories.md', '## Scenario: 高频场景\n\n描述...\n');
 
@@ -215,7 +215,7 @@ describe('ssotValidator', () => {
       '平台 MUST 拦截非法请求。',
       '本系统 SHALL 处理多轮对话。',
     ])('reports ERROR for system-voice line: "%s"', async (line) => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile('stories.md', line + '\n');
 
@@ -233,7 +233,7 @@ describe('ssotValidator', () => {
       '作为员工,我想用自然语言提交申请,以便提高效率。',
       '作为管理员,我想看统计报表,以便决策。',
     ])('passes for user-voice story: "%s"', async (line) => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile('stories.md', line + '\n');
 
@@ -250,7 +250,7 @@ describe('ssotValidator', () => {
     it.each(['Qwen', 'GPT-4', 'Claude-3', 'Dify', 'vLLM', 'FunASR', 'Milvus'])(
       'reports ERROR for brand: %s',
       async (brand) => {
-        const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+        const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
         cleanups.push(tc);
         await tc.writeFile('ai-spec.md', `选用 ${brand} 作为推理引擎。\n`);
 
@@ -264,7 +264,7 @@ describe('ssotValidator', () => {
     );
 
     it('does NOT report brand mentioned in ADR / architecture', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       // 写在非 ai-spec.md 的文件里,Validator 不抓
       await tc.writeFile('requirements.md', '推荐选 Qwen 作为意图识别引擎。\n');
@@ -279,7 +279,7 @@ describe('ssotValidator', () => {
     });
 
     it('passes for ai-spec without brand names (generic descriptions)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'ai-spec.md',
@@ -295,7 +295,7 @@ describe('ssotValidator', () => {
     });
 
     it('only reports once per line even with multiple brands', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('ai-spec.md', '对比 Qwen vs Claude-3 vs GPT-4 的成本。\n');
 
@@ -312,7 +312,7 @@ describe('ssotValidator', () => {
 
   describe('规则 6: glossary.md mermaid', () => {
     it('reports ERROR when glossary contains ```mermaid block', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'glossary.md',
@@ -328,7 +328,7 @@ describe('ssotValidator', () => {
     });
 
     it('passes for plain glossary without mermaid', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'glossary.md',
@@ -344,7 +344,7 @@ describe('ssotValidator', () => {
     });
 
     it('does NOT trigger mermaid rule on architecture.md', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       // architecture 在 arch-driven schema,这里只做规则隔离测试
       await tc.writeFile('requirements.md', '```mermaid\nflowchart\n```\n');
@@ -361,7 +361,7 @@ describe('ssotValidator', () => {
 
   describe('行级豁免', () => {
     it('exempts EARS inside ``` code fence', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -378,7 +378,7 @@ describe('ssotValidator', () => {
     });
 
     it('exempts EARS inside ```yaml block (frontmatter / yaml example)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -395,7 +395,7 @@ describe('ssotValidator', () => {
     });
 
     it('exempts EARS in markdown blockquote (反例引用)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -414,7 +414,7 @@ describe('ssotValidator', () => {
     it.each(['反例', '错误', '禁止', '不应', 'forbidden', '严禁'])(
       'exempts line containing negative hint: "%s"',
       async (hint) => {
-        const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+        const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
         cleanups.push(tc);
         await tc.writeFile(
           'requirements.md',
@@ -432,7 +432,7 @@ describe('ssotValidator', () => {
     );
 
     it('exempts brand inside HTML comment', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'ai-spec.md',
@@ -451,7 +451,7 @@ describe('ssotValidator', () => {
 
   describe('happy path', () => {
     it('full clean change passes all SSoT rules', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'vision.md',

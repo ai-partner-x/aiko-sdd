@@ -1,7 +1,7 @@
 # Update Agent Instruction File Name - Tasks
 
 ## 1. Rename Instruction File
-- [x] Rename `openspec/README.md` to `openspec/AGENTS.md`
+- [x] Rename `openspec/README.mdx` to `openspec/AGENTS.mdx`
 - [x] Update root references to new path
 
 ## 2. Update Templates
@@ -11,7 +11,7 @@
 ## 3. Adjust CLI Commands
 - [x] Modify `openspec init` to generate `AGENTS.md`
 - [x] Update `openspec update` to refresh `AGENTS.md`
-- [x] Ensure CLAUDE.md markers link to `@openspec/AGENTS.md`
+- [x] Ensure CLAUDE.md markers link to `@openspec/AGENTS.mdx`
 
 ## 4. Update Specifications
 - [x] Modify `cli-init` spec to reference `AGENTS.md`

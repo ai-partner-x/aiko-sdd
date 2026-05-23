@@ -1,5 +1,0 @@
-schema: spec-driven-tech
-change-type: tech
-scale: small
-status: ready-to-archive
-summary: 把 slot_extractor 硬编码阈值抽到配置(tech 档开发包)

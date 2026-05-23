@@ -4,7 +4,7 @@
 
 ## 为什么要分档
 
-我们一共有 19 个标准制品（PM 10 + 架构 3 + 开发 4 + 测试 2）。如果**每个 change 都按 19 件套走**，敏捷宣言里的「响应变化优于遵循计划」「可工作软件优于详尽文档」都会被流程吃掉。
+我们一共有 19 个标准制品（PD 10 + 架构 3 + 开发 4 + 测试 2）。如果**每个 change 都按 19 件套走**，敏捷宣言里的「响应变化优于遵循计划」「可工作软件优于详尽文档」都会被流程吃掉。
 
 业界共识（arc42 v9 / Agile Manifesto / IdeaPlan PRD 2026 / OpenSpec 1.0）：
 
@@ -61,16 +61,16 @@
 
 | 层 | 制品 | xs | s | tech | m | l |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **PM** | `vision.md` | ─ | ─ | ─ | ● | ● |
-| **PM** | `stories.md` | ─ | ─ | ─ | ● | ● |
-| **PM** | `requirements.md` | ─ | ● | ─ | ● | ● |
-| **PM** | `nfr.md` | ─ | ⚡ | ─ | ● | ● |
-| **PM** | `acceptance.md` | ─ | ● | ⚡ | ● | ● |
-| **PM** | `product-design.md` | ─ | ─ | ─ | ○ | ● |
-| **PM** | `risks.md` | ─ | ─ | ─ | ○ | ● |
-| **PM** | `rollout.md` | ─ | ○ | ○ | ● | ● |
-| **PM** | `glossary.md` | ─ | ○ | ─ | ● | ● |
-| **PM** | `ai-spec.md` | ─ | ⚡ | ─ | ⚡ | ● |
+| **PD** | `vision.md` | ─ | ─ | ─ | ● | ● |
+| **PD** | `stories.md` | ─ | ─ | ─ | ● | ● |
+| **PD** | `requirements.md` | ─ | ● | ─ | ● | ● |
+| **PD** | `nfr.md` | ─ | ⚡ | ─ | ● | ● |
+| **PD** | `acceptance.md` | ─ | ● | ⚡ | ● | ● |
+| **PD** | `product-design.md` | ─ | ─ | ─ | ○ | ● |
+| **PD** | `risks.md` | ─ | ─ | ─ | ○ | ● |
+| **PD** | `rollout.md` | ─ | ○ | ○ | ● | ● |
+| **PD** | `glossary.md` | ─ | ○ | ─ | ● | ● |
+| **PD** | `ai-spec.md` | ─ | ⚡ | ─ | ⚡ | ● |
 | **架构** | `architecture.md` | ─ | ─ | ○ | ● | ● |
 | **架构** | `adr.md` | ─ | ⚡ | ● | ● | ● |
 | **架构** | `quality-attributes.md` | ─ | ─ | ─ | ○ | ● |
@@ -90,7 +90,7 @@
 
 ## 各档位制品总数
 
-| Type | PM | 架构 | 开发 | 测试 | 合计（无触发） | 合计（含触发） |
+| Type | PD | 架构 | 开发 | 测试 | 合计（无触发） | 合计（含触发） |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `xs` | 0 | 0 | 1 | 0-1 | **1** | 1-2 |
 | `s` | 3-5 | 0-1 | 1 | 1-2 | **6** | 7-9 |
@@ -98,27 +98,35 @@
 | `m` | 7-10 | 2 | 4 | 2 | **15** | 15-18 |
 | `l` | 10 | 3 | 4 | 2 | **19** | 19 |
 
-`s` 档典型 6 件套：`requirements + acceptance + glossary` (PM 3) + `proposal + specs + tasks` (开发 3) + 可选 `test-cases` 与 `nfr/ai-spec/adr` 触发件。
+`s` 档典型 6 件套：`requirements + acceptance + glossary` (PD 3) + `proposal + specs + tasks` (开发 3) + 可选 `test-cases` 与 `nfr/ai-spec/adr` 触发件。
 
 ## 每档对应的 Schema
 
-| 档位 | 开发层 schema | PM/架构/测试 schema | review gate 数 |
-| :--- | :--- | :--- | :---: |
-| `xs` | `spec-driven-xs` | 全跳 | 0（自测 + PR review）|
-| `s` | `spec-driven-s` | 各按 change-type 缩减 | 1（开发主导，产品同步）|
-| `tech` | `spec-driven-tech` | PM 默认全跳；架构必填 | 1（架构 + 开发）|
-| `m` | `spec-driven-m` | 三层全启用，标准档 | 2（需求 + 开发/测试）|
-| `l` | `spec-driven-l` | 三层全启用，最严档 | 4（需求 / 设计 / 开发 / 测试）|
+**SSoT**: 4 条流程线对应 4 个 schema（`pd-driven` / `arch-driven` / `spec-driven` / `test-driven`）。
+每个档位写哪些 artifact 由对应 `schema.yaml` 中 artifact 的 `changeTypes` 字段决定（唯一真相源），
+本文表格仅作为人读叙事；如需查询某档具体启用清单，请直接读对应 schema.yaml 或运行 Validator。
 
-每个 change 的 `.openspec.yaml` 必填两个字段：
+| 档位 | 开发层 schema | PD/架构/测试 schema | review gate 数 |
+| :--- | :--- | :--- | :---: |
+| `xs` | `spec-driven`（只写 tasks） | 全跳 | 0（自测 + PR review）|
+| `s` | `spec-driven`（proposal+specs+tasks） | 各 schema 按 artifact.changeTypes 启用 | 1（开发主导，产品同步）|
+| `tech` | `spec-driven`（design+tasks） | PD 默认全跳；架构 ADR 必填 | 1（架构 + 开发）|
+| `m` | `spec-driven`（全 4 件） | 三层全启用，标准档 | 2（需求 + 开发/测试）|
+| `l` | `spec-driven`（全 4 件，最严 instruction） | 三层全启用，最严档 | 4（需求 / 设计 / 开发 / 测试）|
+
+每个 change 的 `.openspec.yaml` 必填三个字段：
 
 ```yaml
-schema: spec-driven-s          # 决定开发层 artifacts
-change-type: s                 # 决定 PM/架构/测试 是否启用、字段三档基线
-scale: small                   # 字段三档（small=core 必填）
+schema: spec-driven            # 4 条 lane 之一（pd-driven / arch-driven / spec-driven / test-driven）
+change-type: s                 # 5 档之一，决定 schema 内哪些 artifact 启用
+scale: small                   # 字段三档（small=core 必填，medium=+extended，large=+full）
 ```
 
-`change-type` 与 `schema` 的开发层后缀必须一致，否则 review 直接拒。
+**注意**：
+
+- 旧 `spec-driven-xs/s/tech/m/l` schema 名作为 **alias 保留**，仅用于存量 change 兼容，**不再校验后缀一致**（以前那条「后缀必须等于 change-type」的铁律已废弃）。
+- 新建 change 统一使用 `schema: spec-driven` + 显式 `change-type`。
+- `change-type=tech` 时 schema 不能为 `pd-driven`（Validator 会拒）。
 
 ## Review Gate 弹性
 
@@ -142,7 +150,7 @@ s → m      发现跨子模块或需要新增 NFR：补 vision/stories/rollout 
 m → l      发现影响范围扩散到第二个业务线：补 quality-attributes + product-design + risks
 任何 → tech 不允许：tech 是工程主导分支，与产品 change 互斥
 tech → m   发现需要改外部行为：开新 m 档 change 引用本 tech change
-任何降档    禁止（已有的 PM/架构 制品保留，不删）
+任何降档    禁止（已有的 PD/架构 制品保留，不删）
 ```
 
 升档时 review-log 必须显式记录原因，升档前已 approved 的制品保留 ID 与状态，新增制品按目标档位补齐。
@@ -205,7 +213,7 @@ AI 起草任何制品前必须读 `.openspec.yaml` 的 `change-type` 字段，�
 [ ] 矩阵中标记 ─ 的制品不存在（如存在则升档）。
 [ ] AI 项目硬约束散布到对应制品（不论档位）。
 [ ] 升降档操作在 review-log 留痕。
-[ ] xs/tech 档不补不必要的 PM 制品。
+[ ] xs/tech 档不补不必要的 PD 制品。
 ```
 
 ## 相关文档

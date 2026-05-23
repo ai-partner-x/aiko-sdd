@@ -1,28 +1,27 @@
 name: arch-driven
 version: 2
+lane: arch
+laneLabel: 架构
+laneShortLabel: 架构
+laneOrder: 1
 description: |
   架构师工作流。产出系统级架构: architecture / adr / quality-attributes。
-  上游: pm-driven (requirements / acceptance / nfr / ai-spec)。
+  上游: pd-driven (requirements / acceptance / nfr / ai-spec)。
   下游: spec-driven-* 5 档变体 (proposal / specs / design / tasks)。
   约束: docs/single-source-of-truth.md (架构层制品只写跨 capability 的决策,
   不重复 PRD 业务规则,不写 capability 内部实现)。
   change-type 分档(docs/agile-tiers.md): xs / s / tech / m / l 决定本 schema 哪些制品启用。
 
-# change-type 矩阵(详见 docs/agile-tiers.md):
-#   xs   全部架构制品跳过(极小变更不引入架构决策)
-#   s    默认全跳; 仅当引入新依赖 / 新选型 / 新协议时触发 adr.md
-#   tech architecture 选填; adr 必填(承担「为什么改」职能);
-#        quality-attributes 跳过(目标值由对应 PM-M/L 维护)
-#   m    architecture + adr 必填; quality-attributes 选填
-#   l    全 3 制品必填
-#
-# AI 起草协议: 起草前必须读 .openspec.yaml 的 change-type 字段,按矩阵决定启用 / 跳过。
+# change-type SSoT:
+#   每个 artifact 下的 `changeTypes` 字段是档位启用规则的唯一真相源。
+#   AI 起草前先读 .openspec.yaml 的 change-type,再查 artifact.changeTypes。
 
 artifacts:
   - id: architecture
-    generates: architecture.md
+    generates: architecture.mdx
     description: 系统级架构概览 (跨 capability 集成、共享接口、全局降级、安全/可观测体系)
-    template: architecture.md
+    template: architecture.mdx
+    changeTypes: { xs: skip, s: skip, tech: optional, m: required, l: required }
     instruction: |
       编写 architecture.md。本文是架构层 SSoT。
 
@@ -60,9 +59,12 @@ artifacts:
     requires: []
 
   - id: adr
-    generates: adr.md
+    generates: adr.mdx
     description: 架构决策记录 (Architecture Decision Records)
-    template: adr.md
+    template: adr.mdx
+    changeTypes: { xs: skip, s: conditional, tech: required, m: required, l: required }
+    conditionalWhen:
+      s: 本次改动引入新依赖 / 新选型 / 新协议
     instruction: |
       编写 adr.md。承载架构层所有关键决策的 4 段式记录。
 
@@ -86,7 +88,7 @@ artifacts:
 
       不进 ADR 的情况:
       - capability 内部实现细节。
-      - 业务规则 (那是 PM 的事)。
+      - 业务规则 (那是 PD 的事)。
       - 验收门禁 (那是 acceptance.md)。
 
       change-type 适配:
@@ -103,9 +105,10 @@ artifacts:
       - architecture
 
   - id: quality-attributes
-    generates: quality-attributes.md
+    generates: quality-attributes.mdx
     description: 架构层质量属性目标与实现策略
-    template: quality-attributes.md
+    template: quality-attributes.mdx
+    changeTypes: { xs: skip, s: skip, tech: skip, m: optional, l: required }
     instruction: |
       编写 quality-attributes.md。本文连接 nfr.md (业务侧目标) 与 architecture.md
       (技术侧实现) 的桥梁。

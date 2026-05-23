@@ -37,7 +37,7 @@
 3. **Surface intent in CLI output.**
    - Show which requirements are stale, when they diverged, and which change last touched them.
 4. **Document interim manual mitigation.**
-   - Update `openspec/AGENTS.md` and docs so contributors know to rerun `openspec change sync` (see Phase 1) whenever another change lands.
+   - Update `openspec/AGENTS.mdx` and docs so contributors know to rerun `openspec change sync` (see Phase 1) whenever another change lands.
 
 _Outcome:_ We prevent data loss immediately while we work on a richer merge story.
 

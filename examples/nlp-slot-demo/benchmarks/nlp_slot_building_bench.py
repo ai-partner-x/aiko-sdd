@@ -1,7 +1,7 @@
 """ACC-NLP-SLOT-BUILDING 准确率 benchmark.
 
 对应:
-  - openspec/changes/add-nlp-intent-slot-pm/acceptance.md#ACC-NLP-SLOT-BUILDING
+  - openspec/changes/add-nlp-intent-slot-pd/acceptance.mdx#ACC-NLP-SLOT-BUILDING
   - target: slot_building_extraction_accuracy >= 0.92
 
 数据集结构(简化版,真实场景从 nlp-200-building-utterances 读入):

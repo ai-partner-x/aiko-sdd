@@ -1,8 +1,8 @@
 """楼栋槽位抽取测试。
 
 每个测试明确对应:
-  - openspec/changes/add-nlp-intent-slot/specs/nlp-command-intake/spec.md 的 Scenario
-  - openspec/changes/add-nlp-intent-slot-pm/acceptance.md 的 ACC-*
+  - openspec/changes/add-nlp-intent-slot/specs/nlp-command-intake/spec.mdx 的 Scenario
+  - openspec/changes/add-nlp-intent-slot-pd/acceptance.mdx 的 ACC-*
 
 trace:
   - ACC-NLP-SLOT-BUILDING(命中准确率)

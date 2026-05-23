@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>收银台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="card">
+    <h1>收银台</h1>
+    <p id="login-status">未登录</p>
+    <form id="checkout-form">
+      <label>订单号 <input id="order-id" value="ORD-1001" /></label>
+      <label>金额 <input id="amount" type="number" step="0.1" value="99.5" /></label>
+      <label>付款方 <input id="payer-id" value="USER-01" /></label>
+      <button type="button" id="login-btn">登录 USER-01</button>
+      <button type="submit" id="pay-btn" disabled>去支付</button>
+    </form>
+    <p id="error" class="error" hidden></p>
+  </main>
+  <script src="/static/checkout.js"></script>
+</body>
+</html>

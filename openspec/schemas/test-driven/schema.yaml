@@ -1,32 +1,32 @@
 name: test-driven
 version: 2
+lane: test
+laneLabel: 测试
+laneShortLabel: 测试
+laneOrder: 3
 description: |
   测试工作流。产出测试包: test-cases / test-evidence。
-  上游: pm-driven (acceptance) + spec-driven-* 5 档变体 (specs)。
+  上游: pd-driven (acceptance) + spec-driven-* 5 档变体 (specs)。
   约束: docs/single-source-of-truth.md (test-cases 必须 trace 到 ACC-*/spec scenario,
   不允许自己定义新需求)。
   change-type 分档(docs/agile-tiers.md): xs / s / tech / m / l 决定本 schema 哪些制品启用。
 
-# change-type 矩阵(详见 docs/agile-tiers.md):
-#   xs   全部测试制品跳过(自测 + PR review 即可)
-#   s    test-cases 必填; test-evidence 选填
-#   tech test-cases 必填(必须含回滚演练 + 兼容性矩阵用例); test-evidence 选填
-#   m    test-cases + test-evidence 必填
-#   l    test-cases + test-evidence 必填,且 test-evidence 必须含 7 天观察窗证据
-#
-# AI 起草协议: 起草前必须读 .openspec.yaml 的 change-type 字段,按矩阵决定启用 / 跳过。
+# change-type SSoT:
+#   每个 artifact 下的 `changeTypes` 字段是档位启用规则的唯一真相源。
+#   AI 起草前先读 .openspec.yaml 的 change-type,再查 artifact.changeTypes。
 
 artifacts:
   - id: test-cases
-    generates: test-cases.md
+    generates: test-cases.mdx
     description: 测试用例总表 (每条 trace 到 ACC-* 或 spec scenario)
-    template: test-cases.md
+    template: test-cases.mdx
+    changeTypes: { xs: optional, s: required, tech: required, m: required, l: required }
     instruction: |
       编写 test-cases.md。本文是测试设计层 SSoT。
 
       原则:
       - 每条 TC-* 必须 trace 到一条 ACC-* 或一条 spec scenario,不允许游离用例。
-      - 不重新定义需求或验收 (那是 PM 的事)。
+      - 不重新定义需求或验收 (那是 PD 的事)。
       - 输入数据集、预期输出、验证方法必填。
       - 测试脚本路径必填 (可以是占位 TBD,但必须显式声明)。
       - 用例覆盖必须包含 happy path + fallback/error path (与 spec scenario 对称)。
@@ -56,9 +56,10 @@ artifacts:
     requires: []
 
   - id: test-evidence
-    generates: test-evidence.md
+    generates: test-evidence.mdx
     description: 测试证据总账 (每条 ACC-* 的实测值与通过状态)
-    template: test-evidence.md
+    template: test-evidence.mdx
+    changeTypes: { xs: skip, s: optional, tech: optional, m: required, l: required }
     instruction: |
       编写 test-evidence.md。本文是验收门禁的实测对账表,归档时是"系统已达标"的证据。
 

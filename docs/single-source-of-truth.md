@@ -20,11 +20,11 @@
 
 ## 事实归属表（19 个标准制品）
 
-### PM 需求层（10 个）
+### PD 需求层（10 个）
 
 | 事实 | 主笔制品 | 引用 ID | 下游怎么用 |
 | :--- | :--- | :--- | :--- |
-| 问题陈述 / 目标 / 用户 / 范围 / 里程碑 | `vision.md` | `VISION-* / GOAL-* / PERSONA-* / SCOPE-* / MILE-*` | 其它 PM 制品引用，下游不重述业务背景 |
+| 问题陈述 / 目标 / 用户 / 范围 / 里程碑 | `vision.md` | `VISION-* / GOAL-* / PERSONA-* / SCOPE-* / MILE-*` | 其它 PD 制品引用，下游不重述业务背景 |
 | 用户场景 + 用户故事 | `stories.md` | `SCEN-* / STORY-*` | requirements 引用，不重写 |
 | 系统功能能力 | `requirements.md` | `REQ-FN/ALG/SEC/DOC-*` | 架构 / 开发 / 测试引用，不重写 |
 | 非功能数字目标 | `nfr.md` | `REQ-NFR-*` | 架构 / 测试引用，不复制数字 |
@@ -76,7 +76,7 @@
 | `architecture.md` | 系统级边界和共享机制 | capability 内部实现 |
 | `adr.md` | 哪些关键决策被选择、为什么 | 业务规则、普通任务 |
 | `quality-attributes.md` | 非功能目标如何通过架构策略保障 | 重新定义目标值 |
-| `proposal.md` | 本次工程 change 启动原因、改什么、影响什么 | PM 需求、架构正文、内部实现细节 |
+| `proposal.md` | 本次工程 change 启动原因、改什么、影响什么 | PD 需求、架构正文、内部实现细节 |
 | `specs/**/*.md` | capability 对外行为契约 | 业务背景、架构选型、任务清单 |
 | `design.md` | capability 内部怎么实现 | 系统级架构、需求目标 |
 | `tasks.md` | 怎么实施、怎么验证 | 新方案、新需求 |
@@ -115,7 +115,7 @@
 | :--- | :--- | :--- | :--- |
 | 视角 | 产品层（信息 + 交互） | 系统级（跨 capability） | capability 内部 |
 | 内容 | 原型 / IA / loading-空-错 / 集成点 / 已知约束 | 系统分层、共享接口、降级、安全、可观测 | 内部 API、数据结构、状态流、错误处理 |
-| 主笔 | PM | 架构师 | 开发 |
+| 主笔 | PD | 架构师 | 开发 |
 
 判断口诀：
 - "信息怎么组织、用户看到什么"，归 `product-design.md`。
@@ -148,7 +148,7 @@
 
 | 维度 | `acceptance.md` | `test-cases.md` |
 | :--- | :--- | :--- |
-| 视角 | PM：什么算通过 | 测试：怎样验证 |
+| 视角 | PD：什么算通过 | 测试：怎样验证 |
 | 内容 | predicate、target、dataset、measurement | 前置条件、步骤、数据、预期、执行方式 |
 | 下游关系 | 验收事实源 | 引用 `ACC-*` 后设计测试 |
 
@@ -180,12 +180,12 @@
 ```yaml
 trace:
   upstream:
-    - openspec/changes/nlp-command-intake-pm/vision.md#VISION-001
-    - openspec/changes/nlp-command-intake-pm/requirements.md#REQ-FN-NLP-001
-    - openspec/changes/nlp-command-intake-pm/acceptance.md#ACC-NLP-LATENCY
-    - openspec/changes/nlp-command-intake-pm/ai-spec.md#GUARD-001
-    - openspec/changes/nlp-command-intake-arch/architecture.md#ARCH-010
-    - openspec/changes/nlp-command-intake-arch/adr.md#ADR-001
+    - openspec/changes/nlp-command-intake-pd/vision.mdx#VISION-001
+    - openspec/changes/nlp-command-intake-pd/requirements.mdx#REQ-FN-NLP-001
+    - openspec/changes/nlp-command-intake-pd/acceptance.mdx#ACC-NLP-LATENCY
+    - openspec/changes/nlp-command-intake-pd/ai-spec.mdx#GUARD-001
+    - openspec/changes/nlp-command-intake-arch/architecture.mdx#ARCH-010
+    - openspec/changes/nlp-command-intake-arch/adr.mdx#ADR-001
 ```
 
 不允许：

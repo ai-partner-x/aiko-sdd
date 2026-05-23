@@ -1,0 +1,64 @@
+---
+id: payment
+schema: spec-driven
+artifact: tasks
+version: 4
+status: ready-to-archive
+owner: 开发.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/payment/specs/payment/spec.mdx
+    - openspec/changes/payment-pd/acceptance.mdx
+    - openspec/changes/payment-test/test-cases.mdx
+---
+
+# Tasks：在线支付
+
+<!--
+实施顺序（aiko-apply-dev）:
+  阶段 A: §1 + §2（capability + 可选 TDD）✓
+  阶段 B: §3（读 payment-test 生成 PD 级 E2E 脚本 — 须 §1+§2 全 [x]）✓
+  阶段 C: §4 + §5（跑 E2E + test-evidence — 全绿才可验收）✓
+
+代码仓: examples/payment-demo/
+-->
+
+## 1. 实现（capability）
+
+- [x] 1.1 Flyway 建表 `payment_order` → `payment_service/migrations/V20260523__payment_order.sql`
+- [x] 1.2 POST `/api/payments` → `payment_service/app.py`
+- [x] 1.3 POST `/api/payments/callback`（签名 + 幂等）→ `signature.py` + `payment_repository.py`
+
+## 2. 能力验证（可选 TDD — task 级，非 PD 验收）
+
+- [x] 2.1 单测：spec Scenario「金额非法 error path」→ `tests/test_payment_service.py::TestInvalidAmount`
+- [x] 2.2 单测：spec Scenario「重复回调幂等 path」→ `tests/test_payment_service.py::TestCallbackIdempotency`
+
+## 3. 产品验收测试脚本（PD 级 — §1+§2 全部完成后才开始）
+
+> 设计 SSOT：`openspec/changes/payment-test/test-cases.mdx`（只 trace PD ACC）
+
+- [x] 3.1 生成 API E2E：`tests/e2e/api/test_payment_create_flow.py` ← TC-PAY-API-E2E-001
+- [x] 3.2 生成 API E2E：`tests/e2e/api/test_payment_full_flow.py` ← TC-PAY-API-E2E-002
+- [x] 3.3 生成 Browser E2E：`tests/e2e/browser/test_checkout_pending.spec.ts` ← TC-PAY-UI-E2E-001
+- [x] 3.4 生成 Browser E2E：`tests/e2e/browser/test_payment_success.spec.ts` ← TC-PAY-UI-E2E-002
+
+## 4. 执行验收 E2E（§3 完成后 — 全绿才可验收）
+
+- [x] 4.1 `pytest tests/e2e/api/` 全绿 → ACC-PAY-CREATE-001 + ACC-PAY-FLOW-001（API）— 2 passed
+- [x] 4.2 `npm run test:e2e:payment` 全绿 → 同上（Browser）— 2 passed
+
+## 5. 回填证据并宣布可验收
+
+- [x] 5.1 更新 `payment-test/test-evidence.mdx`（每条 ACC 至少 1 条 evidence）
+- [x] 5.2 本包 review-log 记录验收命令 / build / 实测值
+- [x] 5.3 全部 ACC 通过后，status → ready-to-archive
+
+## ACC / TC 对照
+
+| ACC | test-cases TC | 代码脚本 |
+| :--- | :--- | :--- |
+| ACC-PAY-CREATE-001 | TC-PAY-API/ UI-E2E-001 | §3.1 + §3.3 |
+| ACC-PAY-FLOW-001 | TC-PAY-API/ UI-E2E-002 | §3.2 + §3.4 |

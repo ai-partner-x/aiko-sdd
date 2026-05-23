@@ -14,7 +14,12 @@ export const matrixValidator: AikoValidator = {
   id: 'matrix',
   description:
     '按 change-type(xs/s/tech/m/l)校验 19×5 制品矩阵: required 必填、skip 不应存在、conditional 提示。',
-  run({ changeDir, metadata }: ValidatorContext) {
-    return validateMatrixCompliance(changeDir, metadata['change-type'], metadata.schema);
+  run({ changeDir, metadata, projectRoot }: ValidatorContext) {
+    return validateMatrixCompliance(
+      changeDir,
+      metadata['change-type'],
+      metadata.schema,
+      projectRoot
+    );
   },
 };

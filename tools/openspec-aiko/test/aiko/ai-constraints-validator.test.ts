@@ -27,7 +27,7 @@ afterEach(async () => {
 
 function makeMeta(): AikoChangeMetadata {
   return {
-    schema: 'pm-driven',
+    schema: 'pd-driven',
     'change-type': 's',
     scale: 'small',
   } as AikoChangeMetadata;
@@ -43,7 +43,7 @@ describe('aiConstraintsValidator', () => {
 
   describe('AI 项目探测(enabled 钩子)', () => {
     it('disabled when no AI markers anywhere', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile('requirements.md', '# 普通需求\n');
 
@@ -57,7 +57,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('enabled when ai-spec.md exists', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('ai-spec.md', '# ai-spec\n');
 
@@ -71,7 +71,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('enabled when ai-boundary.enabled: true present', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -88,7 +88,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('enabled when AI-class IDs (MODEL-/GUARD-) appear', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile('requirements.md', '关联 MODEL-001 / GUARD-002\n');
 
@@ -104,7 +104,7 @@ describe('aiConstraintsValidator', () => {
 
   describe('约束 1: REQ-FN-* 必含 fallback', () => {
     it('reports ERROR when REQ-FN ai-boundary missing fallback', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -124,7 +124,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('passes when REQ-FN-* has non-empty fallback string', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -144,7 +144,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('does NOT enforce fallback for REQ-ALG-* (algorithm reqs)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -163,7 +163,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('does NOT enforce fallback for REQ-SEC-* (security reqs)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -184,7 +184,7 @@ describe('aiConstraintsValidator', () => {
 
   describe('约束 2: acceptance.md 必含 ACC-*-FALLBACK', () => {
     it('reports ERROR when acceptance has no FALLBACK ACC', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -202,7 +202,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('passes with ACC-*-FALLBACK', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -221,7 +221,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('also accepts ACC-*-DEGRADATION as fallback equivalent', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -242,7 +242,7 @@ describe('aiConstraintsValidator', () => {
 
   describe('约束 3: 公网 LLM 关键词', () => {
     it('catches openai.com keyword', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -265,7 +265,7 @@ describe('aiConstraintsValidator', () => {
       'api.openai.com',
       'gemini.google.com',
     ])('catches %s', async (kw) => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -290,7 +290,7 @@ describe('aiConstraintsValidator', () => {
       '禁止 claude.ai',
       '不允许 gemini.google.com',
     ])('exempts negative-context line: %s', async (line) => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -317,7 +317,7 @@ describe('aiConstraintsValidator', () => {
       '不调用公网 LLM',
       '不调用公网 API',
     ])('accepts compliant marker: "%s"', async (marker) => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -335,7 +335,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('reports ERROR when no compliance marker anywhere', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -354,7 +354,7 @@ describe('aiConstraintsValidator', () => {
 
   describe('约束 5: DATA-*.isolation: strict', () => {
     it('passes when ai-spec has DATA-* + isolation: strict', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -376,7 +376,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('reports ERROR when DATA-* present but no isolation: strict', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -397,7 +397,7 @@ describe('aiConstraintsValidator', () => {
     });
 
     it('does not check isolation when no DATA-* present', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -421,7 +421,7 @@ describe('aiConstraintsValidator', () => {
 
   describe('happy path: 完整合规', () => {
     it('passes for fully compliant AI change', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',

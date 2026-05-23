@@ -109,7 +109,7 @@
 
 - [x] 11.1 Audit all templates for hardcoded cross-workflow command references (e.g., `/opsx:propose`)
 - [x] 11.2 Replace any specific command references with generic concept-based guidance (e.g., "create a change proposal")
-- [x] 11.3 Review explore → propose transition UX (see `openspec/explorations/explore-workflow-ux.md` for open questions)
+- [x] 11.3 Review explore → propose transition UX (see `openspec/explorations/explore-workflow-ux.mdx` for open questions)
 
 ## 12. Integration & Manual Testing
 

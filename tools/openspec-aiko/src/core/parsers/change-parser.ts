@@ -2,6 +2,7 @@ import { MarkdownParser, Section } from './markdown-parser.js';
 import { Change, Delta, DeltaOperation, Requirement } from '../schemas/index.js';
 import path from 'path';
 import { promises as fs } from 'fs';
+import { resolveCapabilitySpecFile } from '../../aiko/artifact-sources.js';
 
 interface DeltaSection {
   operation: DeltaOperation;
@@ -62,10 +63,12 @@ export class ChangeParser extends MarkdownParser {
         if (!dir.isDirectory()) continue;
         
         const specName = dir.name;
-        const specFile = path.join(specsDir, specName, 'spec.md');
-        
+        const specDir = path.join(specsDir, specName);
+        const specResolved = resolveCapabilitySpecFile(specDir);
+        if (!specResolved) continue;
+
         try {
-          const content = await fs.readFile(specFile, 'utf-8');
+          const content = await fs.readFile(specResolved.absPath, 'utf-8');
           const specDeltas = this.parseSpecDeltas(specName, content);
           deltas.push(...specDeltas);
         } catch (error) {

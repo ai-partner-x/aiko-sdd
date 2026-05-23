@@ -1,0 +1,11 @@
+schema: spec-driven
+change-type: m
+scale: medium
+status: archived
+summary: 采购订单开发包（proposal / specs / design / tasks 全 4 件，m 档标准）
+group: purchase-order
+references:
+  - type: arch
+    change: purchase-order-arch
+  - type: test
+    change: purchase-order-test

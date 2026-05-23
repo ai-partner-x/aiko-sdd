@@ -1,0 +1,22 @@
+---
+id: payment-pd
+schema: pd-driven
+artifact: review-log
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+---
+
+# Review Log：payment PD 包
+
+## 档位
+
+- change-type: s（单 capability 在线支付）
+- group: payment（L1 SSoT）
+
+## 下游 skill 顺序
+
+1. `aiko-pd-to-test` → payment-test（只读 PD ACC，API + browser E2E）
+2. `aiko-pd-to-dev` → payment（capability spec + 可选 TDD）
+3. 三包 validate 通过后 → `aiko-apply-dev`（§3–§5 PD 验收 E2E）

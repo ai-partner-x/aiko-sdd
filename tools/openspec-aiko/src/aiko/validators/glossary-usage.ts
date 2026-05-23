@@ -15,7 +15,7 @@
  *
  * 适用范围:
  *   - 仅 m / l 档启用(s / xs 档术语少不必校验)
- *   - 仅 pm-driven schema(glossary 主笔层)
+ *   - 仅 pd-driven schema(glossary 主笔层)
  *   - glossary.md 不存在 → 跳过
  *
  * 注:本 Validator 不报"引了未定义术语"——那是 trace Validator 项目级 ID 兜底的职责。
@@ -27,6 +27,7 @@ import * as path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import type { ValidationIssue } from '../../core/validation/types.js';
+import { isArtifactSourceFile, resolvePdArtifactFile } from '../artifact-sources.js';
 import { AIKO_MESSAGES } from '../messages.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
@@ -38,20 +39,22 @@ export const glossaryUsageValidator: AikoValidator = {
   description:
     '校验 glossary.md 中定义的 GLOSS-* 是否在本 change 内被引用至少一次。仅 m/l 档启用。',
   enabled(ctx: ValidatorContext): boolean {
-    if (ctx.metadata.schema !== 'pm-driven') return false;
+    if (ctx.metadata.schema !== 'pd-driven') return false;
     const ct = ctx.metadata['change-type'];
     return ct === 'm' || ct === 'l';
   },
   run({ changeDir }: ValidatorContext): ValidationIssue[] {
-    const glossaryPath = path.join(changeDir, 'glossary.md');
-    if (!fs.existsSync(glossaryPath)) return [];
+    const glossaryFile = resolvePdArtifactFile(changeDir, 'glossary');
+    if (!glossaryFile) return [];
 
-    // 1. 抽 glossary.md 中定义的全部 GLOSS-* ID
-    const definedIds = extractDefinedGlossIds(glossaryPath);
+    const glossaryRel = glossaryFile.relPath;
+
+    // 1. 抽 glossary 中定义的全部 GLOSS-* ID
+    const definedIds = extractDefinedGlossIds(glossaryFile.absPath);
     if (definedIds.length === 0) return [];
 
-    // 2. 在本 change 其他 .md 中扫所有 GLOSS-* 引用
-    const referencedIds = collectReferences(changeDir, glossaryPath);
+    // 2. 在本 change 其他源文件中扫所有 GLOSS-* 引用
+    const referencedIds = collectReferences(changeDir, glossaryFile.absPath);
 
     // 3. 报"定义了但没用"
     const issues: ValidationIssue[] = [];
@@ -59,8 +62,8 @@ export const glossaryUsageValidator: AikoValidator = {
       if (!referencedIds.has(id)) {
         issues.push({
           level: 'INFO',
-          path: 'glossary.md',
-          message: AIKO_MESSAGES.GLOSSARY_UNUSED('glossary.md', id),
+          path: glossaryRel,
+          message: AIKO_MESSAGES.GLOSSARY_UNUSED(glossaryRel, id),
         });
       }
     }
@@ -147,7 +150,7 @@ function collectReferences(changeDir: string, glossaryPath: string): Set<string>
       const full = path.join(dir, e.name);
       if (e.isDirectory()) {
         walk(full);
-      } else if (e.isFile() && e.name.endsWith('.md')) {
+      } else if (e.isFile() && isArtifactSourceFile(e.name)) {
         if (path.resolve(full) === glossaryAbs) continue; // 跳过 glossary 自身
         let content: string;
         try {

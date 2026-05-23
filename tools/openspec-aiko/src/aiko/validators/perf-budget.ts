@@ -34,13 +34,15 @@ import * as path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import type { ValidationIssue } from '../../core/validation/types.js';
+import { isArtifactSourceFile, resolveNamedArtifactFile, resolvePdArtifactFile } from '../artifact-sources.js';
+import { isDevSchema, isPdSchema } from '../index.js';
 import { AIKO_MESSAGES } from '../messages.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
 // ── 配置 ──────────────────────────────────────────────────────────
 
-/** 仅扫描这两个文件 */
-const TARGET_FILES = new Set(['nfr.md', 'acceptance.md']);
+/** 仅扫描 nfr / acceptance 制品（.mdx 或 legacy .md） */
+const TARGET_ARTIFACTS = ['nfr', 'acceptance'] as const;
 
 /** ratio / count 类指标可不写 unit */
 const RATIO_KEYWORDS = ['rate', 'ratio', 'coverage', 'accuracy', 'precision', 'recall', 'count'];
@@ -107,26 +109,28 @@ export const perfBudgetValidator: AikoValidator = {
   description:
     '校验 nfr.md / acceptance.md 性能字段:5 字段必填、target 是可断言 predicate、延迟与准确率 metric 命名/方向规范。',
   enabled(ctx: ValidatorContext): boolean {
-    // 仅扫 PM 类 change(含 nfr.md / acceptance.md)与开发层 spec-driven-*(可能含 acceptance 引用)
+    // 仅扫 PD 类 change(含 nfr.md / acceptance.md)与开发层(可能含 acceptance 引用)
     const schema = ctx.metadata.schema;
-    if (schema === 'pm-driven') return true;
-    if (schema.startsWith('spec-driven-')) return true;
-    return false;
+    return isPdSchema(schema) || isDevSchema(schema);
   },
   run({ changeDir, metadata }: ValidatorContext): ValidationIssue[] {
     const issues: ValidationIssue[] = [];
     const seenBudgets = new Set<string>();
 
-    for (const fileName of TARGET_FILES) {
-      const fullPath = path.join(changeDir, fileName);
-      if (!fs.existsSync(fullPath)) continue;
+    for (const artifactId of TARGET_ARTIFACTS) {
+      const resolved =
+        isPdSchema(metadata.schema)
+          ? resolvePdArtifactFile(changeDir, artifactId)
+          : resolveNamedArtifactFile(changeDir, artifactId);
+      if (!resolved) continue;
+      const fullPath = resolved.absPath;
       let content: string;
       try {
         content = fs.readFileSync(fullPath, 'utf-8');
       } catch {
         continue;
       }
-      const sourceRel = fileName;
+      const sourceRel = resolved.relPath;
 
       const yamlBlocks = extractYamlBlocks(content);
       for (const block of yamlBlocks) {
@@ -193,17 +197,19 @@ export const perfBudgetValidator: AikoValidator = {
     //   xs/s/tech → INFO(小档位不强制覆盖项目级 5 数字,只提示)
     //   m / l     → WARNING(中大档位需要明确覆盖项目级硬约束,人工 review 必看)
     // 只在该 change 含 AI 能力 / 性能相关文件时才提示(避免对小 change 噪声过多)
-    const hasPerfFile = Array.from(TARGET_FILES).some((f) =>
-      fs.existsSync(path.join(changeDir, f))
-    );
+    const hasPerfFile =
+      metadata.schema === 'pd-driven'
+        ? TARGET_ARTIFACTS.some((id) => resolvePdArtifactFile(changeDir, id) !== null)
+        : TARGET_ARTIFACTS.some((id) => resolveNamedArtifactFile(changeDir, id) !== null);
     if (hasPerfFile) {
       const ct = metadata['change-type'];
       const projectBudgetLevel: 'INFO' | 'WARNING' = ct === 'm' || ct === 'l' ? 'WARNING' : 'INFO';
+      const nfrRel = resolvePdArtifactFile(changeDir, 'nfr')?.relPath ?? 'nfr.mdx';
       for (const budget of PROJECT_BUDGETS) {
         if (!seenBudgets.has(budget.name)) {
           issues.push({
             level: projectBudgetLevel,
-            path: 'nfr.md',
+            path: nfrRel,
             message: AIKO_MESSAGES.PERF_PROJECT_BUDGET_MISSING(budget.name, budget.expected),
           });
         }

@@ -32,8 +32,8 @@ The system SHALL detect legacy OpenSpec artifacts from previous init versions.
 
 - **WHEN** running `openspec init` on an existing project
 - **THEN** the system SHALL check for:
-  - `openspec/AGENTS.md`
-  - `openspec/project.md` (for migration messaging only, not deleted)
+  - `openspec/AGENTS.mdx`
+  - `openspec/project.mdx` (for migration messaging only, not deleted)
   - Root `AGENTS.md` with OpenSpec markers
 
 ### Requirement: Legacy cleanup confirmation
@@ -103,7 +103,7 @@ The system SHALL remove legacy slash command directories entirely.
 
 #### Scenario: Removing legacy AGENTS.md
 
-- **WHEN** `openspec/AGENTS.md` exists
+- **WHEN** `openspec/AGENTS.mdx` exists
 - **THEN** the system SHALL delete the file
 - **AND** NOT delete the `openspec/` directory itself
 
@@ -113,12 +113,12 @@ The system SHALL preserve project.md and display a migration hint instead of del
 
 #### Scenario: project.md exists during upgrade
 
-- **WHEN** `openspec/project.md` exists during legacy cleanup
+- **WHEN** `openspec/project.mdx` exists during legacy cleanup
 - **THEN** the system SHALL NOT delete the file
 - **AND** the system SHALL display a migration hint in the output:
   ```
   Manual migration needed:
-    → openspec/project.md still exists
+    → openspec/project.mdx still exists
       Move useful content to config.yaml's "context:" field, then delete
   ```
 
@@ -141,13 +141,13 @@ The system SHALL report what was cleaned up.
   Cleaned up legacy files:
     ✓ Removed OpenSpec markers from CLAUDE.md
     ✓ Removed .claude/commands/openspec/ (replaced by /opsx:*)
-    ✓ Removed openspec/AGENTS.md (no longer needed)
+    ✓ Removed openspec/AGENTS.mdx (no longer needed)
   ```
-- **AND IF** `openspec/project.md` exists
+- **AND IF** `openspec/project.mdx` exists
 - **THEN** the system SHALL display a separate migration section:
   ```
   Manual migration needed:
-    → openspec/project.md still exists
+    → openspec/project.mdx still exists
       Move useful content to config.yaml's "context:" field, then delete
   ```
 

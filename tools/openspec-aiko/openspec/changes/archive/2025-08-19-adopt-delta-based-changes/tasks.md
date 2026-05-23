@@ -5,7 +5,7 @@
 - [x] 1.2 Add Header-Based Requirement Identification
 - [x] 1.3 Define ADDED/MODIFIED/REMOVED/RENAMED sections
 - [x] 1.4 Document standard output symbols (+ ~ - →)
-- [x] 1.5 Update openspec/README.md with delta-based conventions
+- [x] 1.5 Update openspec/README.mdx with delta-based conventions
 - [x] 1.6 Update examples to use delta format
 
 ## 2. Update Diff Command

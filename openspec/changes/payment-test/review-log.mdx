@@ -1,0 +1,29 @@
+---
+id: payment-test
+schema: test-driven
+artifact: review-log
+version: 2
+status: draft
+owner: 测试.示例
+language: zh-CN
+---
+
+# Review Log：payment 测试包
+
+## 模式
+
+- skill: `aiko-pd-to-test` v2
+- 输入: **仅 PD acceptance**（不 trace dev spec）
+- 自动化: API E2E + Browser E2E
+
+## ACC → TC 映射
+
+| ACC | API E2E | Browser E2E |
+| :--- | :--- | :--- |
+| ACC-PAY-CREATE-001 | TC-PAY-API-E2E-001 | TC-PAY-UI-E2E-001 |
+| ACC-PAY-FLOW-001 | TC-PAY-API-E2E-002 | TC-PAY-UI-E2E-002 |
+
+## 与开发 TDD 分工
+
+- 单点能力（如 amount=0 → 400）→ dev `/opsx:apply` 可选 TDD，**不在本包**
+- 本包只验产品 ACC 定义的**端到端流程**

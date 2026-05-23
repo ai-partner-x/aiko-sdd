@@ -3,7 +3,7 @@
 对应 OpenSpec change `add-nlp-intent-slot`(s 档,首版).
 其后由 `refactor-slot-extractor-config`(tech 档)抽出 MatchConfig。
 
-spec: openspec/changes/add-nlp-intent-slot/specs/nlp-command-intake/spec.md
+spec: openspec/changes/add-nlp-intent-slot/specs/nlp-command-intake/spec.mdx
 """
 
 from .slot_extractor import (

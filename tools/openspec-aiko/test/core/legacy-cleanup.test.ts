@@ -367,7 +367,7 @@ ${OPENSPEC_MARKERS.end}`);
   });
 
   describe('detectLegacyStructureFiles', () => {
-    it('should detect openspec/AGENTS.md', async () => {
+    it('should detect openspec/AGENTS.mdx', async () => {
       const agentsPath = path.join(testDir, 'openspec', 'AGENTS.md');
       await fs.writeFile(agentsPath, '# AGENTS.md content');
 
@@ -375,7 +375,7 @@ ${OPENSPEC_MARKERS.end}`);
       expect(result.hasOpenspecAgents).toBe(true);
     });
 
-    it('should detect openspec/project.md', async () => {
+    it('should detect openspec/project.mdx', async () => {
       const projectPath = path.join(testDir, 'openspec', 'project.md');
       await fs.writeFile(projectPath, '# Project content');
 
@@ -431,7 +431,7 @@ ${OPENSPEC_MARKERS.end}`);
       expect(result.slashCommandDirs).toContain('.claude/commands/openspec');
     });
 
-    it('should return hasLegacyArtifacts: true when openspec/AGENTS.md is found', async () => {
+    it('should return hasLegacyArtifacts: true when openspec/AGENTS.mdx is found', async () => {
       await fs.writeFile(path.join(testDir, 'openspec', 'AGENTS.md'), 'content');
 
       const result = await detectLegacyArtifacts(testDir);
@@ -526,20 +526,20 @@ ${OPENSPEC_MARKERS.end}`);
       await expect(fs.access(filePath)).rejects.toThrow();
     });
 
-    it('should delete openspec/AGENTS.md', async () => {
+    it('should delete openspec/AGENTS.mdx', async () => {
       const agentsPath = path.join(testDir, 'openspec', 'AGENTS.md');
       await fs.writeFile(agentsPath, 'content');
 
       const detection = await detectLegacyArtifacts(testDir);
       const result = await cleanupLegacyArtifacts(testDir, detection);
 
-      expect(result.deletedFiles).toContain('openspec/AGENTS.md');
+      expect(result.deletedFiles).toContain('openspec/AGENTS.mdx');
       await expect(fs.access(agentsPath)).rejects.toThrow();
       // openspec directory should still exist
       await expect(fs.access(path.join(testDir, 'openspec'))).resolves.not.toThrow();
     });
 
-    it('should NOT delete openspec/project.md', async () => {
+    it('should NOT delete openspec/project.mdx', async () => {
       const projectPath = path.join(testDir, 'openspec', 'project.md');
       await fs.writeFile(projectPath, 'User project content');
 
@@ -547,7 +547,7 @@ ${OPENSPEC_MARKERS.end}`);
       const result = await cleanupLegacyArtifacts(testDir, detection);
 
       expect(result.projectMdNeedsMigration).toBe(true);
-      expect(result.deletedFiles).not.toContain('openspec/project.md');
+      expect(result.deletedFiles).not.toContain('openspec/project.mdx');
       await expect(fs.access(projectPath)).resolves.not.toThrow();
     });
 
@@ -655,7 +655,7 @@ ${OPENSPEC_MARKERS.end}`);
 
       const summary = formatCleanupSummary(result);
       expect(summary).toContain('Needs your attention');
-      expect(summary).toContain('openspec/project.md');
+      expect(summary).toContain('openspec/project.mdx');
       expect(summary).toContain('config.yaml');
     });
 
@@ -779,7 +779,7 @@ ${OPENSPEC_MARKERS.end}`);
       expect(summary).toContain('• .cursor/commands/openspec-proposal.md');
     });
 
-    it('should format openspec/AGENTS.md', () => {
+    it('should format openspec/AGENTS.mdx', () => {
       const detection = {
         configFiles: [],
         configFilesToUpdate: [],
@@ -793,7 +793,7 @@ ${OPENSPEC_MARKERS.end}`);
 
       const summary = formatDetectionSummary(detection);
       expect(summary).toContain('Files to remove');
-      expect(summary).toContain('• openspec/AGENTS.md');
+      expect(summary).toContain('• openspec/AGENTS.mdx');
     });
 
     it('should include attention section for project.md', () => {
@@ -810,7 +810,7 @@ ${OPENSPEC_MARKERS.end}`);
 
       const summary = formatDetectionSummary(detection);
       expect(summary).toContain('Needs your attention');
-      expect(summary).toContain('• openspec/project.md');
+      expect(summary).toContain('• openspec/project.mdx');
       expect(summary).toContain('won\'t delete this file');
       expect(summary).toContain('config.yaml');
       expect(summary).toContain('"context:"');
@@ -833,7 +833,7 @@ ${OPENSPEC_MARKERS.end}`);
       expect(summary).toContain('Files to update');
       expect(summary).toContain('CLAUDE.md');
       expect(summary).toContain('Needs your attention');
-      expect(summary).toContain('openspec/project.md');
+      expect(summary).toContain('openspec/project.mdx');
     });
 
     it('should group both removals and updates correctly', () => {
@@ -852,9 +852,9 @@ ${OPENSPEC_MARKERS.end}`);
       // Check both sections exist
       expect(summary).toContain('Files to remove');
       expect(summary).toContain('Files to update');
-      // Check removals (only slash commands and openspec/AGENTS.md)
+      // Check removals (only slash commands and openspec/AGENTS.mdx)
       expect(summary).toContain('• .claude/commands/openspec/');
-      expect(summary).toContain('• openspec/AGENTS.md');
+      expect(summary).toContain('• openspec/AGENTS.mdx');
       // Check updates (all config files)
       expect(summary).toContain('• CLAUDE.md');
       expect(summary).toContain('• CLINE.md');
@@ -881,7 +881,7 @@ ${OPENSPEC_MARKERS.end}`);
     it('should return migration hint message', () => {
       const hint = formatProjectMdMigrationHint();
       expect(hint).toContain('Needs your attention');
-      expect(hint).toContain('openspec/project.md');
+      expect(hint).toContain('openspec/project.mdx');
       expect(hint).toContain('won\'t delete this file');
       expect(hint).toContain('config.yaml');
       expect(hint).toContain('"context:"');

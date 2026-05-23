@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>采购订单管理 - 交互原型</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; color: #1a1a2e; }
+  
+  /* Nav */
+  .nav { display: flex; gap: 1px; background: #e2e8f0; border-bottom: 2px solid #4f46e5; }
+  .nav-item { padding: 12px 24px; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; color: #64748b; transition: all .2s; }
+  .nav-item.active { color: #4f46e5; border-bottom: 2px solid #4f46e5; margin-bottom: -2px; }
+  .nav-item:hover { color: #4f46e5; background: #f1f5f9; }
+
+  /* Screens */
+  .screen { display: none; padding: 32px; max-width: 1200px; margin: 0 auto; }
+  .screen.active { display: block; }
+  
+  /* Header */
+  .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .page-title { font-size: 24px; font-weight: 700; }
+  
+  /* Buttons */
+  .btn { padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; font-weight: 500; transition: all .15s; }
+  .btn-primary { background: #4f46e5; color: #fff; }
+  .btn-primary:hover { background: #4338ca; }
+  .btn-ghost { background: transparent; color: #64748b; border: 1px solid #e2e8f0; }
+  .btn-ghost:hover { background: #f1f5f9; }
+  .btn-danger { background: #ef4444; color: #fff; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-success { background: #10b981; color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+  /* Badge */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .badge-draft { background: #f1f5f9; color: #64748b; }
+  .badge-submitted { background: #fef3c7; color: #92400e; }
+  .badge-approved { background: #d1fae5; color: #065f46; }
+  .badge-rejected { background: #fee2e2; color: #991b1b; }
+
+  /* Table */
+  .table-wrap { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 12px 16px; background: #f8fafc; font-size: 12px; text-transform: uppercase; color: #64748b; letter-spacing: .5px; }
+  td { padding: 12px 16px; border-top: 1px solid #f1f5f9; font-size: 14px; }
+  tr:hover td { background: #f8fafc; }
+  
+  /* Toolbar */
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+  .filter-select { padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px; background: #fff; }
+
+  /* Form */
+  .form-card { background: #fff; border-radius: 12px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,.08); max-width: 720px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px; }
+  .form-input { width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px; }
+  .form-input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+  
+  /* Items table in form */
+  .items-table { width: 100%; margin-top: 8px; }
+  .items-table th { font-size: 11px; padding: 8px; }
+  .items-table td { padding: 6px 8px; }
+  .items-table input { width: 100%; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 4px; font-size: 13px; }
+
+  /* Detail */
+  .detail-card { background: #fff; border-radius: 12px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .detail-row { display: flex; gap: 32px; margin-bottom: 16px; }
+  .detail-field { flex: 1; }
+  .detail-label { font-size: 12px; color: #64748b; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .5px; }
+  .detail-value { font-size: 15px; font-weight: 500; }
+  .detail-actions { display: flex; gap: 8px; margin-top: 24px; padding-top: 24px; border-top: 1px solid #f1f5f9; }
+
+  /* State Machine Diagram */
+  .state-diagram { background: #fff; border-radius: 12px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-top: 24px; }
+  .state-diagram svg { width: 100%; max-width: 600px; display: block; margin: 16px auto; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; background: #1e293b; color: #fff; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 64px; color: #94a3b8; }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+
+  /* Annotations */
+  .annotation { position: relative; }
+  .annotation::after { content: attr(data-note); position: absolute; top: -8px; right: -8px; background: #fbbf24; color: #1a1a2e; font-size: 10px; padding: 2px 6px; border-radius: 4px; white-space: nowrap; font-weight: 600; }
+
+  /* Spec trace */
+  .spec-trace { margin-top: 32px; padding: 16px; background: #f8fafc; border-radius: 8px; border-left: 3px solid #4f46e5; }
+  .spec-trace-title { font-size: 12px; font-weight: 700; color: #4f46e5; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  .spec-trace-item { font-size: 12px; color: #64748b; margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-item active" onclick="showScreen('list')">📋 订单列表</div>
+  <div class="nav-item" onclick="showScreen('create')">➕ 新建订单</div>
+  <div class="nav-item" onclick="showScreen('detail')">🔍 订单详情</div>
+  <div class="nav-item" onclick="showScreen('states')">🔄 状态机</div>
+</div>
+
+<!-- Screen 1: 订单列表 -->
+<div class="screen active" id="screen-list">
+  <div class="page-header">
+    <h1 class="page-title">采购订单</h1>
+    <button class="btn btn-primary" onclick="showScreen('create')">+ 新建订单</button>
+  </div>
+  
+  <div class="toolbar">
+    <select class="filter-select" onchange="filterStatus(this.value)">
+      <option value="">全部状态</option>
+      <option value="draft">草稿</option>
+      <option value="submitted">已提交</option>
+      <option value="approved">已审批</option>
+      <option value="rejected">已驳回</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>订单号</th>
+          <th>供应商</th>
+          <th>总金额</th>
+          <th>状态</th>
+          <th>创建时间</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="order-table-body">
+        <tr>
+          <td>PO-20260519-0001</td>
+          <td>北京物料科技有限公司</td>
+          <td>¥ 25,800.00</td>
+          <td><span class="badge badge-draft">草稿</span></td>
+          <td>2026-05-19 10:30</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" onclick="showScreen('detail')">查看</button>
+            <button class="btn btn-ghost btn-sm" onclick="showScreen('create')">编辑</button>
+            <button class="btn btn-success btn-sm" onclick="doTransition('submit')">提交</button>
+            <button class="btn btn-danger btn-sm" onclick="doDelete()">删除</button>
+          </td>
+        </tr>
+        <tr>
+          <td>PO-20260518-0003</td>
+          <td>上海精密仪器公司</td>
+          <td>¥ 142,500.00</td>
+          <td><span class="badge badge-submitted">已提交</span></td>
+          <td>2026-05-18 14:20</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" onclick="showScreen('detail')">查看</button>
+            <button class="btn btn-success btn-sm" onclick="doTransition('approve')">审批</button>
+            <button class="btn btn-danger btn-sm" onclick="doTransition('reject')">驳回</button>
+          </td>
+        </tr>
+        <tr>
+          <td>PO-20260517-0002</td>
+          <td>深圳电子元器件厂</td>
+          <td>¥ 8,600.00</td>
+          <td><span class="badge badge-approved">已审批</span></td>
+          <td>2026-05-17 09:15</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" onclick="showScreen('detail')">查看</button>
+          </td>
+        </tr>
+        <tr>
+          <td>PO-20260516-0001</td>
+          <td>广州办公用品商行</td>
+          <td>¥ 3,200.00</td>
+          <td><span class="badge badge-rejected">已驳回</span></td>
+          <td>2026-05-16 16:45</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" onclick="showScreen('detail')">查看</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="spec-trace">
+    <div class="spec-trace-title">关联需求 Trace</div>
+    <div class="spec-trace-item">REQ-FN-PO-002 查询采购订单(分页 + 状态筛选)</div>
+    <div class="spec-trace-item">ACC-PO-QUERY: query_returns_correct_data == true</div>
+    <div class="spec-trace-item">INTERACT-PO-001: loading 骨架屏 / 空态提示 / 错误 toast</div>
+  </div>
+</div>
+
+<!-- Screen 2: 新建订单 -->
+<div class="screen" id="screen-create">
+  <div class="page-header">
+    <h1 class="page-title">新建采购订单</h1>
+    <button class="btn btn-ghost" onclick="showScreen('list')">← 返回列表</button>
+  </div>
+
+  <div class="form-card">
+    <div class="form-group">
+      <label class="form-label">供应商名称 *</label>
+      <input class="form-input" type="text" placeholder="输入供应商名称" value="北京物料科技有限公司">
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">备注</label>
+      <input class="form-input" type="text" placeholder="可选备注信息">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">物料明细 *（至少 1 行）</label>
+      <table class="items-table">
+        <thead>
+          <tr><th>物料名称</th><th>规格</th><th>数量</th><th>单价(¥)</th><th>小计</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input value="A4 打印纸"></td>
+            <td><input value="70g/500张"></td>
+            <td><input type="number" value="100" style="width:60px"></td>
+            <td><input type="number" value="28" style="width:80px"></td>
+            <td style="font-weight:600">¥ 2,800</td>
+            <td><button class="btn btn-danger btn-sm">×</button></td>
+          </tr>
+          <tr>
+            <td><input value="签字笔"></td>
+            <td><input value="0.5mm 黑色"></td>
+            <td><input type="number" value="200" style="width:60px"></td>
+            <td><input type="number" value="3.5" style="width:80px"></td>
+            <td style="font-weight:600">¥ 700</td>
+            <td><button class="btn btn-danger btn-sm">×</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px">+ 添加一行</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; padding-top:16px; border-top:1px solid #f1f5f9">
+      <div style="font-size:18px; font-weight:700">总金额: ¥ 3,500.00</div>
+      <div style="display:flex; gap:8px">
+        <button class="btn btn-ghost" onclick="showScreen('list')">取消</button>
+        <button class="btn btn-primary" onclick="doCreate()">保存为草稿</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec-trace">
+    <div class="spec-trace-title">关联需求 Trace</div>
+    <div class="spec-trace-item">REQ-FN-PO-001 创建采购订单(订单号自动生成 PO-YYYYMMDD-NNNN)</div>
+    <div class="spec-trace-item">ACC-PO-CREATE: 物料明细非空 + 总金额 > 0</div>
+    <div class="spec-trace-item">业务规则: totalAmount = SUM(qty × unitPrice)</div>
+  </div>
+</div>
+
+<!-- Screen 3: 订单详情 -->
+<div class="screen" id="screen-detail">
+  <div class="page-header">
+    <h1 class="page-title">订单详情</h1>
+    <button class="btn btn-ghost" onclick="showScreen('list')">← 返回列表</button>
+  </div>
+
+  <div class="detail-card">
+    <div class="detail-row">
+      <div class="detail-field">
+        <div class="detail-label">订单号</div>
+        <div class="detail-value">PO-20260519-0001</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">状态</div>
+        <div class="detail-value"><span class="badge badge-draft">草稿</span></div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">创建时间</div>
+        <div class="detail-value">2026-05-19 10:30:00</div>
+      </div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-field">
+        <div class="detail-label">供应商</div>
+        <div class="detail-value">北京物料科技有限公司</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">总金额</div>
+        <div class="detail-value" style="color:#4f46e5; font-size:20px">¥ 25,800.00</div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="detail-label" style="margin-bottom:12px">物料明细</div>
+      <table style="width:100%; border-collapse:collapse">
+        <thead><tr style="background:#f8fafc"><th style="padding:8px;text-align:left;font-size:12px">物料</th><th style="padding:8px;text-align:left;font-size:12px">规格</th><th style="padding:8px;text-align:right;font-size:12px">数量</th><th style="padding:8px;text-align:right;font-size:12px">单价</th><th style="padding:8px;text-align:right;font-size:12px">小计</th></tr></thead>
+        <tbody>
+          <tr><td style="padding:8px">工业级传感器</td><td style="padding:8px">PT100-A</td><td style="padding:8px;text-align:right">50</td><td style="padding:8px;text-align:right">¥ 380</td><td style="padding:8px;text-align:right;font-weight:600">¥ 19,000</td></tr>
+          <tr style="border-top:1px solid #f1f5f9"><td style="padding:8px">连接线缆</td><td style="padding:8px">3m 屏蔽线</td><td style="padding:8px;text-align:right">100</td><td style="padding:8px;text-align:right">¥ 68</td><td style="padding:8px;text-align:right;font-weight:600">¥ 6,800</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="detail-actions">
+      <button class="btn btn-primary" onclick="showScreen('create')">编辑</button>
+      <button class="btn btn-success" onclick="doTransition('submit')">提交审批</button>
+      <button class="btn btn-danger" onclick="doDelete()">删除</button>
+    </div>
+  </div>
+
+  <div class="spec-trace">
+    <div class="spec-trace-title">关联需求 Trace</div>
+    <div class="spec-trace-item">REQ-FN-PO-002 精确查询(返回主体 + 明细行)</div>
+    <div class="spec-trace-item">REQ-FN-PO-003 更新(仅 draft 可编辑,按钮灰显控制)</div>
+    <div class="spec-trace-item">REQ-FN-PO-004 删除(仅 draft 可删除)</div>
+    <div class="spec-trace-item">REQ-FN-PO-005 状态流转(仅展示当前状态允许的操作按钮)</div>
+  </div>
+</div>
+
+<!-- Screen 4: 状态机 -->
+<div class="screen" id="screen-states">
+  <div class="page-header">
+    <h1 class="page-title">采购订单状态机</h1>
+  </div>
+
+  <div class="state-diagram">
+    <svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+      <!-- Nodes -->
+      <rect x="40" y="110" width="100" height="44" rx="22" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+      <text x="90" y="137" text-anchor="middle" font-size="14" font-weight="600" fill="#475569">草稿</text>
+      
+      <rect x="220" y="110" width="100" height="44" rx="22" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+      <text x="270" y="137" text-anchor="middle" font-size="14" font-weight="600" fill="#92400e">已提交</text>
+      
+      <rect x="430" y="60" width="100" height="44" rx="22" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+      <text x="480" y="87" text-anchor="middle" font-size="14" font-weight="600" fill="#065f46">已审批</text>
+      
+      <rect x="430" y="170" width="100" height="44" rx="22" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+      <text x="480" y="197" text-anchor="middle" font-size="14" font-weight="600" fill="#991b1b">已驳回</text>
+
+      <!-- Arrows -->
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#64748b"/></marker></defs>
+      
+      <!-- draft → submitted -->
+      <line x1="140" y1="132" x2="216" y2="132" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="178" y="122" text-anchor="middle" font-size="11" fill="#64748b">提交</text>
+      
+      <!-- submitted → approved -->
+      <line x1="320" y1="118" x2="426" y2="88" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="375" y="93" text-anchor="middle" font-size="11" fill="#64748b">审批通过</text>
+      
+      <!-- submitted → rejected -->
+      <line x1="320" y1="145" x2="426" y2="185" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="375" y="175" text-anchor="middle" font-size="11" fill="#64748b">驳回</text>
+
+      <!-- Illegal X marks -->
+      <text x="90" y="180" text-anchor="middle" font-size="10" fill="#ef4444">✗ 不可直接审批</text>
+      <text x="480" y="140" text-anchor="middle" font-size="10" fill="#ef4444">✗ 终态不可变</text>
+    </svg>
+
+    <div style="margin-top:24px">
+      <h3 style="font-size:14px; margin-bottom:12px">合法转换规则</h3>
+      <table style="width:100%; max-width:400px">
+        <tr style="border-bottom:1px solid #f1f5f9"><td style="padding:6px; font-size:13px">draft → submitted</td><td style="padding:6px; font-size:13px; color:#10b981">✓ action: submit</td></tr>
+        <tr style="border-bottom:1px solid #f1f5f9"><td style="padding:6px; font-size:13px">submitted → approved</td><td style="padding:6px; font-size:13px; color:#10b981">✓ action: approve</td></tr>
+        <tr style="border-bottom:1px solid #f1f5f9"><td style="padding:6px; font-size:13px">submitted → rejected</td><td style="padding:6px; font-size:13px; color:#10b981">✓ action: reject</td></tr>
+        <tr style="border-bottom:1px solid #f1f5f9"><td style="padding:6px; font-size:13px">draft → approved</td><td style="padding:6px; font-size:13px; color:#ef4444">✗ 409 Conflict</td></tr>
+        <tr><td style="padding:6px; font-size:13px">approved → *</td><td style="padding:6px; font-size:13px; color:#ef4444">✗ 终态不可变</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="spec-trace">
+    <div class="spec-trace-title">关联需求 Trace</div>
+    <div class="spec-trace-item">REQ-FN-PO-005 采购订单状态流转</div>
+    <div class="spec-trace-item">ACC-PO-STATUS: state_machine_enforced == true</div>
+    <div class="spec-trace-item">非法转换返回 409 Conflict</div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  const idx = {list:0, create:1, detail:2, states:3}[id];
+  document.querySelectorAll('.nav-item')[idx].classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function doCreate() {
+  showToast('✓ 订单已保存为草稿 (PO-20260519-0002)');
+  setTimeout(() => showScreen('list'), 800);
+}
+
+function doTransition(action) {
+  const labels = {submit:'已提交审批', approve:'已审批通过', reject:'已驳回'};
+  showToast('✓ 状态变更: ' + labels[action]);
+}
+
+function doDelete() {
+  showToast('✓ 订单已删除(软删除)');
+}
+
+function filterStatus(val) {
+  const rows = document.querySelectorAll('#order-table-body tr');
+  rows.forEach(row => {
+    if (!val) { row.style.display = ''; return; }
+    const badge = row.querySelector('.badge');
+    const status = badge.className.replace('badge badge-','');
+    row.style.display = status === val ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+schema: test-driven
+change-type: m
+scale: medium
+status: archived
+summary: 采购订单测试包（test-cases + test-evidence，m 档完整覆盖）
+group: purchase-order
+references:
+  - type: pd
+    change: purchase-order-pd

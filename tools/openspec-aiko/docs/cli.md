@@ -547,10 +547,10 @@ openspec templates --json
 Schema: spec-driven
 
 Templates:
-  proposal  → ~/.openspec/schemas/spec-driven/templates/proposal.md
-  specs     → ~/.openspec/schemas/spec-driven/templates/specs.md
-  design    → ~/.openspec/schemas/spec-driven/templates/design.md
-  tasks     → ~/.openspec/schemas/spec-driven/templates/tasks.md
+  proposal  → ~/.openspec/schemas/spec-driven/templates/proposal.mdx
+  specs     → ~/.openspec/schemas/spec-driven/templates/specs.mdx
+  design    → ~/.openspec/schemas/spec-driven/templates/design.mdx
+  tasks     → ~/.openspec/schemas/spec-driven/templates/tasks.mdx
 ```
 
 ---

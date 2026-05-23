@@ -12,8 +12,8 @@
 - [x] 2.3 Share output structure for both modes; preserve current text table; ensure JSON parity in future change
 
 ## 3. Specs and Conventions
-- [x] 3.1 Update `openspec/specs/cli-list/spec.md` to document `--specs` (and default to changes)
-- [x] 3.2 Update `openspec/specs/openspec-conventions/spec.md` with a requirement for verb–noun CLI design and deprecation guidance
+- [x] 3.1 Update `openspec/specs/cli-list/spec.mdx` to document `--specs` (and default to changes)
+- [x] 3.2 Update `openspec/specs/openspec-conventions/spec.mdx` with a requirement for verb–noun CLI design and deprecation guidance
 
 ## 4. Tests and Docs
 - [x] 4.1 Update tests: ensure `openspec list` works for changes and specs; keep `change list` tests but assert warning

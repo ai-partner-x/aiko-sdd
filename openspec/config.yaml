@@ -1,23 +1,49 @@
-schema: spec-driven-m
+schema: spec-driven
 
 # AIKO-PATCH: 启用 Aiko 扩展硬约束(change-type 必填、19×5 矩阵、schema 后缀一致等)。
 # 详见 OpenSpec-1.3.1/src/aiko/README.md 与 docs/agile-tiers.md。
 aiko:
   enabled: true
+  archive:
+    requireReview: false          # true=归档前强制 status 检查 / false=跳过(默认宽松)
+    groupByNaming: true           # 按 *-pd/*-test/*-arch 命名自动识别关联包
+    merge:
+      - source: specs
+        target: capabilities
+        strategy: delta
+      - source: architecture
+        target: architecture
+        strategy: append
+        matchBy: id
+      - source: requirements
+        target: requirements
+        strategy: append
+        matchBy: id
+      - source: test-baseline
+        target: test-baseline
+        strategy: append
+        matchBy: id
+  status:
+    source: local                 # local | remote
+    endpoint: null                # remote 时填 aiko-ide API URL
+    syncOnArchive: false          # 归档前是否自动 sync 远端状态
+  bundle:
+    # L2 references 模板(SSoT); CLI `openspec bundle apply-metadata` 与 bundle-references Validator 共用。
+    # 键 = change-type; 值 = 各角色(pd/arch/dev/test)的 upstream references(type 列表, change 由 group 推导)。
+    referenceTemplates: {}        # 留空则用内置默认(m/l: arch/test→pd, dev→pd+arch+test)
 
-# 多 schema 协作约定 (docs/lifecycle.md, docs/agile-tiers.md):
-# - pm-driven         : 产品经理需求层 10 制品(按 change-type 启用)
-# - arch-driven       : 架构设计层 3 制品(按 change-type 启用)
-# - spec-driven-xs    : 开发层 XS 档(仅 tasks)
-# - spec-driven-s     : 开发层 S 档(proposal + specs + tasks)
-# - spec-driven-tech  : 开发层 TECH 档(adr + design + tasks)
-# - spec-driven-m     : 开发层 M 档(proposal + specs + design + tasks,默认)
-# - spec-driven-l     : 开发层 L 档(同 M 但 instruction 更严格)
-# - test-driven       : 测试验证层 2 制品(按 change-type 启用)
+# 4 条 lane / 4 个 schema(SSoT: openspec/schemas/<schema>/schema.yaml):
+# - pd-driven   : 产品设计需求层(10 个 artifact)
+# - arch-driven : 架构设计层(3 个 artifact)
+# - spec-driven : 开发层(4 个 artifact: proposal / specs / design / tasks)
+# - test-driven : 测试验证层(2 个 artifact)
 #
-# change-type 决定写哪些制品(文件级开关):
+# 旧 spec-driven-xs/s/tech/m/l 5 个 schema 名作为 alias 保留,仅供存量 change 兼容;
+# 新建 change 统一使用 schema: spec-driven + 显式 change-type。
+#
+# change-type 决定写哪些制品(查每个 artifact 的 schema.yaml#changeTypes):
 #   xs   极小变更      仅 tasks                                       1 件
-#   s    小型变更      6 件最小集(PM 3 + 开发 3),触发可补            6-9 件
+#   s    小型变更      6 件最小集(PD 3 + 开发 3),触发可补            6-9 件
 #   tech 工程主导      4 件(开发 3 + 架构 ADR),无产品需求             4-7 件
 #   m    中型变更      15 件(标准档,跨子模块)                        15-18 件
 #   l    战略级变更    19 件(全套,跨业务线)                          19 件
@@ -26,13 +52,13 @@ aiko:
 #   small / medium / large 见 docs/requirements-package-principles.md P11
 #
 # 每个 change 必须在 .openspec.yaml 声明:
-#   schema: spec-driven-<档位>     # 对应开发层
-#   change-type: <xs|s|tech|m|l>   # 对应整体档位
-#   scale: <small|medium|large>    # 对应字段填充程度
+#   schema: <pd-driven|arch-driven|spec-driven|test-driven>
+#   change-type: <xs|s|tech|m|l>   # 档位
+#   scale: <small|medium|large>    # 字段填充程度
 
 context: |
   Project: AI 与数据智能协同的智能空间管理系统。
-  所有角色都在 OpenSpec 中编写标准制品(PM 10 + 架构 3 + 开发 4 + 测试 2 共 19 个)。
+  所有角色都在 OpenSpec 中编写标准制品(PD 10 + 架构 3 + 开发 4 + 测试 2 共 19 个)。
   实际写哪些制品由 change 的 change-type 决定(xs/s/tech/m/l 五档,docs/agile-tiers.md)。
   当前主流程只包含四角色标准制品定义,不包含外部文档蒸馏。
   Use OpenSpec changes before implementation. Do not write application code without openspec/changes/<name>/ artifacts.
@@ -45,9 +71,9 @@ context: |
   开发制品 (proposal/specs/design/tasks) 引用上游 ID 不重写内容; 测试制品引用 ACC-*/spec scenario 不游离。
 
 # rules 段按 artifact ID 索引,OpenSpec 自动按当前 change 的 schema 过滤注入。
-# 一份 config 覆盖当前 8 套 schema(pm-driven + arch-driven + 5 档 spec-driven-* + test-driven)。
+# 一份 config 覆盖当前 8 套 schema(pd-driven + arch-driven + 5 档 spec-driven-* + test-driven)。
 rules:
-  # ── pm-driven (需求层 10 制品,按 change-type 启用) ────────────────────
+  # ── pd-driven (需求层 10 制品,按 change-type 启用) ────────────────────
   vision:
     - 唯一定义"为什么做 / 给谁 / 做什么范围 / 什么时候发"。
     - 必填 VISION-* 问题陈述、GOAL-* 北极星指标、PERSONA-* 主 persona、SCOPE-* In/Out-of-Scope。
@@ -140,14 +166,14 @@ rules:
     - AI 相关 requirement 必须含降级到手动/非 AI 路径。
     - 性能和准确率场景必须含具体指标。
     - 使用 WHEN/THEN/AND 或 GIVEN/WHEN/THEN/AND 场景结构。
-    - 每条 requirement 必须 trace.requirement 引用 pm-driven 的 REQ-* 和 ACC-*。
+    - 每条 requirement 必须 trace.requirement 引用 pd-driven 的 REQ-* 和 ACC-*。
     - change-type 矩阵: xs/tech 跳过; s/m/l 必填。
     - l 档必含 5 类 scenario(happy/fallback/性能/边界/失败模式)+ 跨 capability + 多触发条件。
   design:
     - 顶部"架构引用"段引用 arch-driven 的 ARCH-*/ADR-*/QA-*,只写 capability 内部细节。
     - 含数据流、验证证据、可观测性、AI 能力的降级和回滚决策。
     - 不重写跨 capability 决策 (那是 architecture.md)。
-    - 引用 PM 的 product-design.md 中 DESIGN-/IA-/INTERACT-/INTEG-/CONSTR-*,不重写交互逻辑。
+    - 引用 PD 的 product-design.md 中 DESIGN-/IA-/INTERACT-/INTEG-/CONSTR-*,不重写交互逻辑。
     - change-type 矩阵: xs/s 跳过(s 用注释承载); tech/m/l 必填。
     - tech 档必含兼容性矩阵 + 风险时间窗 + 演练记录。
     - l 档必含跨 capability 协作 + 多场景数据流图。

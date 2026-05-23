@@ -1,5 +1,0 @@
-schema: test-driven
-change-type: m
-scale: medium
-status: ready-to-archive
-summary: NLP 指令入口的测试 2 件套(test-cases / test-evidence,m 档样板,EV 全 pass)

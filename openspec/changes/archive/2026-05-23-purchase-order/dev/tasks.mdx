@@ -1,0 +1,145 @@
+---
+id: purchase-order
+schema: spec-driven
+artifact: tasks
+version: 1
+status: draft
+owner: 开发.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order/specs/purchase-order/spec.mdx
+    - openspec/changes/purchase-order/design.mdx
+    - openspec/changes/purchase-order-pd/acceptance.mdx
+    - openspec/changes/purchase-order-pd/rollout.mdx
+---
+
+# Tasks：采购订单工程实现
+
+<!--
+trace.upstream(本 tasks 实现 PD 全套 ACC 检查):
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-FORM-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-FORM-002
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-FORM-003
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-URGENCY-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-LINE-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-SAVE-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-WORKFLOW-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-APPROVAL-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-PAYMENT-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-SEC-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-AVAIL-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-OBS-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-STAT-001
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-NA-INTENT (n/a, 本系统非 AI 项目)
+  - openspec/changes/purchase-order-pd/acceptance.mdx#ACC-PO-NA-RECOMMEND (n/a, 本系统非 AI 项目)
+-->
+
+## 1. 准备
+
+- [ ] 1.1 申请 PostgreSQL schema `purchase_order_*` + 用户权限
+- [ ] 1.2 mock 数据：3 个供应商 + 10 行物料 + 5 个测试用户（涵盖采购员 / 部门主管 / 财务）
+- [ ] 1.3 灰度配置：feature flag `feature.purchase-order.enabled=false`（默认关）
+
+## 2. 实现
+
+按 `design.md#数据流` 顺序：
+
+### 2.1 Schema 与数据访问层
+
+- [ ] 2.1.1 Flyway 迁移：`V20260523__purchase_order.sql`（3 表 + 索引）
+- [ ] 2.1.2 MyBatis Plus PO + Mapper：`PurchaseOrderPO` / `PurchaseOrderLinePO` / `PurchaseOrderAuditPO`
+- [ ] 2.1.3 多租户拦截器：所有查询自动注入 `tenant_id`（ARCH-040）
+
+### 2.2 状态机
+
+<!-- trace: spec Scenario "提交审批", "部门主管批准", "非法状态转换" -->
+
+- [ ] 2.2.1 `POStateMachine.transition(state, action) → newState`（design.md#workflow-states）
+- [ ] 2.2.2 非法转换抛 `IllegalStateTransitionException` → `409`
+- [ ] 2.2.3 单测：5 状态 × 6 动作 = 30 组合，含 happy + 非法
+
+### 2.3 审计 AOP 切面
+
+<!-- trace: ADR-002 / spec Scenario "异步队列失败时降级", "进程崩溃后重启" -->
+
+- [ ] 2.3.1 `@Auditable(action="...")` 注解 + `PurchaseOrderAuditAspect`
+- [ ] 2.3.2 内存队列（10k 容量）+ 5s batch flush
+- [ ] 2.3.3 队列满降级：写本地 fallback file
+- [ ] 2.3.4 30min scheduler 重放 fallback file 到 DB
+- [ ] 2.3.5 单测：进程崩溃 → 重启 → fallback file 重放完成 → 审计完整率 == 1.0
+
+### 2.4 REST API
+
+<!-- trace: spec Scenario "保存草稿", "必填字段缺失", "增删行 + 合计同步", "删除最后一行" -->
+
+- [ ] 2.4.1 `POST /api/v1/purchase-orders` 创建草稿
+- [ ] 2.4.2 `PATCH /api/v1/purchase-orders/{id}` 修改 + 状态转换
+- [ ] 2.4.3 `GET /api/v1/purchase-orders` 列表（部门过滤 + 状态过滤）
+- [ ] 2.4.4 `GET /api/v1/purchase-orders/{id}` 详情
+- [ ] 2.4.5 `DELETE /api/v1/purchase-orders/{id}` 软删（仅 draft 允许）
+- [ ] 2.4.6 字段校验：Bean Validation + 自定义校验器（明细 ≥ 1 行、备注 ≤ 500 字等）
+
+### 2.5 前端表单
+
+- [ ] 2.5.1 创建 / 编辑表单（React 19 + zod 校验）
+- [ ] 2.5.2 明细行增删 + 总额联动
+- [ ] 2.5.3 状态徽章（draft / submitted / approved / paid）
+- [ ] 2.5.4 部门主管审批工作台（审批列表 + 一键批准 / 驳回）
+
+## 3. 单元 / 集成测试
+
+引用 spec scenario 名：
+
+- [ ] 3.1 `POStateMachineTest`（5 状态 × 6 动作）
+- [ ] 3.2 `PurchaseOrderControllerIT`（覆盖 spec 4 个 Requirements 的 happy + fallback / error）
+- [ ] 3.3 `PurchaseOrderAuditAspectIT`（含 spec Scenario「异步队列失败时降级」）
+- [ ] 3.4 `PurchaseOrderTenantIsolationIT`（spec Scenario「跨部门审批被拒」）
+- [ ] 3.5 集成测试覆盖率 ≥ 80%（行覆盖）
+
+## 4. 性能 / 准确率验证
+
+<!-- trace: ACC-PO-SAVE-001, ACC-PO-APPROVAL-001, REQ-NFR-PERF-001/002 -->
+
+- [ ] 4.1 benchmark：500 次保存表单 → `po_form_save_latency_p95_ms` <= 3000
+  ```bash
+  ./scripts/bench-po-save.sh --samples=500
+  ```
+- [ ] 4.2 benchmark：200 个并发用户查询审批列表 → `po_approval_list_query_p95_ms` <= 3000
+  ```bash
+  ./scripts/bench-po-approval-list.sh --concurrent=200
+  ```
+- [ ] 4.3 审计完整率验证：1000 次操作 → `po_audit_log_completeness` == 1.0
+
+## 5. 降级验证
+
+<!-- trace: ACC-PO-AVAIL-001 -->
+
+- [ ] 5.1 注入审计队列满 → 验证 fallback file 写入
+- [ ] 5.2 注入 DB 主节点宕机 → 验证业务降级到只读
+- [ ] 5.3 进程 kill -9 → 重启 → 审计完整率仍 == 1.0
+
+## 6. 兼容性 / 回归测试
+
+<!-- trace: REQ-NFR-COMPAT-001 -->
+
+- [ ] 6.1 Chrome / Edge / Safari 最新版表单测试通过
+- [ ] 6.2 现有 SSO 登录路径未受影响（回归测试套件）
+
+## 7. 灰度与监控
+
+<!-- trace: PD rollout.md ROLL-001 -->
+
+- [ ] 7.1 灰度阶段 1：3 个内部部门启用（feature flag 按 tenant_id 灰度）
+- [ ] 7.2 监控 5 天：观察 ALERT-001/002/003 是否触发
+- [ ] 7.3 灰度阶段 2：全公司启用
+- [ ] 7.4 监控 7 天：业务指标 + 性能指标 + 审计完整率
+
+## 8. 回滚演练
+
+参考 `design.md#回滚步骤`：
+
+- [ ] 8.1 stage 环境演练：先 deploy → 跑核心场景 → 回滚 → 验证 GET API 503
+- [ ] 8.2 演练记录写入 `tasks-evidence/rollback-rehearsal-2026-05-23.md`
+- [ ] 8.3 SOP 文档：回滚条件 + 步骤 + 验证 + 通知人员，写入 PD rollout.md SOP-001

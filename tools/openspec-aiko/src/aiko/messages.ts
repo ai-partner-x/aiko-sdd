@@ -15,9 +15,9 @@ export const AIKO_MESSAGES = {
   SCHEMA_TYPE_SUFFIX_MISMATCH: (schema: string, changeType: string, suffix: string) =>
     `schema "${schema}" 与 change-type "${changeType}" 不一致: 开发层 schema 后缀必须与 change-type 一致(期望 spec-driven-${changeType},实际为 spec-driven-${suffix})。`,
 
-  // tech 档与 PM 互斥
-  TECH_INCOMPATIBLE_WITH_PM:
-    'tech 档为工程主导,不应启用 pm-driven。如需产品需求文档请升档到 m / l。',
+  // tech 档与 PD 互斥
+  TECH_INCOMPATIBLE_WITH_PD:
+    'tech 档为工程主导,不应启用 pd-driven。如需产品需求文档请升档到 m / l。',
 
   // 矩阵校验
   MATRIX_REQUIRED_MISSING: (changeType: string, artifact: string) =>
@@ -107,15 +107,15 @@ export const AIKO_MESSAGES = {
   ID_DUPLICATE_DEFINITION: (id: string, locations: string[]) =>
     `ID "${id}" 在本 change 内被定义多次: ${locations.join(', ')}。每个 ID 只能在一处定义(SSoT 一处定义原则)。`,
 
-  // 开发包覆盖 PM 包(dev-coverage)
-  DEV_COVERAGE_NO_PM_PACKAGE: (devChange: string, expectedPm: string) =>
-    `开发包 "${devChange}" 找不到配套 PM 包 "${expectedPm}"(应位于 openspec/changes/${expectedPm}/)。dev-coverage 校验需要 PM 包做覆盖率比对;若本 change 不依赖 PM 包,请在 .openspec.yaml 加 aiko.pm-package: none 显式声明。`,
+  // 开发包覆盖 PD 包(dev-coverage)
+  DEV_COVERAGE_NO_PD_PACKAGE: (devChange: string, expectedPd: string) =>
+    `开发包 "${devChange}" 找不到配套 PD 包 "${expectedPd}"(应位于 openspec/changes/${expectedPd}/)。dev-coverage 校验需要 PD 包做覆盖率比对;若本 change 不依赖 PD 包,请在 .openspec.yaml 加 aiko.pd-package: none 显式声明。`,
   DEV_COVERAGE_REQ_NOT_COVERED: (devChange: string, reqId: string, pmFile: string) =>
-    `PM 包中 ${pmFile} 定义的 ${reqId} 没在开发包 "${devChange}" specs/ 中被引用(trace.upstream)。请补充对应 Requirement 或在 review-log 显式 SKIPPED-CONDITIONAL 备注。`,
+    `PD 包中 ${pmFile} 定义的 ${reqId} 没在开发包 "${devChange}" specs/ 中被引用(trace.upstream)。请补充对应 Requirement 或在 review-log 显式 SKIPPED-CONDITIONAL 备注。`,
   DEV_COVERAGE_ACC_NOT_COVERED: (devChange: string, accId: string) =>
-    `PM 包中 ${accId} 没在开发包 "${devChange}" tasks.md 的 ACC checklist / specs / proposal 中被引用。请补充任务步骤或显式备注豁免。`,
+    `PD 包中 ${accId} 没在开发包 "${devChange}" tasks.md 的 ACC checklist / specs / proposal 中被引用。请补充任务步骤或显式备注豁免。`,
   DEV_COVERAGE_AI_FALLBACK_NOT_COVERED: (devChange: string, reqId: string) =>
-    `PM 包 ${reqId} 含 ai-boundary.fallback,开发包 "${devChange}" 应有对应 fallback Scenario(spec)或 fallback 任务(tasks)。`,
+    `PD 包 ${reqId} 含 ai-boundary.fallback,开发包 "${devChange}" 应有对应 fallback Scenario(spec)或 fallback 任务(tasks)。`,
 
   // 中文规范(AGENTS.md §1 §Review / lint 守门)
   LANG_NOT_NFC: (sourceFile: string, line: number, sample: string) =>
@@ -124,6 +124,26 @@ export const AIKO_MESSAGES = {
     `${sourceFile} 中文字符比例约 ${ratioPercent}%(AGENTS.md §1 建议 ≥ 40%,本工具阈值 30%)。如属合理场景(英文术语密集 / 大量技术 ID / 表格密集)请在 review-log 备注;否则建议中文化。`,
   LANG_MISSING_CJK_SPACE: (sourceFile: string, line: number, sample: string) =>
     `${sourceFile}:${line} 中英文/数字间应留半角空格,例 "${sample}"。AGENTS.md §1: P95 ≤ 2s 而不是 P95<=2s。`,
+
+  // feature-bundle group / references SSoT
+  BUNDLE_REFERENCES_MISMATCH: (
+    role: string,
+    group: string,
+    expected: { type: string; change: string }[],
+    actual: { type: string; change: string }[]
+  ) => {
+    const fmt = (refs: { type: string; change: string }[]) =>
+      refs.length === 0
+        ? '(无)'
+        : refs.map((r) => `${r.type}:${r.change}`).join(', ');
+    return (
+      `角色 "${role}" 的 references 与 group "${group}" 模板不一致。` +
+      `期望: ${fmt(expected)}; 实际: ${fmt(actual)}。` +
+      `请运行 openspec bundle apply-metadata ${group} 自动修复,或按 docs/agile-tiers.md 四角色依赖模板手写。`
+    );
+  },
+  BUNDLE_UPSTREAM_MISSING: (change: string, type: string) =>
+    `references 指向上游包 "${change}"(${type}) 但 openspec/changes/${change}/ 不存在。请先创建上游包或修正 group/references。`,
 
   // 通用提示
   GUIDE_AGILE_TIERS:

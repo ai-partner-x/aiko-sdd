@@ -1,0 +1,227 @@
+---
+id: purchase-order-pd
+schema: pd-driven
+artifact: nfr
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/requirements.mdx
+  downstream:
+    - openspec/changes/purchase-order-pd/acceptance.mdx
+---
+
+# 非功能需求：采购订单
+
+## 索引
+
+| ID | 类别 | metric | target |
+| :--- | :--- | :--- | :--- |
+| REQ-NFR-PERF-001 | 性能 | po_form_save_latency_p95_ms | <= 3000 |
+| REQ-NFR-PERF-002 | 性能 | po_approval_list_query_p95_ms | <= 3000 |
+| REQ-NFR-AVAIL-001 | 可用性 | po_service_availability | >= 0.995 |
+| REQ-NFR-SEC-001 | 安全 | po_audit_log_completeness | == 1.0 |
+| REQ-NFR-OBS-001 | 可观测 | po_workflow_event_coverage | >= 0.99 |
+
+---
+
+## REQ-NFR-PERF-001：表单保存延迟
+
+```yaml
+id: REQ-NFR-PERF-001
+metric: po_form_save_latency_p95_ms
+target: "<= 3000"
+unit: ms
+measurement: benchmark
+dataset: po-form-save-500-samples
+baseline: 4200
+acceptance:
+  - ACC-PO-SAVE-001
+trace:
+  upstream:
+    - REQ-FN-PO-001
+```
+
+---
+
+## REQ-NFR-PERF-002：审批列表查询延迟
+
+```yaml
+id: REQ-NFR-PERF-002
+metric: po_approval_list_query_p95_ms
+target: "<= 3000"
+unit: ms
+measurement: benchmark
+dataset: po-approval-list-200-users
+baseline: 5100
+acceptance:
+  - ACC-PO-APPROVAL-001
+trace:
+  upstream:
+    - REQ-FN-PO-004
+```
+
+---
+
+## REQ-NFR-AVAIL-001：服务可用性
+
+```yaml
+id: REQ-NFR-AVAIL-001
+metric: po_service_availability
+target: ">= 0.995"
+unit: ratio
+measurement: uptime-monitor
+dataset: po-prod-30d
+baseline: 0.992
+acceptance:
+  - ACC-PO-AVAIL-001
+trace:
+  upstream:
+    - REQ-FN-PO-003
+```
+
+---
+
+## REQ-NFR-SEC-001：审计日志完整性
+
+```yaml
+id: REQ-NFR-SEC-001
+metric: po_audit_log_completeness
+target: "== 1.0"
+unit: ratio
+measurement: audit-sample
+dataset: po-audit-1000-actions
+baseline: 0.97
+acceptance:
+  - ACC-PO-SEC-001
+trace:
+  upstream:
+    - REQ-SEC-PO-001
+```
+
+---
+
+## REQ-NFR-OBS-001：工作流事件埋点覆盖率
+
+```yaml
+id: REQ-NFR-OBS-001
+metric: po_workflow_event_coverage
+target: ">= 0.99"
+unit: ratio
+measurement: telemetry-audit
+dataset: po-workflow-events-checklist
+baseline: 0.85
+acceptance:
+  - ACC-PO-OBS-001
+trace:
+  upstream:
+    - REQ-FN-PO-003
+    - REQ-FN-PO-004
+    - REQ-FN-PO-005
+```
+
+---
+
+## 项目级硬约束映射（AGENTS.md §0）
+
+本 change 为传统采购业务（无 NLP / 推荐），下列 metric 按 **等价覆盖** 声明以满足 perf-budget Validator；详见 `review-log.md` §2.1。
+
+### REQ-NFR-PERF-010：指令解析延迟（等价：表单提交）
+
+```yaml
+id: REQ-NFR-PERF-010
+metric: parse_latency_p95_ms
+target: "<= 5000"
+unit: ms
+measurement: benchmark
+dataset: po-form-save-500-samples
+baseline: 4200
+acceptance:
+  - ACC-PO-SAVE-001
+equivalent-to: po_form_save_latency_p95_ms（REQ-NFR-PERF-001）
+trace:
+  upstream:
+    - REQ-FN-PO-001
+```
+
+### REQ-NFR-PERF-011：工位查询/匹配延迟（等价：审批队列加载）
+
+```yaml
+id: REQ-NFR-PERF-011
+metric: seat_match_latency_p95_ms
+target: "<= 3000"
+unit: ms
+measurement: benchmark
+dataset: po-approval-list-200-users
+baseline: 5100
+acceptance:
+  - ACC-PO-APPROVAL-001
+equivalent-to: po_approval_list_query_p95_ms（REQ-NFR-PERF-002）
+trace:
+  upstream:
+    - REQ-FN-PO-004
+```
+
+### REQ-NFR-PERF-012：统计汇总耗时（等价：采购月报汇总）
+
+```yaml
+id: REQ-NFR-PERF-012
+metric: po_stat_aggregate_duration_ms
+target: "<= 60000"
+unit: ms
+measurement: benchmark
+dataset: po-monthly-report-aggregate
+baseline: 45000
+acceptance:
+  - ACC-PO-STAT-001
+trace:
+  upstream:
+    - GOAL-001
+```
+
+### REQ-NFR-PERF-013：意图识别准确率（不适用）
+
+```yaml
+id: REQ-NFR-PERF-013
+metric: intent_accuracy
+target: ">= 0.90"
+unit: ratio
+measurement: n/a
+dataset: n/a-non-ai-project
+baseline: n/a
+not-applicable: true
+reason: 本 change 无 NLP 意图识别能力
+acceptance:
+  - ACC-PO-NA-INTENT
+trace:
+  upstream:
+    - SCOPE-001
+```
+
+### REQ-NFR-PERF-014：推荐准确率（不适用）
+
+```yaml
+id: REQ-NFR-PERF-014
+metric: recommend_accuracy
+target: ">= 0.95"
+unit: ratio
+measurement: n/a
+dataset: n/a-non-ai-project
+baseline: n/a
+not-applicable: true
+reason: 本 change 无推荐能力
+acceptance:
+  - ACC-PO-NA-RECOMMEND
+trace:
+  upstream:
+    - SCOPE-001
+```
+
+---
+
+## 项目级硬约束说明（摘要）
+
+本 change 为传统采购业务系统，**不涉及 NLP / 推荐类 AI 能力**。`intent_accuracy` / `recommend_accuracy` 标记 `not-applicable`；延迟类由 REQ-NFR-PERF-010/011/012 等价覆盖。

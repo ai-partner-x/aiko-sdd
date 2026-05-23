@@ -1,0 +1,224 @@
+---
+id: purchase-order-pd
+schema: pd-driven
+artifact: requirements
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/vision.mdx
+    - openspec/changes/purchase-order-pd/stories.mdx
+  downstream:
+    - openspec/changes/purchase-order-pd/nfr.mdx
+    - openspec/changes/purchase-order-pd/acceptance.mdx
+    - openspec/changes/purchase-order-pd/product-design.mdx
+---
+
+# 功能需求：采购订单
+
+## 索引
+
+| ID | 名称 | 类型 | 优先级 | 关联验收 |
+| :--- | :--- | :--- | :--- | :--- |
+| REQ-FN-PO-001 | 创建与保存采购订单 | functional | P0 | ACC-PO-FORM-001, ACC-PO-SAVE-001 |
+| REQ-FN-PO-002 | 物料明细行维护 | functional | P0 | ACC-PO-LINE-001 |
+| REQ-FN-PO-012 | 交货日期字段 | functional | P0 | ACC-PO-FORM-001 |
+| REQ-FN-PO-015 | 紧急程度枚举 | functional | P0 | ACC-PO-FORM-003, ACC-PO-URGENCY-001 |
+| REQ-FN-PO-016 | 备注字数限制 | functional | P1 | ACC-PO-FORM-002 |
+| REQ-FN-PO-003 | 提交审批 | functional | P0 | ACC-PO-WORKFLOW-001 |
+| REQ-FN-PO-004 | 部门主管审批 | functional | P0 | ACC-PO-APPROVAL-001 |
+| REQ-FN-PO-005 | 财务付款确认 | functional | P0 | ACC-PO-PAYMENT-001 |
+| REQ-SEC-PO-001 | 审批链权限 | security | P0 | ACC-PO-SEC-001 |
+
+---
+
+## REQ-FN-PO-001：创建与保存采购订单
+
+```yaml
+id: REQ-FN-PO-001
+category: functional
+priority: P0
+status: draft
+description: 系统应允许采购员创建采购订单并保存为草稿或直接提交。
+input:
+  - supplier: 供应商（必填，来自主数据，见 GLOSS-PO-001）
+  - lineItems: 至少一行物料明细
+  - deliveryDate: 交货日期（见 REQ-FN-PO-012）
+  - urgency: 紧急程度（见 REQ-FN-PO-015）
+  - remark: 备注（见 REQ-FN-PO-016，选填）
+output:
+  - orderId: 订单编号
+  - status: draft | pending_approval | approved | rejected | paid
+non-goals:
+  - 不在本需求定义 API 路径与表结构
+  - 不新建供应商主数据
+acceptance:
+  - ACC-PO-FORM-001
+  - ACC-PO-SAVE-001
+trace:
+  upstream:
+    - STORY-001
+    - SCOPE-001
+```
+
+---
+
+## REQ-FN-PO-002：物料明细行维护
+
+```yaml
+id: REQ-FN-PO-002
+category: functional
+priority: P0
+status: draft
+description: 系统应支持在订单中维护多行物料（名称、规格、数量、单价），并自动计算行小计与合计（见 GLOSS-PO-002）。
+business-rules:
+  - 数量 > 0，单价 >= 0
+  - 至少保留一行有效明细方可提交
+acceptance:
+  - ACC-PO-LINE-001
+trace:
+  upstream:
+    - STORY-001
+```
+
+---
+
+## REQ-FN-PO-012：交货日期字段
+
+```yaml
+id: REQ-FN-PO-012
+category: functional
+priority: P0
+status: draft
+description: 系统应在订单表单提供交货日期字段，必填，且不早于当天（见 GLOSS-PO-004）。
+business-rules:
+  - 默认值：今天 + 7 天
+  - 禁选今天之前的日期
+  - 提交时为空则阻断并提示「请选择交货日期」
+acceptance:
+  - ACC-PO-FORM-001
+trace:
+  upstream:
+    - STORY-001
+    - examples/purchase-order-demo/prototype/product-design.mdx#DESIGN-003
+```
+
+---
+
+## REQ-FN-PO-015：紧急程度枚举
+
+```yaml
+id: REQ-FN-PO-015
+category: functional
+priority: P0
+status: draft
+description: 系统应将紧急程度限定为枚举：普通 / 紧急 / 特急，不再接受自由文本（见 GLOSS-PO-003）。
+business-rules:
+  - 枚举值：normal | urgent | critical（展示：普通 / 紧急 / 特急）
+  - 选择「特急」时需用户二次确认（见 INTERACT-003）
+  - 移除历史「传真号」字段（使用率 < 1%）
+acceptance:
+  - ACC-PO-FORM-003
+  - ACC-PO-URGENCY-001
+trace:
+  upstream:
+    - STORY-002
+    - examples/purchase-order-demo/prototype/product-design.mdx#DESIGN-003
+```
+
+---
+
+## REQ-FN-PO-016：备注字数限制
+
+```yaml
+id: REQ-FN-PO-016
+category: functional
+priority: P1
+status: draft
+description: 系统应提供备注文本框，选填，最多 200 字，实时字数统计。
+business-rules:
+  - 超过 200 字禁止继续输入
+  - 超限时保存按钮禁用、计数变红
+acceptance:
+  - ACC-PO-FORM-002
+trace:
+  upstream:
+    - STORY-001
+```
+
+---
+
+## REQ-FN-PO-003：提交审批
+
+```yaml
+id: REQ-FN-PO-003
+category: functional
+priority: P0
+status: draft
+description: 系统应将草稿订单提交至部门主管审批队列，并记录提交时间与操作人。
+acceptance:
+  - ACC-PO-WORKFLOW-001
+trace:
+  upstream:
+    - STORY-001
+    - STORY-004
+```
+
+---
+
+## REQ-FN-PO-004：部门主管审批
+
+```yaml
+id: REQ-FN-PO-004
+category: functional
+priority: P0
+status: draft
+description: 系统应允许部门主管通过或驳回订单；驳回须填写意见；待办按紧急程度排序。
+acceptance:
+  - ACC-PO-APPROVAL-001
+trace:
+  upstream:
+    - STORY-003
+    - STORY-004
+```
+
+---
+
+## REQ-FN-PO-005：财务付款确认
+
+```yaml
+id: REQ-FN-PO-005
+category: functional
+priority: P0
+status: draft
+description: 主管通过后，系统应将订单流转至财务待付款队列，财务确认后标记为已付款。
+acceptance:
+  - ACC-PO-PAYMENT-001
+trace:
+  upstream:
+    - STORY-003
+```
+
+---
+
+## REQ-SEC-PO-001：审批链权限
+
+```yaml
+id: REQ-SEC-PO-001
+category: security
+priority: P0
+status: draft
+description: 系统应确保仅授权角色可执行对应审批动作，并保留完整审计日志（见 GLOSS-PO-005）。
+business-rules:
+  - 采购员：创建、编辑草稿、提交
+  - 部门主管：审批本部门订单
+  - 财务：付款确认
+acceptance:
+  - ACC-PO-SEC-001
+trace:
+  upstream:
+    - SCOPE-001
+```

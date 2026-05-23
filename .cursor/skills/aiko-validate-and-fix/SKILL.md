@@ -54,7 +54,7 @@ AIKO_PRE_ARCHIVE=1 ./scripts/aiko-validate.sh
 | `change-type 字段必填` | 在 `.openspec.yaml` 加 `change-type: <xs/s/tech/m/l>` |
 | `change-type 取值非法` | 改为合法值 xs/s/tech/m/l |
 | `schema "..." 与 change-type "..." 不一致` | spec-driven-* 后缀必须等于 change-type;改任一即可 |
-| `tech 档为工程主导,不应启用 pm-driven` | 删 pm-driven 这个 change,或升档到 m |
+| `tech 档为工程主导,不应启用 pd-driven` | 删 pd-driven 这个 change,或升档到 m |
 
 ### matrix Validator(19×5 矩阵)
 
@@ -117,7 +117,7 @@ AIKO_PRE_ARCHIVE=1 ./scripts/aiko-validate.sh
 | `还有 N 个未完成任务` | tasks.md 全部勾为 `- [x]`,或在 review-log 标 SKIPPED-CONDITIONAL |
 | `档位 X 必须提供 test-evidence.md` | m/l 档归档前必填 test-evidence,记录用例 ID + 运行日志 + 覆盖率 |
 | `test-evidence.md 内容为空` | 补充实际执行结果(去掉空白后字符数 ≥ 20) |
-| `档位 X 建议保留 review-log.md` | 起草 review-log.md(参考 nlp-command-intake-pm/review-log.md) |
+| `档位 X 建议保留 review-log.md` | 起草 review-log.md(参考 nlp-command-intake-pd/review-log.md) |
 
 ## 第 3 步:严重度处理优先级
 

@@ -1,0 +1,62 @@
+---
+id: payment-test
+schema: test-driven
+artifact: test-evidence
+version: 2
+status: pass
+owner: 测试.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/payment-pd/acceptance.mdx
+    - openspec/changes/payment-test/test-cases.mdx
+---
+
+# 测试证据：在线支付
+
+> 由 **aiko-apply-dev 阶段 C** 于 2026-05-23 回填。代码仓 `examples/payment-demo/`。
+
+## ACC-PAY-CREATE-001
+
+```yaml
+id: EV-PAY-CREATE-001
+status: pass
+related-acc: ACC-PAY-CREATE-001
+related-tc:
+  - TC-PAY-API-E2E-001
+  - TC-PAY-UI-E2E-001
+verdict: pass
+metric: payment_create_e2e_success_rate
+measured: 1.0
+target: "= 1.0"
+evidence: |
+  API: examples/payment-demo/artifacts/pytest-result.txt (test_order_to_pending PASSED)
+  Browser log: examples/payment-demo/artifacts/playwright-result.txt (checkout to pending PASSED)
+  Browser screenshot: examples/payment-demo/artifacts/screenshots/TC-PAY-UI-E2E-001-pending-final.png
+  HTML report: examples/payment-demo/artifacts/playwright-report/index.html
+  command-api: cd examples/payment-demo && .venv/bin/pytest tests/e2e/api/
+  command-browser: cd examples/payment-demo && npm run test:e2e:payment
+```
+
+## ACC-PAY-FLOW-001
+
+```yaml
+id: EV-PAY-FLOW-001
+status: pass
+related-acc: ACC-PAY-FLOW-001
+related-tc:
+  - TC-PAY-API-E2E-002
+  - TC-PAY-UI-E2E-002
+verdict: pass
+metric: payment_full_flow_e2e_success_rate
+measured: 1.0
+target: "= 1.0"
+evidence: |
+  API: examples/payment-demo/artifacts/pytest-result.txt (test_pending_to_paid_idempotent PASSED)
+  Browser log: examples/payment-demo/artifacts/playwright-result.txt (simulate payment success PASSED)
+  Browser screenshot: examples/payment-demo/artifacts/screenshots/TC-PAY-UI-E2E-002-order-paid-final.png
+  HTML report: examples/payment-demo/artifacts/playwright-report/index.html
+  command-api: cd examples/payment-demo && .venv/bin/pytest tests/e2e/api/
+  command-browser: cd examples/payment-demo && npm run test:e2e:payment
+```

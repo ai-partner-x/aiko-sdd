@@ -231,16 +231,16 @@ describe('preArchiveValidator', () => {
       expect(errs.some((i) => i.level === 'ERROR')).toBe(true);
     });
 
-    it('m 档(pm-driven):skip(test-evidence 归 test 包)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+    it('m 档(pd-driven):skip(test-evidence 归 test 包)', async () => {
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
 
       const issues = preArchiveValidator.run({
         changeDir: tc.changeDir,
         projectRoot: tc.projectRoot,
-        metadata: makeMeta({ schema: 'pm-driven', 'change-type': 'm' }),
+        metadata: makeMeta({ schema: 'pd-driven', 'change-type': 'm' }),
       });
-      // pm-driven 包没 test-evidence 是预期(test-evidence 归 test-driven)
+      // pd-driven 包没 test-evidence 是预期(test-evidence 归 test-driven)
       expect(findIssues(issues, 'test-evidence').length).toBe(0);
     });
 

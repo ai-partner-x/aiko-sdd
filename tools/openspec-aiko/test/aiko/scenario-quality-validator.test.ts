@@ -274,14 +274,14 @@ describe('scenarioQualityValidator', () => {
 
   describe('边界', () => {
     it('passes when no specs/ dir', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('requirements.md', '# req\n');
 
       const issues = scenarioQualityValidator.run({
         changeDir: tc.changeDir,
         projectRoot: tc.projectRoot,
-        metadata: makeMeta({ schema: 'pm-driven', 'change-type': 'm' }),
+        metadata: makeMeta({ schema: 'pd-driven', 'change-type': 'm' }),
       });
       expect(issues.length).toBe(0);
     });

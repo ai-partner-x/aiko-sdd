@@ -33,6 +33,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import type { ValidationIssue } from '../../core/validation/types.js';
+import { isArtifactSourceFile } from '../artifact-sources.js';
 import { AIKO_MESSAGES } from '../messages.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
@@ -253,7 +254,7 @@ function collectSpecFiles(changeDir: string): string[] {
     for (const e of entries) {
       const full = path.join(dir, e.name);
       if (e.isDirectory()) walk(full, acc);
-      else if (e.isFile() && e.name.endsWith('.md')) acc.push(full);
+      else if (e.isFile() && isArtifactSourceFile(e.name)) acc.push(full);
     }
   }
 }

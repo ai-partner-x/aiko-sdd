@@ -13,6 +13,7 @@ import {
 import { parseDeltaSpec, normalizeRequirementName } from '../parsers/requirement-blocks.js';
 import { findMainSpecStructureIssues } from '../parsers/spec-structure.js';
 import { FileSystemUtils } from '../../utils/file-system.js';
+import { resolveCapabilitySpecFile } from '../../aiko/artifact-sources.js';
 
 export class Validator {
   private strictMode: boolean;
@@ -124,16 +125,19 @@ export class Validator {
       for (const entry of entries) {
         if (!entry.isDirectory()) continue;
         const specName = entry.name;
-        const specFile = path.join(specsDir, specName, 'spec.md');
-        let content: string | undefined;
+        const specDir = path.join(specsDir, specName);
+        const specResolved = resolveCapabilitySpecFile(specDir);
+        if (!specResolved) continue;
+
+        let content: string;
         try {
-          content = await fs.readFile(specFile, 'utf-8');
+          content = await fs.readFile(specResolved.absPath, 'utf-8');
         } catch {
           continue;
         }
 
         const plan = parseDeltaSpec(content);
-        const entryPath = `${specName}/spec.md`;
+        const entryPath = specResolved.entryPath;
         const sectionNames: string[] = [];
         if (plan.sectionPresence.added) sectionNames.push('## ADDED Requirements');
         if (plan.sectionPresence.modified) sectionNames.push('## MODIFIED Requirements');

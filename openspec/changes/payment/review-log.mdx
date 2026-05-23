@@ -1,0 +1,51 @@
+---
+id: payment
+schema: spec-driven
+artifact: review-log
+version: 3
+status: ready-to-archive
+owner: 开发.示例
+language: zh-CN
+---
+
+# Review Log：payment 开发包
+
+## 模式
+
+- skill: `aiko-apply-dev` v1.0
+- 代码仓: `examples/payment-demo/`
+
+## 实施完成（含 PD 验收）
+
+| 阶段 | 结果 |
+| :--- | :--- |
+| §1 capability | 3/3 ✓ |
+| §2 能力 TDD | 2/2 ✓ |
+| §3 PD E2E 脚本 | 4/4 ✓ |
+| §4 执行 E2E | API 2/2 ✓ · Browser 2/2 ✓ |
+| §5 test-evidence | 已回填 ACC-PAY-* |
+
+## 验收命令
+
+```bash
+cd examples/payment-demo
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pytest tests/test_payment_service.py tests/e2e/api/
+npm install && npx playwright install chromium
+npm run test:e2e:payment
+```
+
+## 实测值
+
+- `payment_create_e2e_success_rate` = 1.0（API + Browser）
+- `payment_full_flow_e2e_success_rate` = 1.0（API + Browser）
+- Python 3.14.5 / pytest 9.0.3 / Playwright 1.49
+
+## REQ / ACC 覆盖
+
+| PD ID | 开发包落地 |
+| :--- | :--- |
+| REQ-FN-PAY-001 | spec + POST /api/payments |
+| REQ-FN-PAY-002 | spec + POST /api/payments/callback |
+| ACC-PAY-CREATE-001 | §3.1 + §3.3 → §4 全绿 |
+| ACC-PAY-FLOW-001 | §3.2 + §3.4 → §4 全绿 |

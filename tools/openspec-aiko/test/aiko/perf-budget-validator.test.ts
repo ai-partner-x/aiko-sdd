@@ -9,7 +9,7 @@
  *   - 准确率 metric target 方向
  *   - 项目级硬约束 5 个数字命中(WARNING/INFO 级软提示)
  *   - 仅扫 nfr.md / acceptance.md
- *   - enabled() 钩子: 仅 pm-driven / spec-driven-* 启用
+ *   - enabled() 钩子: 仅 pd-driven / spec-driven-* 启用
  */
 import { describe, it, expect, afterEach } from 'vitest';
 
@@ -29,7 +29,7 @@ afterEach(async () => {
 
 function makeMeta(overrides: Partial<AikoChangeMetadata> = {}): AikoChangeMetadata {
   return {
-    schema: 'pm-driven',
+    schema: 'pd-driven',
     'change-type': 's',
     scale: 'small',
     ...overrides,
@@ -53,14 +53,14 @@ describe('perfBudgetValidator', () => {
   });
 
   describe('enabled() 钩子', () => {
-    it('enabled for pm-driven', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+    it('enabled for pd-driven', async () => {
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       expect(
         perfBudgetValidator.enabled?.({
           changeDir: tc.changeDir,
           projectRoot: tc.projectRoot,
-          metadata: makeMeta({ schema: 'pm-driven' }),
+          metadata: makeMeta({ schema: 'pd-driven' }),
         })
       ).toBe(true);
     });
@@ -104,7 +104,7 @@ describe('perfBudgetValidator', () => {
 
   describe('A. 5 字段必填', () => {
     it('passes with all 5 fields', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile('nfr.md', FULL_NFR_BLOCK);
 
@@ -118,7 +118,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('reports ERROR when target missing', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'nfr.md',
@@ -136,7 +136,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('reports ERROR with all 4 missing fields listed', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'nfr.md',
@@ -158,7 +158,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('unit is optional for ratio/coverage/count metrics', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // intent_accuracy(ratio 类)无 unit 应该合规
       await tc.writeFile(
@@ -176,7 +176,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('unit IS required for latency_ms metric', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 故意不写 unit
       await tc.writeFile(
@@ -197,7 +197,7 @@ describe('perfBudgetValidator', () => {
 
   describe('B. target 必须是 predicate', () => {
     it('reports ERROR for bare numeric target', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'acceptance.md',
@@ -213,7 +213,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('reports ERROR for chinese adjective target', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'acceptance.md',
@@ -237,7 +237,7 @@ describe('perfBudgetValidator', () => {
       '< 60000',
       '> 0.85',
     ])('accepts predicate "%s"', async (predicate) => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'nfr.md',
@@ -256,7 +256,7 @@ describe('perfBudgetValidator', () => {
 
   describe('C. 延迟 metric 命名 + target 方向', () => {
     it('latency metric without _ms/_seconds suffix triggers naming error', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'nfr.md',
@@ -272,7 +272,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('latency metric with ">=" target triggers direction error', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'nfr.md',
@@ -288,7 +288,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('latency metric with proper "_ms" + "<=" passes', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile('nfr.md', FULL_NFR_BLOCK);
 
@@ -304,7 +304,7 @@ describe('perfBudgetValidator', () => {
 
   describe('D. 准确率 metric target 方向', () => {
     it('accuracy metric with "<=" target triggers direction error', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'acceptance.md',
@@ -320,7 +320,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('accuracy metric with proper ">=" passes', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'acceptance.md',
@@ -337,7 +337,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('accuracy metric with "= 1.0" passes', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'acceptance.md',
@@ -356,7 +356,7 @@ describe('perfBudgetValidator', () => {
 
   describe('E. 项目级硬约束 5 个数字(按档位 INFO/WARNING)', () => {
     it('xs/s/tech 档位:emits INFO when project budget not covered', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 只写一个无关 metric,5 个项目硬约束都不命中
       await tc.writeFile(
@@ -376,7 +376,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('m 档位:emits WARNING (升级)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'nfr.md',
@@ -386,7 +386,7 @@ describe('perfBudgetValidator', () => {
       const issues = perfBudgetValidator.run({
         changeDir: tc.changeDir,
         projectRoot: tc.projectRoot,
-        metadata: makeMeta({ schema: 'pm-driven', 'change-type': 'm' }),
+        metadata: makeMeta({ schema: 'pd-driven', 'change-type': 'm' }),
       });
       const counts = countByLevel(issues);
       expect(counts.WARNING).toBe(5); // m 档:升级到 WARNING
@@ -395,7 +395,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('l 档位:emits WARNING', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'l' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'l' });
       cleanups.push(tc);
       await tc.writeFile(
         'nfr.md',
@@ -405,14 +405,14 @@ describe('perfBudgetValidator', () => {
       const issues = perfBudgetValidator.run({
         changeDir: tc.changeDir,
         projectRoot: tc.projectRoot,
-        metadata: makeMeta({ schema: 'pm-driven', 'change-type': 'l' }),
+        metadata: makeMeta({ schema: 'pd-driven', 'change-type': 'l' }),
       });
       const counts = countByLevel(issues);
       expect(counts.WARNING).toBe(5);
     });
 
     it('does not emit anything when nfr/acceptance both absent', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 没有 nfr.md / acceptance.md → 不报项目硬约束
       await tc.writeFile('requirements.md', '# req\n');
@@ -429,7 +429,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('reduces project-budget reports when one budget is hit', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 命中 "指令解析延迟" 硬约束(parse_latency_p95_ms <= 5000)
       await tc.writeFile('nfr.md', FULL_NFR_BLOCK);
@@ -449,7 +449,7 @@ describe('perfBudgetValidator', () => {
 
   describe('扫描范围', () => {
     it('does NOT scan files other than nfr.md / acceptance.md', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 一个非目标文件,即便有错误也不该被抓
       await tc.writeFile(
@@ -468,7 +468,7 @@ describe('perfBudgetValidator', () => {
     });
 
     it('scans both nfr.md and acceptance.md', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'nfr.md',

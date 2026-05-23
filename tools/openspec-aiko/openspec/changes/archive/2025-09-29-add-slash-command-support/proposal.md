@@ -16,7 +16,7 @@ Developers use different coding agents and editors. Having consistent slash comm
      - Create – scaffold a change (ID, `proposal.md`, `tasks.md`, delta specs); validate strictly.
      - Apply – implement an approved change; complete tasks; validate strictly.
      - Archive – archive after deployment; update specs if needed.
-   - Each command file MUST embed concise, step-by-step instructions sourced from `openspec/README.md` (see Template Content section).
+   - Each command file MUST embed concise, step-by-step instructions sourced from `openspec/README.mdx` (see Template Content section).
 2. Store slash command files per tool:
    - Claude Code: `.claude/commands/openspec/{proposal,apply,archive}.md`
    - Cursor: `.cursor/commands/{openspec-proposal,openspec-apply,openspec-archive}.md`
@@ -34,7 +34,7 @@ Developers use different coding agents and editors. Having consistent slash comm
   - Expose targets rather than a single `configFileName` (e.g., `getTargets(): Array<{ path: string; kind: 'slash'; id: string }>`).
   - Provide `generateAll(projectPath, openspecDir)` for init and `updateExisting(projectPath, openspecDir)` for update.
 - Per-tool adapters add only frontmatter and pathing; bodies come from shared templates.
-- Templates live in `TemplateManager` with helpers that extract concise, authoritative snippets from `openspec/README.md`.
+- Templates live in `TemplateManager` with helpers that extract concise, authoritative snippets from `openspec/README.mdx`.
 - Update flow logs per-file results so users see exactly which slash files were refreshed.
 
 ### Marker Placement
@@ -76,7 +76,7 @@ Developers use different coding agents and editors. Having consistent slash comm
 ## File Format Examples
 The following examples illustrate expected structure. If a tool does not support frontmatter, omit the YAML block and keep only the markers + body.
 
-### Claude Code: `.claude/commands/openspec/proposal.md`
+### Claude Code: `.claude/commands/openspec/proposal.mdx`
 ```markdown
 ---
 name: OpenSpec: Proposal
@@ -107,7 +107,7 @@ description: Scaffold a new OpenSpec change and validate strictly.
 Slash invocation: `/openspec-proposal` (flat, prefixed)
 
 ## Template Content
-Templates should be brief, actionable, and sourced from `openspec/README.md` to avoid duplication. Each command body includes:
+Templates should be brief, actionable, and sourced from `openspec/README.mdx` to avoid duplication. Each command body includes:
 - Guardrails: ask 1–2 clarifying questions if needed; follow minimal-complexity rules; use `pnpm` for Node projects.
 - Step list tailored to the workflow stage (proposal, apply, archive), including strict validation commands.
 - Pointers to `openspec show`, `openspec list`, and troubleshooting tips when validation fails.

@@ -1,0 +1,73 @@
+---
+id: purchase-order
+schema: spec-driven
+artifact: proposal
+version: 1
+status: draft
+owner: 开发.示例
+reviewer: 产品.示例, 架构.示例, 测试.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/requirements.mdx
+    - openspec/changes/purchase-order-pd/acceptance.mdx
+    - openspec/changes/purchase-order-arch/architecture.mdx
+    - openspec/changes/purchase-order-arch/adr.mdx
+  downstream:
+    - openspec/changes/purchase-order/specs/purchase-order/spec.mdx
+    - openspec/changes/purchase-order/design.mdx
+    - openspec/changes/purchase-order/tasks.mdx
+---
+
+# Proposal：采购订单工程实现
+
+## Why
+
+满足 REQ-FN-PO-001 ~ REQ-FN-PO-016 + REQ-NFR-PERF-001 / REQ-SEC-PO-001。
+当前无内部采购订单管理系统，纸质流程导致审批平均 RT > 2 天。
+目标：将创建到付款确认的端到端 RT 缩短至 0.5 天内（trace: GOAL-001 / KPI-001）。
+
+## What Changes
+
+### ADDED Requirements
+
+- `### Requirement: 采购订单 CRUD` —— 草稿 / 提交 / 审批 / 付款 4 状态机
+- `### Requirement: 物料明细行维护` —— 明细行增删改 + 合计计算
+- `### Requirement: 提交审批流` —— 状态机 `draft → submitted → approved → paid`
+- `### Requirement: 审计日志` —— AOP 切面记录所有 PO 操作
+
+### MODIFIED Requirements
+
+- 无（首版功能）
+
+### REMOVED Requirements
+
+- 无
+
+## Capabilities
+
+影响 1 个 capability：`purchase-order`（采购订单单 capability，独立服务）。
+
+## Impact
+
+- **代码新增**：`server/purchase-order/`（约 1500 LOC Java）+ `web/purchase-order/`（约 800 LOC TSX）。
+- **API**：`POST /api/v1/purchase-orders` + `GET/PATCH/DELETE` 5 个 endpoints。
+- **依赖**：PostgreSQL 表 `purchase_order` / `purchase_order_line` / `purchase_order_audit`。
+- **跨服务**：调用 audit 服务（AOP 异步队列，见 ADR-002）。
+
+## 风险与里程碑
+
+- 风险：详见 PD `risks.md`（ASSUM-001 部门主管映射 / RISK-001 审计完整性）。
+- 灰度策略：详见 PD `rollout.md`（ROLL-001 内部 3 部门 → ROLL-002 全公司）。
+
+## AGENTS.md 硬约束自检
+
+- [x] 不调用公网 LLM / API / SaaS（本系统无 AI 能力）。
+- [x] 所有数据留在企业内网（PostgreSQL on-prem）。
+- [x] 多租户 tenant_id 物理隔离已在 architecture.md ARCH-040 定义。
+- [x] traceId 全链路传递（X-Trace-Id 头）。
+- [x] 审计日志完整率 == 1.0（ADR-002 兜底方案）。
+- [x] 性能预算引用 PD nfr.md REQ-NFR-PERF-001 / 002。
+- [x] 不破坏 AI 降级路径（本系统不含 AI，不适用）。
+- [x] 回滚步骤已在 tasks.md §8 定义。

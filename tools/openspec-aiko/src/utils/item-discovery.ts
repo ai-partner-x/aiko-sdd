@@ -1,6 +1,21 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 
+import {
+  resolveCapabilitySpecFile,
+  resolveNamedArtifactFile,
+} from '../aiko/artifact-sources.js';
+
+async function changeDirIsDiscoverable(changeDir: string): Promise<boolean> {
+  if (resolveNamedArtifactFile(changeDir, 'proposal')) return true;
+  try {
+    await fs.access(path.join(changeDir, '.openspec.yaml'));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function getActiveChangeIds(root: string = process.cwd()): Promise<string[]> {
   const changesPath = path.join(root, 'openspec', 'changes');
   try {
@@ -8,12 +23,9 @@ export async function getActiveChangeIds(root: string = process.cwd()): Promise<
     const result: string[] = [];
     for (const entry of entries) {
       if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'archive') continue;
-      const proposalPath = path.join(changesPath, entry.name, 'proposal.md');
-      try {
-        await fs.access(proposalPath);
+      const changeDir = path.join(changesPath, entry.name);
+      if (await changeDirIsDiscoverable(changeDir)) {
         result.push(entry.name);
-      } catch {
-        // skip directories without proposal.md
       }
     }
     return result.sort();
@@ -29,12 +41,9 @@ export async function getSpecIds(root: string = process.cwd()): Promise<string[]
     const entries = await fs.readdir(specsPath, { withFileTypes: true });
     for (const entry of entries) {
       if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
-      const specFile = path.join(specsPath, entry.name, 'spec.md');
-      try {
-        await fs.access(specFile);
+      const specDir = path.join(specsPath, entry.name);
+      if (resolveCapabilitySpecFile(specDir)) {
         result.push(entry.name);
-      } catch {
-        // ignore
       }
     }
   } catch {
@@ -50,12 +59,9 @@ export async function getArchivedChangeIds(root: string = process.cwd()): Promis
     const result: string[] = [];
     for (const entry of entries) {
       if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
-      const proposalPath = path.join(archivePath, entry.name, 'proposal.md');
-      try {
-        await fs.access(proposalPath);
+      const changeDir = path.join(archivePath, entry.name);
+      if (await changeDirIsDiscoverable(changeDir)) {
         result.push(entry.name);
-      } catch {
-        // skip directories without proposal.md
       }
     }
     return result.sort();
@@ -63,4 +69,3 @@ export async function getArchivedChangeIds(root: string = process.cwd()): Promis
     return [];
   }
 }
-

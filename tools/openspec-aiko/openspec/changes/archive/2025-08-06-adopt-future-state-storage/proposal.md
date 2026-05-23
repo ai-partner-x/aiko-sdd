@@ -17,7 +17,7 @@ The current approach of storing spec changes as diff files (`.spec.md.diff`) cre
 
 - Affected specs: New `openspec-conventions` capability
 - Affected code: 
-  - openspec/README.md (lines 85-108)
+  - openspec/README.mdx (lines 85-108)
   - docs/PRD.md (lines 376-382, 778-783)
   - docs/openspec-walkthrough.md (lines 58-62, 112-126)
   - openspec/changes/add-init-command/ (migration needed)

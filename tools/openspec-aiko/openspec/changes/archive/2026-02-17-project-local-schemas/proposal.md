@@ -110,7 +110,7 @@ artifacts:
 EOF
 
 # Create templates
-echo "# Research\n\n..." > openspec/schemas/my-workflow/templates/research.md
+echo "# Research\n\n..." > openspec/schemas/my-workflow/templates/research.mdx
 # ... etc
 ```
 

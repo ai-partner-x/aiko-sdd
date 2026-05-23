@@ -34,6 +34,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import type { ValidationIssue } from '../../core/validation/types.js';
+import { getArtifactIdFromBasename, listArtifactSourceFiles } from '../artifact-sources.js';
+import { isDevSchema, isPdSchema } from '../index.js';
 import { AIKO_MESSAGES } from '../messages.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
@@ -95,16 +97,17 @@ export const ssotValidator: AikoValidator = {
   description:
     '校验制品是否违反 SSoT 禁止重复清单(EARS 仅 spec / Scenario 仅 spec / 系统视角不在 stories / 品牌不在 ai-spec / mermaid 不在 glossary)。',
   enabled(ctx: ValidatorContext): boolean {
-    // pm-driven / spec-driven-* 启用;arch-driven / test-driven 跳过
+    // pd-driven + dev 层(spec-driven 含旧 alias)启用;arch-driven / test-driven 跳过
     const schema = ctx.metadata.schema;
-    return schema === 'pm-driven' || schema.startsWith('spec-driven-');
+    return isPdSchema(schema) || isDevSchema(schema);
   },
   run({ changeDir }: ValidatorContext): ValidationIssue[] {
     const issues: ValidationIssue[] = [];
-    const mdFiles = listMarkdownFiles(changeDir);
+    const mdFiles = listArtifactSourceFiles(changeDir);
 
     for (const f of mdFiles) {
       const baseName = path.basename(f);
+      const artifactId = getArtifactIdFromBasename(baseName);
       const sourceRel = path.relative(changeDir, f) || baseName;
       let content: string;
       try {
@@ -121,17 +124,17 @@ export const ssotValidator: AikoValidator = {
 
       // 规则 1 + 3: vision / stories / requirements / acceptance 不应出现完整 EARS
       if (
-        baseName === 'vision.md' ||
-        baseName === 'stories.md' ||
-        baseName === 'requirements.md' ||
-        baseName === 'acceptance.md'
+        artifactId === 'vision' ||
+        artifactId === 'stories' ||
+        artifactId === 'requirements' ||
+        artifactId === 'acceptance'
       ) {
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
           if (inFence[i]) continue;
           if (isExempt(line)) continue;
           if (containsEars(line)) {
-            const expected = baseName === 'acceptance.md' ? 'specs/**/*.md' : 'specs/**/*.md';
+            const expected = 'specs/**/*.mdx';
             issues.push({
               level: 'ERROR',
               path: sourceRel,
@@ -143,10 +146,10 @@ export const ssotValidator: AikoValidator = {
 
       // 规则 2: vision / stories / requirements / acceptance 不应出现 #### Scenario:
       if (
-        baseName === 'vision.md' ||
-        baseName === 'stories.md' ||
-        baseName === 'requirements.md' ||
-        baseName === 'acceptance.md'
+        artifactId === 'vision' ||
+        artifactId === 'stories' ||
+        artifactId === 'requirements' ||
+        artifactId === 'acceptance'
       ) {
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
@@ -162,8 +165,8 @@ export const ssotValidator: AikoValidator = {
         }
       }
 
-      // 规则 4: stories.md 不应出现系统视角句式
-      if (baseName === 'stories.md') {
+      // 规则 4: stories 不应出现系统视角句式
+      if (artifactId === 'stories') {
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
           if (inFence[i]) continue;
@@ -178,8 +181,8 @@ export const ssotValidator: AikoValidator = {
         }
       }
 
-      // 规则 5: ai-spec.md 不应出现具体模型品牌
-      if (baseName === 'ai-spec.md') {
+      // 规则 5: ai-spec 不应出现具体模型品牌
+      if (artifactId === 'ai-spec') {
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
           if (inFence[i]) continue;
@@ -199,8 +202,8 @@ export const ssotValidator: AikoValidator = {
         }
       }
 
-      // 规则 6: glossary.md 不应出现 mermaid 块
-      if (baseName === 'glossary.md') {
+      // 规则 6: glossary 不应出现 mermaid 块
+      if (artifactId === 'glossary') {
         for (let i = 0; i < lines.length; i++) {
           if (/^```mermaid\b/.test(lines[i])) {
             issues.push({
@@ -261,27 +264,4 @@ function containsEars(line: string): boolean {
 
 function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function listMarkdownFiles(dir: string): string[] {
-  const out: string[] = [];
-  walk(dir, out);
-  return out;
-
-  function walk(d: string, acc: string[]): void {
-    let entries: fs.Dirent[];
-    try {
-      entries = fs.readdirSync(d, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      const full = path.join(d, entry.name);
-      if (entry.isDirectory()) {
-        walk(full, acc);
-      } else if (entry.isFile() && entry.name.endsWith('.md')) {
-        acc.push(full);
-      }
-    }
-  }
 }

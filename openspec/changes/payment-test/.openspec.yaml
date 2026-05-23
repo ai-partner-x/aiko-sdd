@@ -1,0 +1,10 @@
+schema: test-driven
+change-type: s
+scale: small
+summary: 在线支付测试包（aiko-pd-to-test 独立生成）
+references:
+  - type: pd
+    change: payment-pd
+status: draft
+status-source: local
+group: payment

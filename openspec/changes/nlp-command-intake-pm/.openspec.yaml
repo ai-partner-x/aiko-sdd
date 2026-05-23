@@ -1,8 +1,0 @@
-schema: pm-driven
-change-type: m
-scale: medium
-status: ready-to-archive
-summary: NLP 自然语言指令入口的 PM 全 10 件套示例(m 档,医院/政府/企业可参照)
-references:
-  - docs/agile-tiers.md
-  - openspec/schemas/pm-driven/schema.yaml

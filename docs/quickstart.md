@@ -71,9 +71,9 @@ cd aiko-sdd
 [aiko-validate] OpenSpec CLI: ./tools/openspec-aiko/bin/openspec.js
 [aiko-validate] 待校验 change: 4 个
   - add-nlp-intent-slot
-  - add-nlp-intent-slot-pm
+  - add-nlp-intent-slot-pd
   - add-nlp-intent-slot-test
-  - nlp-command-intake-pm
+  - nlp-command-intake-pd
 
 [aiko-validate] === validate: ... ===
 Change '...' is valid
@@ -124,17 +124,17 @@ s 档典型 3 个 change:
 
 | change 名 | schema | 主笔角色 | 制品 |
 | :--- | :--- | :--- | :--- |
-| `add-meeting-room-apply-pm` | `pm-driven` | 产品 | requirements / acceptance / glossary 等(s 档矩阵决定) |
+| `add-meeting-room-apply-pd` | `pd-driven` | 产品 | requirements / acceptance / glossary 等(s 档矩阵决定) |
 | `add-meeting-room-apply` | `spec-driven-s` | 开发 | proposal / specs / tasks |
 | `add-meeting-room-apply-test` | `test-driven` | 测试 | test-cases |
 
 ### 4.3 创建骨架
 
 ```bash
-# PM 包
-mkdir -p openspec/changes/add-meeting-room-apply-pm
-cat > openspec/changes/add-meeting-room-apply-pm/.openspec.yaml <<EOF
-schema: pm-driven
+# PD 包
+mkdir -p openspec/changes/add-meeting-room-apply-pd
+cat > openspec/changes/add-meeting-room-apply-pd/.openspec.yaml <<EOF
+schema: pd-driven
 change-type: s
 scale: small
 EOF
@@ -170,12 +170,12 @@ s 档典型 6 件套:
 
 | change | 制品 | 矩阵规则 |
 | :--- | :--- | :--- |
-| pm | requirements.md | ● |
-| pm | acceptance.md | ● |
-| pm | glossary.md | ○(团队偏好) |
-| pm | nfr.md | ⚡(改 NFR 数字时必填) |
-| pm | adr.md(归 arch 包,s 档常合并到 spec 包) | ⚡(引入新依赖时必填) |
-| pm | ai-spec.md | ⚡(AI 类必填) |
+| pd | requirements.md | ● |
+| pd | acceptance.md | ● |
+| pd | glossary.md | ○(团队偏好) |
+| pd | nfr.md | ⚡(改 NFR 数字时必填) |
+| pd | adr.md(归 arch 包,s 档常合并到 spec 包) | ⚡(引入新依赖时必填) |
+| pd | ai-spec.md | ⚡(AI 类必填) |
 | dev | proposal.md | ● |
 | dev | specs/**/*.md | ● |
 | dev | tasks.md | ● |
@@ -189,8 +189,8 @@ s 档典型 6 件套:
 
 | 档位 | 阶段 | 完整样板 |
 | :--- | :--- | :--- |
-| s 档 3 件套(已完工) | ready-to-archive | [add-nlp-intent-slot{-pm,,-test}/](../openspec/changes/) — 全 tasks 勾完、test-evidence 全 pass、review-log 已落,适合学习"完工应该长啥样" |
-| m 档 4 件套(开发中) | draft | [nlp-command-intake{-pm,-arch,,-test}/](../openspec/changes/) — pm 入度 3 形成 SSoT 中心,arch / dev / test 三向引用,test-evidence 仍是骨架,适合学习"全跨角色协作" |
+| s 档 3 件套(已完工) | ready-to-archive | [add-nlp-intent-slot{-pd,,-test}/](../openspec/changes/) — 全 tasks 勾完、test-evidence 全 pass、review-log 已落,适合学习"完工应该长啥样" |
+| m 档 4 件套(开发中) | draft | [nlp-command-intake{-pd,-arch,,-test}/](../openspec/changes/) — pd 入度 3 形成 SSoT 中心,arch / dev / test 三向引用,test-evidence 仍是骨架,适合学习"全跨角色协作" |
 
 ### 4.6 用 AI skill 加速
 
@@ -200,7 +200,7 @@ s 档典型 6 件套:
 | :--- | :--- |
 | `aiko-new-change` | 建新 change(决策树 + 骨架) |
 | `aiko-draft-artifact` | 起草任意单个制品(矩阵 + SSoT 守则) |
-| `aiko-pm-package` | PM 起草 PM 包(m/l 档专用) |
+| `aiko-pd-package` | PD 起草 PD 包(m/l 档专用) |
 | `aiko-validate-and-fix` | 跑校验 + 按错误码自动修 |
 
 调用方式因工具而异(参 `.cursor/skills/<skill>/SKILL.md`)。
@@ -209,7 +209,7 @@ s 档典型 6 件套:
 
 ```bash
 git checkout -b feat/add-meeting-room-apply
-git add openspec/changes/add-meeting-room-apply{,-pm,-test}
+git add openspec/changes/add-meeting-room-apply{,-pd,-test}
 git commit -m "feat(meeting-room): add 申请会议室意图 (s 档)"
 # pre-commit hook 自动跑 validate
 git push -u origin feat/add-meeting-room-apply
@@ -241,7 +241,7 @@ status: ready-to-archive   # ← 加这一行,Validator 自动跑归档前检查
 AIKO_PRE_ARCHIVE=1 ./scripts/aiko-validate.sh
 ```
 
-参考 [add-nlp-intent-slot{-pm,,-test}/](../openspec/changes/) 三件套作为"已完工归档候选"的金标准样板:tasks 全勾完、test-evidence 全 pass、review-log 留痕、status: ready-to-archive。
+参考 [add-nlp-intent-slot{-pd,,-test}/](../openspec/changes/) 三件套作为"已完工归档候选"的金标准样板:tasks 全勾完、test-evidence 全 pass、review-log 留痕、status: ready-to-archive。
 
 确认通过后,用 OpenSpec 归档命令(具体方式见 OpenSpec 文档)将 change 移到 `openspec/changes/archive/`。
 
@@ -261,10 +261,10 @@ AIKO_PRE_ARCHIVE=1 ./scripts/aiko-validate.sh
 
 按主笔角色拆。规则:
 
-- 一个 schema(pm/arch/dev/test)= 一个 change
-- s 档常拆 3 个(pm + dev + test)
-- m / l 档拆 4 个(pm + arch + dev + test)
-- xs / tech 不建 PM 包
+- 一个 schema(pd/arch/dev/test)= 一个 change
+- s 档常拆 3 个(pd + dev + test)
+- m / l 档拆 4 个(pd + arch + dev + test)
+- xs / tech 不建 PD 包
 
 ### Q2:strict 模式 WARNING 怎么办?
 

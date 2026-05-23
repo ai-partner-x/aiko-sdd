@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>采购订单管理 - 交互原型</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f0f2f5;
+  color: #1a1a2e;
+  min-height: 100vh;
+}
+
+/* === Top Nav === */
+.top-nav {
+  display: flex;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.top-nav .tab {
+  padding: 14px 28px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all .2s;
+  user-select: none;
+}
+.top-nav .tab:hover { color: #4f46e5; background: #f8faff; }
+.top-nav .tab.active {
+  color: #4f46e5;
+  border-bottom-color: #4f46e5;
+}
+
+/* === Screen containers === */
+.screen { display: none; padding: 24px 32px; max-width: 1200px; margin: 0 auto; }
+.screen.active { display: block; }
+
+/* === Common: Page Header === */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.page-title { font-size: 22px; font-weight: 700; }
+
+/* === Buttons === */
+.btn {
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-primary { background: #4f46e5; color: #fff; }
+.btn-primary:hover { background: #4338ca; }
+.btn-ghost { background: transparent; color: #64748b; border: 1px solid #e2e8f0; }
+.btn-ghost:hover { background: #f8fafc; color: #4f46e5; border-color: #4f46e5; }
+.btn-danger { background: #ef4444; color: #fff; }
+.btn-danger:hover { background: #dc2626; }
+.btn-success { background: #10b981; color: #fff; }
+.btn-success:hover { background: #059669; }
+.btn-warning { background: #f59e0b; color: #fff; }
+.btn-warning:hover { background: #d97706; }
+.btn-sm { padding: 4px 12px; font-size: 12px; }
+.btn-group { display: flex; gap: 8px; }
+
+/* === Badges === */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-draft { background: #f1f5f9; color: #64748b; }
+.badge-submitted { background: #fef3c7; color: #92400e; }
+.badge-approved { background: #d1fae5; color: #065f46; }
+.badge-rejected { background: #fee2e2; color: #991b1b; }
+.badge-completed { background: #dbeafe; color: #1e40af; }
+
+/* === Cards === */
+.card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.card-title { font-size: 15px; font-weight: 600; }
+
+/* === Tables === */
+.table-wrap { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left;
+  padding: 12px 16px;
+  background: #f8fafc;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #64748b;
+  letter-spacing: .3px;
+  border-bottom: 1px solid #e2e8f0;
+}
+td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; }
+tr:hover td { background: #fafbff; }
+.right { text-align: right; }
+.center { text-align: center; }
+
+/* === Filters === */
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.filter-bar input, .filter-bar select {
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+  transition: border .2s;
+}
+.filter-bar input:focus, .filter-bar select:focus { border-color: #4f46e5; }
+.filter-bar input { flex: 1; max-width: 300px; }
+
+/* === Form (New/Edit) === */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 12px; font-weight: 600; color: #64748b; }
+.form-group input, .form-group select, .form-group textarea {
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+  transition: border .2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #4f46e5; }
+.form-group textarea { resize: vertical; min-height: 60px; }
+.form-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #4f46e5;
+  margin: 24px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+/* === Detail screen === */
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #4f46e5;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+.detail-brand h2 { font-size: 20px; color: #4f46e5; }
+.detail-brand p { font-size: 12px; color: #64748b; }
+.detail-meta { text-align: right; font-size: 13px; }
+.detail-meta div { margin-bottom: 4px; }
+.detail-info { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.info-card { background: #f8fafc; border-radius: 8px; padding: 14px 18px; }
+.info-card h4 { font-size: 12px; color: #4f46e5; margin-bottom: 8px; text-transform: uppercase; }
+.info-card .row { display: flex; font-size: 13px; margin-bottom: 4px; }
+.info-card .row label { width: 70px; color: #94a3b8; flex-shrink: 0; }
+
+/* === Timeline === */
+.timeline { margin-top: 20px; }
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4f46e5;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.timeline-dot.green { background: #10b981; }
+.timeline-dot.red { background: #ef4444; }
+.timeline-dot.yellow { background: #f59e0b; }
+.timeline-text { font-size: 13px; }
+.timeline-text strong { color: #334155; }
+.timeline-text .time { color: #94a3b8; font-size: 12px; }
+
+/* === Approval cards === */
+.approval-card {
+  border-left: 4px solid #4f46e5;
+}
+.approval-card .card-body { display: flex; justify-content: space-between; align-items: center; }
+.approval-info { display: flex; flex-direction: column; gap: 6px; }
+.approval-info .title { font-size: 15px; font-weight: 600; }
+.approval-info .sub { font-size: 13px; color: #64748b; }
+.approval-amount { font-size: 18px; font-weight: 700; color: #4f46e5; }
+
+/* === Stats === */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.kpi-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.kpi-card .label { font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
+.kpi-card .value { font-size: 28px; font-weight: 700; }
+.kpi-card .value.blue { color: #4f46e5; }
+.kpi-card .value.green { color: #10b981; }
+.kpi-card .value.yellow { color: #f59e0b; }
+.kpi-card .value.red { color: #ef4444; }
+
+.chart-container { margin-bottom: 20px; }
+.chart-bar-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 12px;
+}
+.chart-label { width: 70px; font-size: 13px; color: #64748b; text-align: right; }
+.chart-bar {
+  height: 28px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 12px;
+  color: #fff;
+  font-weight: 600;
+  min-width: 40px;
+  transition: width .6s ease;
+}
+.chart-bar.c1 { background: #4f46e5; }
+.chart-bar.c2 { background: #f59e0b; }
+.chart-bar.c3 { background: #10b981; }
+.chart-bar.c4 { background: #ef4444; }
+.chart-bar.c5 { background: #3b82f6; }
+
+/* === Modal === */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  width: 420px;
+  max-width: 90vw;
+  box-shadow: 0 10px 40px rgba(0,0,0,.2);
+}
+.modal h3 { font-size: 16px; margin-bottom: 16px; }
+.modal textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 13px;
+  resize: vertical;
+  min-height: 80px;
+  margin-bottom: 16px;
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* === Toast === */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 24px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 300;
+  transform: translateX(120%);
+  transition: transform .3s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+.toast.show { transform: translateX(0); }
+.toast-success { background: #10b981; }
+.toast-error { background: #ef4444; }
+.toast-info { background: #4f46e5; }
+
+/* === Summary box === */
+.summary-box {
+  width: 300px;
+  margin-left: auto;
+  font-size: 13px;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 16px;
+}
+.summary-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; }
+.summary-row.total { border-bottom: none; border-top: 2px solid #4f46e5; margin-top: 6px; padding-top: 10px; font-size: 16px; font-weight: 700; color: #4f46e5; }
+
+/* === Back button === */
+.back-link {
+  font-size: 13px;
+  color: #4f46e5;
+  cursor: pointer;
+  margin-bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.back-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Reject Modal -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal">
+    <h3>驳回订单</h3>
+    <p style="font-size:13px;color:#64748b;margin-bottom:12px;">请输入驳回原因：</p>
+    <textarea id="rejectReason" placeholder="例如：物料规格与需求不符，请修改后重新提交"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeRejectModal()">取消</button>
+      <button class="btn btn-danger" onclick="confirmReject()">确认驳回</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nav -->
+<nav class="top-nav" id="topNav">
+  <div class="tab active" data-tab="list">订单列表</div>
+  <div class="tab" data-tab="detail">订单详情</div>
+  <div class="tab" data-tab="create">新建订单</div>
+  <div class="tab" data-tab="approval">审批中心</div>
+  <div class="tab" data-tab="stats">统计分析</div>
+</nav>
+
+<!-- =================== Screen 1: List =================== -->
+<div class="screen active" id="screen-list">
+  <div class="page-header">
+    <h1 class="page-title">采购订单列表</h1>
+    <button class="btn btn-primary" onclick="switchTab('create')">+ 新建订单</button>
+  </div>
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="搜索订单编号 / 供应商名称..." oninput="filterOrders()">
+    <select id="statusFilter" onchange="filterOrders()">
+      <option value="">全部状态</option>
+      <option value="draft">草稿</option>
+      <option value="submitted">已提交</option>
+      <option value="approved">已审批</option>
+      <option value="rejected">已驳回</option>
+      <option value="completed">已完成</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>订单编号</th>
+          <th>供应商</th>
+          <th>下单日期</th>
+          <th class="right">金额</th>
+          <th class="center">状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="orderListBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- =================== Screen 2: Detail =================== -->
+<div class="screen" id="screen-detail">
+  <span class="back-link" onclick="switchTab('list')">&#8592; 返回列表</span>
+  <div id="detailContent"></div>
+</div>
+
+<!-- =================== Screen 3: Create/Edit =================== -->
+<div class="screen" id="screen-create">
+  <span class="back-link" onclick="switchTab('list')">&#8592; 返回列表</span>
+  <h1 class="page-title" id="createFormTitle">新建采购订单</h1>
+
+  <div class="card">
+    <div class="form-section-title">基本信息</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>订单编号</label>
+        <input type="text" id="formPoNo" readonly style="background:#f8fafc;">
+      </div>
+      <div class="form-group">
+        <label>下单日期</label>
+        <input type="date" id="formOrderDate">
+      </div>
+      <div class="form-group">
+        <label>交付日期</label>
+        <input type="date" id="formDeliveryDate">
+      </div>
+      <div class="form-group">
+        <label>状态</label>
+        <select id="formStatus">
+          <option value="draft">草稿</option>
+          <option value="submitted">已提交</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-section-title">供应商信息</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>供应商名称</label>
+        <input type="text" id="formSupplier" placeholder="输入供应商名称">
+      </div>
+      <div class="form-group">
+        <label>联系人</label>
+        <input type="text" id="formSupplierContact" placeholder="联系人姓名">
+      </div>
+      <div class="form-group">
+        <label>联系电话</label>
+        <input type="text" id="formSupplierPhone" placeholder="联系电话">
+      </div>
+      <div class="form-group">
+        <label>地址</label>
+        <input type="text" id="formSupplierAddr" placeholder="供应商地址">
+      </div>
+    </div>
+
+    <div class="form-section-title">收货信息</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>收货方</label>
+        <input type="text" id="formReceiver" placeholder="收货部门/仓库">
+      </div>
+      <div class="form-group">
+        <label>收货联系人</label>
+        <input type="text" id="formReceiverContact" placeholder="收货人姓名">
+      </div>
+      <div class="form-group">
+        <label>收货电话</label>
+        <input type="text" id="formReceiverPhone" placeholder="联系电话">
+      </div>
+      <div class="form-group">
+        <label>收货地址</label>
+        <input type="text" id="formReceiverAddr" placeholder="收货地址">
+      </div>
+    </div>
+
+    <div class="form-section-title">商品明细</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th>商品名称 / 规格</th>
+          <th class="center" style="width:70px">单位</th>
+          <th class="right" style="width:80px">数量</th>
+          <th class="right" style="width:100px">单价 (¥)</th>
+          <th class="right" style="width:110px">小计 (¥)</th>
+          <th class="center" style="width:60px">操作</th>
+        </tr>
+      </thead>
+      <tbody id="formItemsBody"></tbody>
+    </table>
+    <div style="margin:12px 0 16px;">
+      <button class="btn btn-ghost btn-sm" onclick="addFormItem()">+ 添加行</button>
+    </div>
+
+    <div class="summary-box" id="formSummary">
+      <div class="summary-row"><span>商品合计</span><span id="formSubtotal">¥ 0.00</span></div>
+      <div class="summary-row"><span>运费</span><input type="number" id="formFreight" value="0" style="width:80px;text-align:right;border:1px solid #e2e8f0;border-radius:4px;padding:2px 6px;font-size:13px;" oninput="recalcForm()"></div>
+      <div class="summary-row"><span>税额（13%）</span><span id="formTax">¥ 0.00</span></div>
+      <div class="summary-row total"><span>应付总额</span><span id="formTotal">¥ 0.00</span></div>
+    </div>
+
+    <div class="form-section-title">备注</div>
+    <div class="form-group">
+      <label>备注 / 条款</label>
+      <textarea id="formNotes" placeholder="付款方式、退换货条款等"></textarea>
+    </div>
+  </div>
+
+  <div class="btn-group" style="margin-top:16px;">
+    <button class="btn btn-ghost" onclick="switchTab('list')">取消</button>
+    <button class="btn btn-warning" onclick="saveDraft()">保存草稿</button>
+    <button class="btn btn-primary" onclick="submitOrder()">提交审批</button>
+  </div>
+</div>
+
+<!-- =================== Screen 4: Approval =================== -->
+<div class="screen" id="screen-approval">
+  <div class="page-header">
+    <h1 class="page-title">审批中心</h1>
+  </div>
+  <div id="approvalList"></div>
+</div>
+
+<!-- =================== Screen 5: Stats =================== -->
+<div class="screen" id="screen-stats">
+  <div class="page-header">
+    <h1 class="page-title">统计分析</h1>
+  </div>
+  <div class="kpi-row" id="kpiRow"></div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">状态分布</span>
+    </div>
+    <div id="chartContainer" class="chart-container"></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">供应商采购排行</span>
+    </div>
+    <div id="supplierChart" class="chart-container"></div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const STATUS_MAP = {
+  draft:      { label: '草稿',     cls: 'badge-draft' },
+  submitted:  { label: '已提交',   cls: 'badge-submitted' },
+  approved:   { label: '已审批',   cls: 'badge-approved' },
+  rejected:   { label: '已驳回',   cls: 'badge-rejected' },
+  completed:  { label: '已完成',   cls: 'badge-completed' }
+};
+
+let orders = [
+  {
+    id: 1, poNo: 'PO-20260520-0017', orderDate: '2026-05-20', deliveryDate: '2026-06-05', status: 'submitted',
+    supplier: '晨光办公用品有限公司', supplierContact: '张伟', supplierPhone: '138-0000-1234', supplierAddr: '江苏省苏州市工业园区星海街 200 号',
+    receiver: 'Aiko 科技 - 总部仓库', receiverContact: '李娜', receiverPhone: '021-6666-8810', receiverAddr: '上海市浦东新区世纪大道 88 号 B 栋 1 层',
+    items: [
+      { name: 'A4 复印纸 80g（5 包/箱）', unit: '箱', qty: 20, price: 125.00 },
+      { name: '中性签字笔 0.5mm 黑色（12 支/盒）', unit: '盒', qty: 50, price: 18.00 },
+      { name: '办公文件夹 A4 长尾夹', unit: '个', qty: 100, price: 6.50 },
+      { name: '无线鼠标 - 罗技 M170', unit: '个', qty: 15, price: 79.00 },
+      { name: '会议白板 1200×900mm（含支架）', unit: '套', qty: 2, price: 680.00 }
+    ],
+    freight: 80, notes: '付款方式：货到验收后 30 天内电汇结算。所有商品需提供发票，规格如与样品不符可无理由退换。',
+    applicant: '王采购',
+    timeline: [
+      { action: '创建订单', user: '王采购', time: '2026-05-20 09:30', dot: '' },
+      { action: '提交审批', user: '王采购', time: '2026-05-20 10:15', dot: 'yellow' }
+    ]
+  },
+  {
+    id: 2, poNo: 'PO-20260518-0015', orderDate: '2026-05-18', deliveryDate: '2026-06-01', status: 'approved',
+    supplier: '得力集团', supplierContact: '赵经理', supplierPhone: '139-0000-5678', supplierAddr: '浙江省宁波市鄞州区天童南路 528 号',
+    receiver: 'Aiko 科技 - 总部仓库', receiverContact: '李娜', receiverPhone: '021-6666-8810', receiverAddr: '上海市浦东新区世纪大道 88 号 B 栋 1 层',
+    items: [
+      { name: '碎纸机 - 得力 9917', unit: '台', qty: 3, price: 899.00 },
+      { name: '投影仪 - 爱普生 CB-X51', unit: '台', qty: 1, price: 5200.00 },
+      { name: '打印机碳粉盒（黑色）', unit: '个', qty: 10, price: 260.00 }
+    ],
+    freight: 150, notes: '设备需含一年质保，免费上门安装。',
+    applicant: '王采购',
+    timeline: [
+      { action: '创建订单', user: '王采购', time: '2026-05-18 14:00', dot: '' },
+      { action: '提交审批', user: '王采购', time: '2026-05-18 14:30', dot: 'yellow' },
+      { action: '审批通过', user: '刘总监', time: '2026-05-19 09:00', dot: 'green' }
+    ]
+  },
+  {
+    id: 3, poNo: 'PO-20260516-0012', orderDate: '2026-05-16', deliveryDate: '2026-05-30', status: 'rejected',
+    supplier: '京东商城企业购', supplierContact: '孙客服', supplierPhone: '400-606-5500', supplierAddr: '北京市大兴区经济技术开发区',
+    receiver: 'Aiko 科技 - 深圳分部', receiverContact: '周行政', receiverPhone: '0755-8888-1234', receiverAddr: '深圳市南山区科技园南区',
+    items: [
+      { name: '笔记本电脑 - ThinkPad X1 Carbon', unit: '台', qty: 5, price: 12999.00 },
+      { name: '显示器 - Dell U2723QE 27 4K', unit: '台', qty: 5, price: 3999.00 }
+    ],
+    freight: 0, notes: '需含 3 年上门保修。',
+    applicant: '王采购',
+    timeline: [
+      { action: '创建订单', user: '王采购', time: '2026-05-16 10:00', dot: '' },
+      { action: '提交审批', user: '王采购', time: '2026-05-16 10:30', dot: 'yellow' },
+      { action: '驳回：超出本月 IT 采购预算，请分批次提交', user: '刘总监', time: '2026-05-17 11:00', dot: 'red' }
+    ]
+  },
+  {
+    id: 4, poNo: 'PO-20260510-0008', orderDate: '2026-05-10', deliveryDate: '2026-05-25', status: 'completed',
+    supplier: '晨光办公用品有限公司', supplierContact: '张伟', supplierPhone: '138-0000-1234', supplierAddr: '江苏省苏州市工业园区星海街 200 号',
+    receiver: 'Aiko 科技 - 总部仓库', receiverContact: '李娜', receiverPhone: '021-6666-8810', receiverAddr: '上海市浦东新区世纪大道 88 号 B 栋 1 层',
+    items: [
+      { name: '饮用水 18.9L（桶装）', unit: '桶', qty: 50, price: 22.00 },
+      { name: '纸杯（200ml 1000 只/箱）', unit: '箱', qty: 5, price: 85.00 }
+    ],
+    freight: 60, notes: '',
+    applicant: '王采购',
+    timeline: [
+      { action: '创建订单', user: '王采购', time: '2026-05-10 08:30', dot: '' },
+      { action: '提交审批', user: '王采购', time: '2026-05-10 09:00', dot: 'yellow' },
+      { action: '审批通过', user: '刘总监', time: '2026-05-10 14:00', dot: 'green' },
+      { action: '订单完成 - 已收货', user: '李娜', time: '2026-05-22 16:00', dot: 'green' }
+    ]
+  },
+  {
+    id: 5, poNo: 'PO-20260521-0019', orderDate: '2026-05-21', deliveryDate: '2026-06-10', status: 'draft',
+    supplier: '齐心集团', supplierContact: '钱经理', supplierPhone: '136-0000-9999', supplierAddr: '广东省深圳市福田区深南大道 6008 号',
+    receiver: 'Aiko 科技 - 北京分部', receiverContact: '马行政', receiverPhone: '010-8888-5678', receiverAddr: '北京市朝阳区望京 SOHO T3',
+    items: [
+      { name: '档案柜（四层钢制）', unit: '个', qty: 8, price: 680.00 },
+      { name: '办公椅（人体工学）', unit: '把', qty: 12, price: 1200.00 }
+    ],
+    freight: 500, notes: '含上门安装。',
+    applicant: '王采购',
+    timeline: [
+      { action: '创建订单（草稿）', user: '王采购', time: '2026-05-21 08:00', dot: '' }
+    ]
+  }
+];
+
+let editingId = null;
+let rejectingId = null;
+let nextId = 6;
+
+// ===================== TAB SWITCHING =====================
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${tabName}`).classList.add('active');
+  if (tabName === 'list') renderList();
+  if (tabName === 'approval') renderApproval();
+  if (tabName === 'stats') renderStats();
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+});
+
+// ===================== LIST =====================
+function renderList() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const status = document.getElementById('statusFilter').value;
+  const filtered = orders.filter(o => {
+    const matchSearch = !search || o.poNo.toLowerCase().includes(search) || o.supplier.toLowerCase().includes(search);
+    const matchStatus = !status || o.status === status;
+    return matchSearch && matchStatus;
+  });
+  const tbody = document.getElementById('orderListBody');
+  tbody.innerHTML = filtered.map(o => {
+    const s = STATUS_MAP[o.status];
+    const total = calcTotal(o);
+    return `<tr>
+      <td><strong>${o.poNo}</strong></td>
+      <td>${o.supplier}</td>
+      <td>${o.orderDate}</td>
+      <td class="right">¥ ${total.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</td>
+      <td class="center"><span class="badge ${s.cls}">${s.label}</span></td>
+      <td>
+        <div class="btn-group">
+          <button class="btn btn-ghost btn-sm" onclick="viewDetail(${o.id})">查看</button>
+          ${o.status === 'draft' ? `<button class="btn btn-ghost btn-sm" onclick="editOrder(${o.id})">编辑</button>` : ''}
+          ${o.status === 'draft' ? `<button class="btn btn-danger btn-sm" onclick="deleteOrder(${o.id})">删除</button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterOrders() { renderList(); }
+
+// ===================== DETAIL =====================
+function viewDetail(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  const total = calcTotal(o);
+  const s = STATUS_MAP[o.status];
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="card">
+      <div class="detail-header">
+        <div class="detail-brand">
+          <h2>Aiko 科技有限公司</h2>
+          <p>地址：上海市浦东新区世纪大道 88 号 · 电话：021-6666-8888</p>
+        </div>
+        <div class="detail-meta">
+          <div>订单编号：<strong>${o.poNo}</strong></div>
+          <div>状态：<span class="badge ${s.cls}">${s.label}</span></div>
+          <div>下单日期：${o.orderDate}</div>
+          <div>交付日期：${o.deliveryDate}</div>
+        </div>
+      </div>
+
+      <div class="detail-info">
+        <div class="info-card">
+          <h4>供应商信息</h4>
+          <div class="row"><label>供应商</label><span>${o.supplier}</span></div>
+          <div class="row"><label>联系人</label><span>${o.supplierContact}</span></div>
+          <div class="row"><label>电话</label><span>${o.supplierPhone}</span></div>
+          <div class="row"><label>地址</label><span>${o.supplierAddr}</span></div>
+        </div>
+        <div class="info-card">
+          <h4>收货信息</h4>
+          <div class="row"><label>收货方</label><span>${o.receiver}</span></div>
+          <div class="row"><label>联系人</label><span>${o.receiverContact}</span></div>
+          <div class="row"><label>电话</label><span>${o.receiverPhone}</span></div>
+          <div class="row"><label>地址</label><span>${o.receiverAddr}</span></div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>商品名称 / 规格</th>
+            <th class="center" style="width:70px">单位</th>
+            <th class="right" style="width:70px">数量</th>
+            <th class="right" style="width:100px">单价 (¥)</th>
+            <th class="right" style="width:110px">小计 (¥)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${o.items.map((it, i) => `<tr>
+            <td>${i + 1}</td>
+            <td>${it.name}</td>
+            <td class="center">${it.unit}</td>
+            <td class="right">${it.qty}</td>
+            <td class="right">${it.price.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</td>
+            <td class="right">${(it.qty * it.price).toLocaleString('zh-CN', {minimumFractionDigits: 2})}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+
+      <div class="summary-box">
+        <div class="summary-row"><span>商品合计</span><span>¥ ${calcSubtotal(o).toLocaleString('zh-CN', {minimumFractionDigits: 2})}</span></div>
+        <div class="summary-row"><span>运费</span><span>¥ ${o.freight.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</span></div>
+        <div class="summary-row"><span>税额（13%）</span><span>¥ ${calcTax(o).toLocaleString('zh-CN', {minimumFractionDigits: 2})}</span></div>
+        <div class="summary-row total"><span>应付总额</span><span>¥ ${total.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</span></div>
+      </div>
+
+      ${o.notes ? `<div style="margin-top:20px;padding:12px 16px;background:#fffbe6;border-left:3px solid #f5a623;border-radius:4px;font-size:12px;color:#6b5b1f;">
+        <strong style="display:block;margin-bottom:4px;color:#8a6a1c;">备注 / 条款</strong>${o.notes}
+      </div>` : ''}
+
+      <div class="timeline">
+        <div class="card-title" style="margin-bottom:12px;">审批时间线</div>
+        ${o.timeline.map(t => `
+          <div class="timeline-item">
+            <div class="timeline-dot ${t.dot}"></div>
+            <div class="timeline-text"><strong>${t.action}</strong><br><span class="time">${t.user} · ${t.time}</span></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+
+  switchTab('detail');
+}
+
+// ===================== CREATE / EDIT =====================
+function genPoNo() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const seq = String(nextId).padStart(4, '10');
+  return `PO-${y}${m}${d}-${seq}`;
+}
+
+function openCreateForm() {
+  editingId = null;
+  document.getElementById('createFormTitle').textContent = '新建采购订单';
+  document.getElementById('formPoNo').value = genPoNo();
+  document.getElementById('formOrderDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('formDeliveryDate').value = '';
+  document.getElementById('formStatus').value = 'draft';
+  document.getElementById('formSupplier').value = '';
+  document.getElementById('formSupplierContact').value = '';
+  document.getElementById('formSupplierPhone').value = '';
+  document.getElementById('formSupplierAddr').value = '';
+  document.getElementById('formReceiver').value = '';
+  document.getElementById('formReceiverContact').value = '';
+  document.getElementById('formReceiverPhone').value = '';
+  document.getElementById('formReceiverAddr').value = '';
+  document.getElementById('formFreight').value = 0;
+  document.getElementById('formNotes').value = '';
+  document.getElementById('formItemsBody').innerHTML = '';
+  addFormItem();
+  addFormItem();
+  recalcForm();
+}
+
+function editOrder(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  editingId = id;
+  document.getElementById('createFormTitle').textContent = `编辑订单 ${o.poNo}`;
+  document.getElementById('formPoNo').value = o.poNo;
+  document.getElementById('formOrderDate').value = o.orderDate;
+  document.getElementById('formDeliveryDate').value = o.deliveryDate;
+  document.getElementById('formStatus').value = o.status;
+  document.getElementById('formSupplier').value = o.supplier;
+  document.getElementById('formSupplierContact').value = o.supplierContact;
+  document.getElementById('formSupplierPhone').value = o.supplierPhone;
+  document.getElementById('formSupplierAddr').value = o.supplierAddr;
+  document.getElementById('formReceiver').value = o.receiver;
+  document.getElementById('formReceiverContact').value = o.receiverContact;
+  document.getElementById('formReceiverPhone').value = o.receiverPhone;
+  document.getElementById('formReceiverAddr').value = o.receiverAddr;
+  document.getElementById('formFreight').value = o.freight;
+  document.getElementById('formNotes').value = o.notes;
+  const tbody = document.getElementById('formItemsBody');
+  tbody.innerHTML = '';
+  o.items.forEach(it => addFormItem(it));
+  recalcForm();
+  switchTab('create');
+}
+
+function addFormItem(data) {
+  const tbody = document.getElementById('formItemsBody');
+  const idx = tbody.children.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${idx}</td>
+    <td><input type="text" class="fi-name" value="${data ? data.name : ''}" style="width:100%;padding:4px 8px;border:1px solid #e2e8f0;border-radius:4px;font-size:13px;" placeholder="商品名称 / 规格"></td>
+    <td><input type="text" class="fi-unit" value="${data ? data.unit : '个'}" style="width:50px;text-align:center;padding:4px;border:1px solid #e2e8f0;border-radius:4px;font-size:13px;"></td>
+    <td><input type="number" class="fi-qty" value="${data ? data.qty : 1}" min="0" style="width:70px;text-align:right;padding:4px;border:1px solid #e2e8f0;border-radius:4px;font-size:13px;" oninput="recalcForm()"></td>
+    <td><input type="number" class="fi-price" value="${data ? data.price : 0}" min="0" step="0.01" style="width:90px;text-align:right;padding:4px;border:1px solid #e2e8f0;border-radius:4px;font-size:13px;" oninput="recalcForm()"></td>
+    <td class="right fi-subtotal" style="font-weight:600;">¥ 0.00</td>
+    <td class="center"><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();recalcForm();renumberFormItems();">删</button></td>`;
+  tbody.appendChild(tr);
+  recalcForm();
+}
+
+function renumberFormItems() {
+  document.querySelectorAll('#formItemsBody tr').forEach((tr, i) => {
+    tr.children[0].textContent = i + 1;
+  });
+}
+
+function recalcForm() {
+  let subtotal = 0;
+  document.querySelectorAll('#formItemsBody tr').forEach(tr => {
+    const qty = parseFloat(tr.querySelector('.fi-qty').value) || 0;
+    const price = parseFloat(tr.querySelector('.fi-price').value) || 0;
+    const sub = qty * price;
+    subtotal += sub;
+    tr.querySelector('.fi-subtotal').textContent = `¥ ${sub.toLocaleString('zh-CN', {minimumFractionDigits: 2})}`;
+  });
+  const freight = parseFloat(document.getElementById('formFreight').value) || 0;
+  const tax = Math.round(subtotal * 0.13 * 100) / 100;
+  const total = subtotal + freight + tax;
+  document.getElementById('formSubtotal').textContent = `¥ ${subtotal.toLocaleString('zh-CN', {minimumFractionDigits: 2})}`;
+  document.getElementById('formTax').textContent = `¥ ${tax.toLocaleString('zh-CN', {minimumFractionDigits: 2})}`;
+  document.getElementById('formTotal').textContent = `¥ ${total.toLocaleString('zh-CN', {minimumFractionDigits: 2})}`;
+}
+
+function gatherFormData() {
+  const items = [];
+  document.querySelectorAll('#formItemsBody tr').forEach(tr => {
+    const name = tr.querySelector('.fi-name').value.trim();
+    const unit = tr.querySelector('.fi-unit').value.trim();
+    const qty = parseFloat(tr.querySelector('.fi-qty').value) || 0;
+    const price = parseFloat(tr.querySelector('.fi-price').value) || 0;
+    if (name) items.push({ name, unit, qty, price });
+  });
+  return {
+    poNo: document.getElementById('formPoNo').value,
+    orderDate: document.getElementById('formOrderDate').value,
+    deliveryDate: document.getElementById('formDeliveryDate').value,
+    supplier: document.getElementById('formSupplier').value.trim(),
+    supplierContact: document.getElementById('formSupplierContact').value.trim(),
+    supplierPhone: document.getElementById('formSupplierPhone').value.trim(),
+    supplierAddr: document.getElementById('formSupplierAddr').value.trim(),
+    receiver: document.getElementById('formReceiver').value.trim(),
+    receiverContact: document.getElementById('formReceiverContact').value.trim(),
+    receiverPhone: document.getElementById('formReceiverPhone').value.trim(),
+    receiverAddr: document.getElementById('formReceiverAddr').value.trim(),
+    freight: parseFloat(document.getElementById('formFreight').value) || 0,
+    notes: document.getElementById('formNotes').value.trim(),
+    items
+  };
+}
+
+function validateForm(d) {
+  if (!d.supplier) return '请填写供应商名称';
+  if (!d.receiver) return '请填写收货方';
+  if (d.items.length === 0) return '请至少添加一项商品';
+  if (d.items.some(it => !it.name || it.qty <= 0)) return '请完善商品明细（名称和数量）';
+  return '';
+}
+
+function saveDraft() {
+  const d = gatherFormData();
+  const err = validateForm(d);
+  if (err) { showToast(err, 'error'); return; }
+  if (editingId) {
+    const o = orders.find(x => x.id === editingId);
+    Object.assign(o, { ...d, status: 'draft' });
+    showToast('订单已更新为草稿', 'success');
+  } else {
+    orders.push({
+      id: nextId++, ...d, status: 'draft',
+      applicant: '当前用户',
+      timeline: [{ action: '创建订单（草稿）', user: '当前用户', time: nowStr(), dot: '' }]
+    });
+    showToast('订单已保存为草稿', 'success');
+  }
+  switchTab('list');
+}
+
+function submitOrder() {
+  const d = gatherFormData();
+  const err = validateForm(d);
+  if (err) { showToast(err, 'error'); return; }
+  if (editingId) {
+    const o = orders.find(x => x.id === editingId);
+    Object.assign(o, { ...d, status: 'submitted' });
+    o.timeline.push({ action: '提交审批', user: '当前用户', time: nowStr(), dot: 'yellow' });
+    showToast('订单已提交审批', 'info');
+  } else {
+    orders.push({
+      id: nextId++, ...d, status: 'submitted',
+      applicant: '当前用户',
+      timeline: [
+        { action: '创建订单', user: '当前用户', time: nowStr(), dot: '' },
+        { action: '提交审批', user: '当前用户', time: nowStr(), dot: 'yellow' }
+      ]
+    });
+    showToast('订单已提交审批', 'info');
+  }
+  switchTab('list');
+}
+
+// ===================== DELETE =====================
+function deleteOrder(id) {
+  if (!confirm('确认删除此订单？')) return;
+  orders = orders.filter(o => o.id !== id);
+  showToast('订单已删除', 'success');
+  renderList();
+}
+
+// ===================== APPROVAL =====================
+function renderApproval() {
+  const pending = orders.filter(o => o.status === 'submitted');
+  const container = document.getElementById('approvalList');
+  if (pending.length === 0) {
+    container.innerHTML = '<div class="card" style="text-align:center;padding:60px 20px;color:#94a3b8;"><p style="font-size:48px;margin-bottom:12px;">&#128203;</p><p style="font-size:16px;">暂无待审批订单</p></div>';
+    return;
+  }
+  container.innerHTML = pending.map(o => {
+    const total = calcTotal(o);
+    return `<div class="card approval-card">
+      <div class="card-body">
+        <div class="approval-info">
+          <span class="title">${o.poNo}</span>
+          <span class="sub">供应商：${o.supplier} · 申请人：${o.applicant || '王采购'} · 下单日期：${o.orderDate}</span>
+          <span class="sub">商品：${o.items.map(it => it.name.split(' ')[0]).join('、')}</span>
+        </div>
+        <div style="text-align:right;">
+          <div class="approval-amount">¥ ${total.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</div>
+          <div class="btn-group" style="margin-top:8px;justify-content:flex-end;">
+            <button class="btn btn-ghost btn-sm" onclick="viewDetail(${o.id})">查看</button>
+            <button class="btn btn-success btn-sm" onclick="approveOrder(${o.id})">通过</button>
+            <button class="btn btn-danger btn-sm" onclick="openRejectModal(${o.id})">驳回</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function approveOrder(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  o.status = 'approved';
+  o.timeline.push({ action: '审批通过', user: '刘总监', time: nowStr(), dot: 'green' });
+  showToast('订单已审批通过', 'success');
+  renderApproval();
+}
+
+function openRejectModal(id) {
+  rejectingId = id;
+  document.getElementById('rejectReason').value = '';
+  document.getElementById('rejectModal').classList.add('show');
+}
+
+function closeRejectModal() {
+  document.getElementById('rejectModal').classList.remove('show');
+  rejectingId = null;
+}
+
+function confirmReject() {
+  const o = orders.find(x => x.id === rejectingId);
+  if (!o) return;
+  const reason = document.getElementById('rejectReason').value.trim();
+  o.status = 'rejected';
+  o.timeline.push({
+    action: reason ? `驳回：${reason}` : '驳回',
+    user: '刘总监',
+    time: nowStr(),
+    dot: 'red'
+  });
+  closeRejectModal();
+  showToast('订单已驳回', 'error');
+  renderApproval();
+}
+
+// ===================== STATS =====================
+function renderStats() {
+  const totalOrders = orders.length;
+  const totalAmount = orders.reduce((s, o) => s + calcTotal(o), 0);
+  const pending = orders.filter(o => o.status === 'submitted').length;
+  const completed = orders.filter(o => o.status === 'completed').length;
+
+  document.getElementById('kpiRow').innerHTML = `
+    <div class="kpi-card"><div class="label">总订单数</div><div class="value blue">${totalOrders}</div></div>
+    <div class="kpi-card"><div class="label">总金额</div><div class="value green">¥ ${(totalAmount / 10000).toFixed(1)}万</div></div>
+    <div class="kpi-card"><div class="label">待审批</div><div class="value yellow">${pending}</div></div>
+    <div class="kpi-card"><div class="label">已完成</div><div class="value red">${completed}</div></div>`;
+
+  const statusCounts = {};
+  orders.forEach(o => { statusCounts[o.status] = (statusCounts[o.status] || 0) + 1; });
+  const maxCount = Math.max(...Object.values(statusCounts), 1);
+  const statusColors = { draft: 'c1', submitted: 'c2', approved: 'c3', rejected: 'c4', completed: 'c5' };
+
+  document.getElementById('chartContainer').innerHTML = Object.entries(statusCounts).map(([k, v]) => {
+    const pct = (v / maxCount) * 100;
+    return `<div class="chart-bar-row">
+      <span class="chart-label">${STATUS_MAP[k].label}</span>
+      <div class="chart-bar ${statusColors[k]}" style="width:${Math.max(pct, 8)}%;">${v}</div>
+    </div>`;
+  }).join('');
+
+  // Supplier ranking
+  const supplierMap = {};
+  orders.forEach(o => { supplierMap[o.supplier] = (supplierMap[o.supplier] || 0) + calcTotal(o); });
+  const sorted = Object.entries(supplierMap).sort((a, b) => b[1] - a[1]);
+  const maxAmt = sorted[0] ? sorted[0][1] : 1;
+  const colors = ['c1', 'c2', 'c3', 'c4', 'c5'];
+
+  document.getElementById('supplierChart').innerHTML = sorted.map(([name, amt], i) => {
+    const pct = (amt / maxAmt) * 100;
+    return `<div class="chart-bar-row">
+      <span class="chart-label" style="width:120px;">${name.length > 5 ? name.slice(0, 5) + '…' : name}</span>
+      <div class="chart-bar ${colors[i % 5]}" style="width:${Math.max(pct, 8)}%;">¥ ${(amt / 1000).toFixed(1)}k</div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== UTILS =====================
+function calcSubtotal(o) { return o.items.reduce((s, it) => s + it.qty * it.price, 0); }
+function calcTax(o) { return Math.round(calcSubtotal(o) * 0.13 * 100) / 100; }
+function calcTotal(o) { return calcSubtotal(o) + o.freight + calcTax(o); }
+function nowStr() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')} ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast toast-${type} show`;
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===================== INIT =====================
+renderList();
+</script>
+</body>
+</html>

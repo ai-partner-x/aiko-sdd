@@ -1,0 +1,89 @@
+---
+id: purchase-order-test
+schema: test-driven
+artifact: test-evidence
+version: 1
+status: draft
+owner: 测试.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-test/test-cases.mdx
+    - openspec/changes/purchase-order-pd/acceptance.mdx
+---
+
+# 测试证据：采购订单
+
+## 索引（每条 ACC-* 必须有对应证据）
+
+| ACC | TC 引用 | 实测值 | 状态 | 证据文件 | 跑测日期 | 跑测人 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ACC-PO-FORM-001 | TC-PO-001 | 201, body 含 id+status=draft | 待跑 | tasks-evidence/po-001.log | TBD | 测试.示例 |
+| ACC-PO-FORM-002 | TC-PO-002 + 备注长度 | TBD | 待跑 | TBD | TBD | 测试.示例 |
+| ACC-PO-FORM-003 | TC-PO-001 含 urgency | TBD | 待跑 | TBD | TBD | 测试.示例 |
+| ACC-PO-URGENCY-001 | TC-PO-001 | TBD | 待跑 | TBD | TBD | 测试.示例 |
+| ACC-PO-LINE-001 | TC-PO-003 | TBD | 待跑 | TBD | TBD | 测试.示例 |
+| ACC-PO-SAVE-001 | TC-PO-011 | po_form_save_latency_p95_ms = TBD | 待跑 | tasks-evidence/bench-po-save.jsonl | TBD | 测试.示例 |
+| ACC-PO-WORKFLOW-001 | TC-PO-005, TC-PO-013 | TBD | 待跑 | TBD | TBD | 测试.示例 |
+| ACC-PO-APPROVAL-001 | TC-PO-006, TC-PO-012 | po_approval_list_query_p95_ms = TBD | 待跑 | tasks-evidence/bench-po-approval.jsonl | TBD | 测试.示例 |
+| ACC-PO-PAYMENT-001 | TC-PO-015, TC-PO-013 | TBD | 待跑 | TBD | TBD | 测试.示例 |
+| ACC-PO-SEC-001 | TC-PO-008, TC-PO-014 | po_audit_log_completeness = TBD | 待跑 | tasks-evidence/audit-completeness.csv | TBD | 测试.示例 |
+| ACC-PO-AVAIL-001 | TC-PO-009, TC-PO-010 | TBD | 待跑 | TBD | TBD | 测试.示例 |
+| ACC-PO-OBS-001 | metric coverage 检查 | TBD | 待跑 | TBD | TBD | 测试.示例 |
+| ACC-PO-STAT-001 | metric P95 check | TBD | 待跑 | TBD | TBD | 测试.示例 |
+| ACC-PO-NA-INTENT | 不适用占位 | n/a (non-AI) | exemption | review-log.md | 2026-05-23 | 架构.示例 |
+| ACC-PO-NA-RECOMMEND | 不适用占位 | n/a (non-AI) | exemption | review-log.md | 2026-05-23 | 架构.示例 |
+
+---
+
+## 说明
+
+本文是 m 档完整测试证据 SSoT。归档前必须满足：
+
+- 所有 ACC-* status ∈ {pass, exemption}（任一 fail / pending 阻塞归档）
+- 性能 / 准确率类必附原始 metric 数据
+- 失败的 ACC-* 必填阻塞原因 + 变更单批准例外
+
+**当前状态**：实测未跑（demo 阶段），归档时会以 `ready-to-archive` + 备注「演示用 demo 包，
+未跑实测」的方式归档；实际生产改造时需补 evidence 后再归档。
+
+---
+
+## 实测数据示例（占位）
+
+跑实测后填入：
+
+```yaml
+# tasks-evidence/po-001.log
+test_case: TC-PO-001
+ran_at: 2026-05-XX T HH:MM:SSZ
+commit: <sha>
+result: PASS
+http_status: 201
+response_body:
+  id: 6c8e2e7f-1a2b-4c3d-9e7f-aabbccddeeff
+  status: draft
+  total_amount: 300
+audit_check:
+  query: "SELECT count(*) FROM purchase_order_audit WHERE po_id='6c8e2e7f...' AND action='create'"
+  result: 1
+```
+
+```jsonl
+# tasks-evidence/bench-po-save.jsonl
+{"sample": 1, "latency_ms": 845}
+{"sample": 2, "latency_ms": 921}
+{"sample": 500, "latency_ms": 2674}
+# aggregated:
+# p50=1102 p95=2890 p99=3501
+```
+
+---
+
+## 不适用 ACC 豁免
+
+| ACC | 原因 | review |
+| :--- | :--- | :--- |
+| ACC-PO-NA-INTENT | 本项目非 AI 类，无意图识别 capability | 架构 / PD 双 review approved |
+| ACC-PO-NA-RECOMMEND | 本项目非 AI 类，无推荐 capability | 架构 / PD 双 review approved |

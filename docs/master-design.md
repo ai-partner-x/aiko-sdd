@@ -38,14 +38,14 @@ Aiko SDD(Spec-Driven Development)是基于 OpenSpec 1.3.x 扩展的**软件研�
 
 | 角色 | 主笔制品数 | schema | 关注 |
 | :--- | :---: | :--- | :--- |
-| **PM(产品经理)** | 10 | `pm-driven` | 业务价值 / 用户场景 / 验收标准 |
+| **PD(产品设计)** | 10 | `pd-driven` | 业务价值 / 用户场景 / 验收标准 |
 | **架构师** | 3 | `arch-driven` | 系统边界 / 关键决策 / NFR 实现策略 |
 | **开发** | 4(分 5 档变体) | `spec-driven-{xs,s,tech,m,l}` | capability 行为契约 / 内部实现 / 任务 |
 | **测试** | 2 | `test-driven` | 测试用例 / 测试证据 |
 
 ### 2.2 19 个标准制品
 
-#### PM 层(10 件)
+#### PD 层(10 件)
 
 | 制品 | 唯一回答的问题 | 严禁写 | ID 规范 |
 | :--- | :--- | :--- | :--- |
@@ -72,7 +72,7 @@ Aiko SDD(Spec-Driven Development)是基于 OpenSpec 1.3.x 扩展的**软件研�
 
 | 制品 | 唯一回答 | 严禁写 | ID |
 | :--- | :--- | :--- | :--- |
-| `proposal.md` | 本次工程 change 启动原因 | PM 需求事实(只引 ID) | change id |
+| `proposal.md` | 本次工程 change 启动原因 | PD 需求事实(只引 ID) | change id |
 | `specs/**/*.md` | capability 对外行为契约(EARS + Gherkin) | 业务背景 / 架构选型 | OpenSpec Requirement / Scenario |
 | `design.md` | capability 内部怎么实现 | 系统级架构 / 需求目标 | 章节标题 + trace |
 | `tasks.md` | 怎么实施、怎么验证 | 新方案 / 新需求 | checkbox / task id |
@@ -99,7 +99,7 @@ Aiko SDD(Spec-Driven Development)是基于 OpenSpec 1.3.x 扩展的**软件研�
 ### 3.1 决策树(必按顺序自检)
 
 ```text
-1. 改外部行为? ─── 否 ──► tech(工程主导,跳过 PM 包)
+1. 改外部行为? ─── 否 ──► tech(工程主导,跳过 PD 包)
                   是
                    ↓
 2. 跨多业务线 / 战略级? ── 是 ──► l
@@ -132,16 +132,16 @@ Aiko SDD(Spec-Driven Development)是基于 OpenSpec 1.3.x 扩展的**软件研�
 
 | 层 | 制品 | xs | s | tech | m | l |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **PM** | vision | ─ | ─ | ─ | ● | ● |
-| **PM** | stories | ─ | ─ | ─ | ● | ● |
-| **PM** | requirements | ─ | ● | ─ | ● | ● |
-| **PM** | nfr | ─ | ⚡ | ─ | ● | ● |
-| **PM** | acceptance | ─ | ● | ⚡ | ● | ● |
-| **PM** | product-design | ─ | ─ | ─ | ○ | ● |
-| **PM** | risks | ─ | ─ | ─ | ○ | ● |
-| **PM** | rollout | ─ | ○ | ○ | ● | ● |
-| **PM** | glossary | ─ | ○ | ─ | ● | ● |
-| **PM** | ai-spec | ─ | ⚡ | ─ | ⚡ | ● |
+| **PD** | vision | ─ | ─ | ─ | ● | ● |
+| **PD** | stories | ─ | ─ | ─ | ● | ● |
+| **PD** | requirements | ─ | ● | ─ | ● | ● |
+| **PD** | nfr | ─ | ⚡ | ─ | ● | ● |
+| **PD** | acceptance | ─ | ● | ⚡ | ● | ● |
+| **PD** | product-design | ─ | ─ | ─ | ○ | ● |
+| **PD** | risks | ─ | ─ | ─ | ○ | ● |
+| **PD** | rollout | ─ | ○ | ○ | ● | ● |
+| **PD** | glossary | ─ | ○ | ─ | ● | ● |
+| **PD** | ai-spec | ─ | ⚡ | ─ | ⚡ | ● |
 | **架构** | architecture | ─ | ─ | ○ | ● | ● |
 | **架构** | adr | ─ | ⚡ | ● | ● | ● |
 | **架构** | quality-attributes | ─ | ─ | ─ | ○ | ● |
@@ -212,14 +212,14 @@ Aiko SDD(Spec-Driven Development)是基于 OpenSpec 1.3.x 扩展的**软件研�
 | 1 | **matrix** | 19×5 制品矩阵(必填件存在 / 跳过件不存在) | ERROR / INFO | 所有 schema |
 | 2 | **trace** | 引用真实性(路径 / 锚点 / 跨 change ID 兜底) | ERROR | 所有 schema |
 | 3 | **ai-constraints** | AI 5 类硬约束(fallback / 内网 / 不调公网 / DATA isolation / acceptance-FALLBACK) | ERROR | 仅 AI 项目 |
-| 4 | **perf-budget** | 5 字段必填 / target 是 predicate / 命名方向规范 / 项目级硬约束 | ERROR / INFO / WARNING | pm-driven + spec-driven-* |
-| 5 | **ssot** | EARS 仅 spec / Scenario 仅 spec / 系统视角不在 stories / 模型品牌不在 ai-spec / mermaid 不在 glossary | ERROR | pm-driven + spec-driven-* |
+| 4 | **perf-budget** | 5 字段必填 / target 是 predicate / 命名方向规范 / 项目级硬约束 | ERROR / INFO / WARNING | pd-driven + spec-driven-* |
+| 5 | **ssot** | EARS 仅 spec / Scenario 仅 spec / 系统视角不在 stories / 模型品牌不在 ai-spec / mermaid 不在 glossary | ERROR | pd-driven + spec-driven-* |
 | 6 | **language** | UTF-8 NFC + 中文比例 ≥ 30% + 中英文空格 | ERROR / INFO | 所有 schema |
-| 7 | **nfr-acceptance-coverage** | NFR 必引 ACC + ACC 必引 REQ + 引用 ACC 真实存在 | ERROR / WARNING | pm-driven |
-| 8 | **glossary-usage** | 定义的 GLOSS-* 至少被引一次 | INFO | pm-driven + m/l 档 |
+| 7 | **nfr-acceptance-coverage** | NFR 必引 ACC + ACC 必引 REQ + 引用 ACC 真实存在 | ERROR / WARNING | pd-driven |
+| 8 | **glossary-usage** | 定义的 GLOSS-* 至少被引一次 | INFO | pd-driven + m/l 档 |
 | 9 | **scenario-quality** | Requirement 至少 1 个 Scenario / Gherkin 三段(GIVEN+WHEN+THEN)/ 名称不重复 | ERROR | 所有 schema(凡有 specs/) |
 | 10 | **id-uniqueness** | 同 change 内 ID 仅定义一次 | ERROR | 所有 schema |
-| 11 | **dev-coverage** | 开发包必须覆盖 PM 包全部 REQ-FN-* / ACC-*(防漏功能) | ERROR / WARNING | spec-driven-* |
+| 11 | **dev-coverage** | 开发包必须覆盖 PD 包全部 REQ-FN-* / ACC-*(防漏功能) | ERROR / WARNING | spec-driven-* |
 | 12 | **pre-archive** | 归档前完整性(tasks 全勾 / m-l test-evidence 必填 / review-log 留痕) | ERROR / WARNING | opt-in(env 或 status: ready-to-archive) |
 
 ### 5.3 全局开关
@@ -248,14 +248,14 @@ AIKO_PRE_ARCHIVE=1           # 启用归档前检查
 | :--- | :--- | :--- |
 | **aiko-new-change** | 建新 change(决策树 + schema 推导 + 骨架) | 任何新 change 起步 |
 | **aiko-draft-artifact** | 起草任意单个制品(矩阵 + SSoT 守则) | 单件起草 |
-| **aiko-pm-package** | PM 包专用 10 件套工作流 | m / l 档 PM 起草 |
-| **aiko-pm-to-dev** | 从 PM 包推导开发包 + 测试包(本工具链核心) | PM 包就绪后开发起步 |
+| **aiko-pd-package** | PD 包专用 10 件套工作流 | m / l 档 PD 起草 |
+| **aiko-pd-to-dev** | 从 PD 包推导开发包 + 测试包(本工具链核心) | PD 包就绪后开发起步 |
 | **aiko-validate-and-fix** | 跑 Validator + 按错误码自动修 | 任何起草后 |
 
-### 6.2 aiko-pm-to-dev 7 步流程(可控、高质量、不漏功能)
+### 6.2 aiko-pd-to-dev 7 步流程(可控、高质量、不漏功能)
 
 ```text
-1. 读 PM 包(列全部 REQ / ACC 给用户确认无遗漏)
+1. 读 PD 包(列全部 REQ / ACC 给用户确认无遗漏)
    ↓
 2. 工程视角探讨(强制 AskUserQuestion 3-5 个问题)
    - 服务归属:既有还是新建?
@@ -266,14 +266,14 @@ AIKO_PRE_ARCHIVE=1           # 启用归档前检查
    ↓
 3. 沉淀决策摘要,等用户确认
    ↓
-4. 推导命名 + schema(<x>-pm → <x> + <x>-test)
+4. 推导命名 + schema(<x>-pd → <x> + <x>-test)
    ↓
 5. 用 OpenSpec 原生 /opsx:propose 生成开发包
    - proposal:工程视角 Why / What / Impact + 硬约束自检
-   - specs:每个 PM REQ → 一个 Requirement(EARS + Gherkin)
+   - specs:每个 PD REQ → 一个 Requirement(EARS + Gherkin)
      带 trace 注释 <!-- trace: REQ-FN-X -->
    - design:模块结构 + 配置项 + 错误码(s 档可选)
-   - tasks:每个 PM ACC → 一行 ACC checklist + 任务步骤
+   - tasks:每个 PD ACC → 一行 ACC checklist + 任务步骤
    - review-log:档位决策 / SKIPPED-CONDITIONAL 留痕
    ↓
 6. 同流程生成 -test 包(每个 ACC → 1 个 TC)
@@ -284,36 +284,36 @@ AIKO_PRE_ARCHIVE=1           # 启用归档前检查
    - 漏 fallback → WARNING(可在 review-log 备注)
 ```
 
-详见:`.cursor/skills/aiko-pm-to-dev/SKILL.md`
+详见:`.cursor/skills/aiko-pd-to-dev/SKILL.md`
 
 ---
 
 ## 七、典型工作流
 
-### 7.1 PM 端(产品仓库)
+### 7.1 PD 端(产品仓库)
 
 ```text
-PM 用 aiko-new-change skill 建 <feature>-pm change
+PD 用 aiko-new-change skill 建 <feature>-pd change
    ↓
-按 m/l 档矩阵起草 PM 10 件套(用 aiko-pm-package skill 引导)
+按 m/l 档矩阵起草 PD 10 件套(用 aiko-pd-package skill 引导)
    ↓
 跑 aiko-validate.sh → 11 Validator 全过(0 ERROR / 0 WARNING)
    ↓
-PM 包标 status: ready-to-archive,git push
+PD 包标 status: ready-to-archive,git push
    ↓
-PM 包以 zip / git / 任意方式送达开发仓库
+PD 包以 zip / git / 任意方式送达开发仓库
 ```
 
 ### 7.2 开发端(开发仓库)
 
 ```text
-PM 包送达 → 放入 openspec/changes/<feature>-pm/
+PD 包送达 → 放入 openspec/changes/<feature>-pd/
    ↓
-开发用 aiko-pm-to-dev skill,AI 探讨工程视角
+开发用 aiko-pd-to-dev skill,AI 探讨工程视角
    ↓
 生成 <feature>(开发包)+ <feature>-test(测试包)
    ↓
-dev-coverage Validator 强制覆盖 PM 全部 REQ / ACC
+dev-coverage Validator 强制覆盖 PD 全部 REQ / ACC
    ↓
 真实编码 + 跑测试 → tasks 全勾 + test-evidence 全 pass
    ↓
@@ -330,6 +330,234 @@ status: ready-to-archive → pre-archive Validator 通过 → 归档
 
 详见:[end-to-end-walkthrough.md](end-to-end-walkthrough.md) / [openspec-ci.md](openspec-ci.md)
 
+### 7.4 制品包协作与统一归档
+
+#### 7.4.1 制品包依赖模型
+
+一个功能交付由 **1 PD 包 : 1 Test 包 : N Dev 包** 组成：
+
+```text
+PD 制品包 (1 个,pd-driven)
+    │
+    ├──────────► 测试制品包 (1 个,test-driven)
+    │            基于 PD acceptance 生成验收/功能/E2E 测试用例
+    │
+    └──────┬───► 开发制品包 A (spec-driven-<档位>)
+           │     按 capability 拆分,各自引用同一 PD 包 + 测试包
+           ├───► 开发制品包 B
+           └───► 开发制品包 C
+```
+
+关联声明在 `.openspec.yaml`：
+
+```yaml
+# 开发制品包 .openspec.yaml
+schema: spec-driven-s
+change-type: s
+status: draft
+group: extract-meeting-action-items       # 统一归档组 ID
+references:
+  - type: pd
+    change: extract-meeting-action-items-pd
+  - type: test
+    change: extract-meeting-action-items-test
+```
+
+#### 7.4.2 制品状态机
+
+每个制品包（change）有独立的 `status` 字段，流转全在本地执行：
+
+```text
+draft ──► in-progress ──► in-review ──► approved ──► ready-to-archive ──► archived
+  │                          │              │
+  └──────── rejected ◄──────┘              │
+             (回退到 in-progress)           │
+                                           └──► 归档触发统一归档
+```
+
+| 状态 | 含义 | 允许操作 |
+| :--- | :--- | :--- |
+| `draft` | 刚创建,尚未开始 | 编辑制品 |
+| `in-progress` | 正在编写 | 编辑制品 |
+| `in-review` | 提交 review | 等待 reviewer 操作 |
+| `approved` | review 通过 | 不再修改制品内容 |
+| `ready-to-archive` | 准备归档 | 触发归档操作 |
+| `archived` | 已归档 | 只读 |
+| `rejected` | review 驳回 | 回退修改 |
+
+#### 7.4.3 双模式状态管理
+
+状态变更支持两种模式,**可并存,可配置**：
+
+**本地模式（默认）**
+
+```yaml
+# .openspec.yaml
+status: approved
+status-source: local    # 本地手动变更
+```
+
+- 开发者本地修改 `status` 字段
+- 适用场景：个人项目、小团队、快速迭代
+
+**远端模式（aiko-ide 集成）**
+
+```yaml
+# .openspec.yaml
+status: approved
+status-source: remote
+status-endpoint: https://aiko-ide.internal/api/v1/changes/status
+last-synced: 2026-05-18T06:00:00Z
+```
+
+- 状态由 aiko-ide 各角色面板操作后推送
+- 本地执行 `sync-status` 从远端拉取最新状态写入本地 `status`
+- **所有流转逻辑只看本地 `status` 字段**（不管来源）
+
+两种模式的核心原则：**本地是执行引擎,远端是数据源之一。**
+
+#### 7.4.4 角色分工与制品归属
+
+| 角色 | 生成的制品 | 所在位置 | review 者 |
+| :--- | :--- | :--- | :--- |
+| PD | requirements / acceptance / glossary / ai-spec / vision / stories / nfr / ... | `<feature>-pd/` | 架构 + 开发 |
+| 测试 | test-cases / test-evidence | `<feature>-test/` | 开发 + PD |
+| 开发 | proposal / specs(delta) / design / tasks + 单测/集成测试 | `<feature>/` | PD + 测试 |
+| 架构 | architecture / adr / quality-attributes | `<feature>-arch/` | 开发 + PD |
+
+各角色在各自的 change 目录独立推进,互不干扰,通过 `references` 声明依赖关系。
+
+#### 7.4.5 跨仓库协作流
+
+制品可能分布在不同仓库（PD 仓库、开发仓库、测试仓库）：
+
+```text
+┌─────────────────────┐     ┌─────────────────────────────────────────┐
+│  PD 仓库 / 远端     │     │  开发仓库（本地）                        │
+│                     │     │                                         │
+│  <feature>-pd/      │────►│  openspec/changes/<feature>-pd/  (拉取) │
+│    requirements.md  │ pull│                                         │
+│    acceptance.md    │     │  用 aiko-pd-to-dev 推导                 │
+│    ...              │     │    ↓                                    │
+│                     │     │  openspec/changes/<feature>/     (生成) │
+│  状态: approved     │     │  openspec/changes/<feature>-test/(生成) │
+│                     │     │                                         │
+│  review 面板        │────►│  sync-status 拉取状态                   │
+│  (aiko-ide)         │ sync│    → 写入本地 .openspec.yaml status     │
+└─────────────────────┘     └─────────────────────────────────────────┘
+```
+
+原则：
+- 远端提供 PD 包原文 + review 状态
+- 本地执行所有生成、校验、流转、归档
+- 归档结果可推回远端（后续 aiko-ide 集成）
+
+#### 7.4.6 统一归档流程
+
+归档时把同 `group` 的 PD + Dev(N个) + Test 包一起归档：
+
+```bash
+openspec archive --group extract-meeting-action-items
+```
+
+执行步骤：
+
+1. **识别关联包** — 按 `group` 字段或命名约定（`*-pd` / 主体 / `*-test`）找到所有包
+2. **状态检查**（可配置）：
+   - 严格模式（`archive.requireReview: true`）：所有包 status 必须 == `approved` 或 `ready-to-archive`
+   - 宽松模式（`archive.requireReview: false`）：跳过检查直接归档
+   - 如果 `status-source: remote`：先 sync 远端最新状态再判断
+3. **Merge 到 specs/**：
+   - `specs/<capability>/spec.md` — delta merge（ADDED/MODIFIED/REMOVED）
+   - `specs/architecture/adr/` — append（按 ADR ID 去重）
+   - `specs/requirements/glossary.md` — append（按 GLOSS-* ID 去重）
+   - `specs/test-baseline/acceptance-registry.md` — append（按 ACC-* ID 去重）
+4. **移到 archive/** — 所有关联包打包移到同一个日期目录：
+
+```
+archive/
+└── 2026-05-18-extract-meeting-action-items/
+    ├── pd/                           # PD 包快照
+    │   ├── .openspec.yaml
+    │   ├── requirements.md
+    │   ├── acceptance.md
+    │   └── ...
+    ├── dev-meeting-extraction/       # 开发包 A 快照
+    │   ├── .openspec.yaml
+    │   ├── proposal.md
+    │   ├── specs/meeting-action-extraction/spec.md
+    │   └── tasks.md
+    ├── dev-notification-push/        # 开发包 B 快照(如有)
+    │   └── ...
+    └── test/                         # 测试包快照
+        ├── .openspec.yaml
+        ├── test-cases.md
+        └── test-evidence.md
+```
+
+5. **更新 specs/** 最终状态
+
+归档后 `openspec/specs/` 结构：
+
+```
+openspec/specs/
+├── capabilities/                # 行为契约（delta merge 累积）
+│   ├── nlp-command-intake/spec.md
+│   ├── meeting-action-extraction/spec.md
+│   └── ...
+├── architecture/                # 架构活文档（append 累积）
+│   ├── overview.md
+│   └── adr/
+│       ├── ADR-001-vllm.md
+│       └── ...
+├── requirements/                # 需求基线（append 累积）
+│   ├── glossary.md              # 全局术语
+│   └── nfr-baseline.md          # 全局 NFR
+└── test-baseline/               # 验收基线（append 累积）
+    └── acceptance-registry.md   # 全部 ACC 条目索引
+```
+
+#### 7.4.7 配置
+
+```yaml
+# openspec/config.yaml
+aiko:
+  enabled: true
+  archive:
+    requireReview: true          # true=强制状态检查 / false=跳过
+    groupByNaming: true          # 按 *-pd/*-test 命名自动识别关联包
+    merge:
+      - source: specs
+        target: capabilities
+        strategy: delta
+      - source: architecture
+        target: architecture
+        strategy: append
+        matchBy: id              # ADR-* 去重
+      - source: requirements
+        target: requirements
+        strategy: append
+        matchBy: id              # GLOSS-* / REQ-NFR-* 去重
+      - source: test-baseline
+        target: test-baseline
+        strategy: append
+        matchBy: id              # ACC-* 去重
+  status:
+    source: local                # local | remote
+    endpoint: null               # remote 时填 aiko-ide API URL
+    syncOnArchive: true          # 归档前自动 sync
+```
+
+#### 7.4.8 测试分工
+
+| 测试类型 | 谁写 | 放哪里 | 必需? |
+| :--- | :--- | :--- | :--- |
+| 功能测试用例（基于 acceptance） | 测试人员 | `<feature>-test/test-cases.md` | s+ 档必需 |
+| 单元测试 | 开发 | 代码仓库 `tests/unit/` | 开发本地规范,必须 |
+| 集成测试 | 开发 | 代码仓库 `tests/integration/` | 开发本地规范,必须 |
+| E2E / 自动化测试 | 测试人员 | 取决于测试包要求 | 测试包定义 |
+| test-evidence | 测试 + 开发各贡献 | `<feature>-test/test-evidence.md` | m/l 档必须 |
+
 ---
 
 ## 八、全集术语表
@@ -341,18 +569,18 @@ status: ready-to-archive → pre-archive Validator 通过 → 归档
 | 术语 | 英文 | 定义 | 出处 |
 | :--- | :--- | :--- | :--- |
 | **角色** | role | Aiko 4 个角色:产品 / 架构 / 开发 / 测试 | master-design.md §2 |
-| **PM(产品经理)** | product manager | 主笔 PM 10 件套(vision/stories/requirements/nfr/acceptance/...)的角色 | 同上 |
+| **PD(产品设计)** | product design | 主笔 PD 10 件套(vision/stories/requirements/nfr/acceptance/...)的角色 | 同上 |
 | **架构师** | architect | 主笔架构 3 件套(architecture/adr/quality-attributes)的角色 | 同上 |
 | **开发** | developer | 主笔开发 4 件套(proposal/specs/design/tasks)的角色 | 同上 |
 | **测试** | tester / QA | 主笔测试 2 件套(test-cases/test-evidence)的角色 | 同上 |
 | **change** | change | 一次工程改动的容器,对应 `openspec/changes/<name>/` 目录,含若干制品 | OpenSpec 原生 |
 | **change-type** | change-type | 5 档分档之一(xs/s/tech/m/l),决定写哪些制品 | agile-tiers.md |
-| **schema** | schema | 制品集合模板,7 种:pm-driven / arch-driven / test-driven / spec-driven-{xs,s,tech,m,l} | OpenSpec 原生 |
+| **schema** | schema | 制品集合模板,7 种:pd-driven / arch-driven / test-driven / spec-driven-{xs,s,tech,m,l} | OpenSpec 原生 |
 | **scale** | scale | 字段填充程度,3 档:small / medium / large | OpenSpec 原生 |
 | **review-log** | review log | 评审日志,记录升降档决策、SKIPPED-CONDITIONAL、争议结论 | AGENTS.md §0 |
 | **archive** | archive | change 归档(从 `openspec/changes/` 移到 `openspec/changes/archive/`)| OpenSpec 原生 |
 
-### 8.2 PM 层术语(业务视角)
+### 8.2 PD 层术语(业务视角)
 
 | 术语 | 英文 | 定义 | 主笔制品 |
 | :--- | :--- | :--- | :--- |
@@ -432,7 +660,7 @@ status: ready-to-archive → pre-archive Validator 通过 → 归档
 | **SKIPPED-CONDITIONAL** | conditionally skipped | 触发条件式制品因条件不成立而跳过,需在 review-log 留痕 | review-log.md |
 | **SKIPPED-OPTIONAL** | optionally skipped | 选填制品因主笔决定不写,可在 review-log 备注 | review-log.md |
 | **pre-archive** | pre-archive check | 归档前完整性检查(opt-in,Validator 12) | 流程 |
-| **dev-coverage** | dev coverage check | 开发包对 PM 包 REQ-FN / ACC 的覆盖率检查(Validator 11) | 流程 |
+| **dev-coverage** | dev coverage check | 开发包对 PD 包 REQ-FN / ACC 的覆盖率检查(Validator 11) | 流程 |
 
 ### 8.7 AI 与硬约束术语(AGENTS.md §Hard Constraints)
 
@@ -473,8 +701,15 @@ status: ready-to-archive → pre-archive Validator 通过 → 归档
 | **Aiko 决策树** | 5 步自检判 change-type | agile-tiers.md |
 | **升档** | 改动期间发现复杂度超预期,升到下一档 | agile-tiers.md |
 | **降档(禁止)** | 简化文档加速,违反铁律 | agile-tiers.md |
-| **跨角色协作** | PM 包 → 架构包 → 开发包 → 测试包 trace 互引用 | trace-graph.md |
-| **配套包** | 同 feature 的 4 包(`<x>-pm` / `<x>-arch` / `<x>` / `<x>-test`) | 命名约定 |
+| **跨角色协作** | PD 包 → 架构包 → 开发包 → 测试包 trace 互引用 | trace-graph.md |
+| **配套包** | 同 feature 的 4 包(`<x>-pd` / `<x>-arch` / `<x>` / `<x>-test`) | 命名约定 |
+| **制品包(artifact package)** | 一个 change 目录,含某角色为某功能产出的全部制品 | master-design.md §7.4 |
+| **group** | 统一归档组 ID,把 PD/Dev/Test 包关联为一个交付单元 | .openspec.yaml `group` 字段 |
+| **统一归档** | 把同 group 的所有制品包一次性归档(merge + archive) | `openspec archive --group` |
+| **status-source** | 状态变更来源:local(手动) 或 remote(aiko-ide 推送) | .openspec.yaml `status-source` 字段 |
+| **sync-status** | 从远端拉取最新 review 状态写入本地 | aiko-ide 集成接口 |
+| **merge strategy: delta** | ADDED/MODIFIED/REMOVED 精确合并(用于 spec.md) | specs-apply.ts |
+| **merge strategy: append** | 按 ID 去重追加(用于 glossary/ADR/ACC) | 待实现 |
 
 ---
 

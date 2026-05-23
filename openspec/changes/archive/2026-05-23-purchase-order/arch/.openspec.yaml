@@ -1,0 +1,9 @@
+schema: arch-driven
+change-type: m
+scale: medium
+status: archived
+summary: 采购订单架构包（系统分层 + 跨 capability 决策 + ADR 选型记录）
+group: purchase-order
+references:
+  - type: pd
+    change: purchase-order-pd

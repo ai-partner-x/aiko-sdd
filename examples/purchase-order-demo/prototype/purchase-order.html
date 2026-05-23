@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新建采购订单</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+    line-height: 1.5;
+  }
+  .page { max-width: 720px; margin: 32px auto; padding: 0 24px 48px; }
+  .page-title { font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+  .form-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 28px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 13px; font-weight: 500; color: #374151; }
+  .form-group label .req { color: #ef4444; margin-left: 2px; }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    padding: 9px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+  }
+  .form-group textarea { resize: vertical; min-height: 64px; }
+  .form-group .hint { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+  .form-group .hint.is-over { color: #ef4444; font-weight: 600; }
+  .form-group input:invalid,
+  .form-group textarea:invalid { border-color: #fca5a5; }
+  .form-divider { grid-column: 1 / -1; border: none; border-top: 1px solid #f1f5f9; margin: 4px 0; }
+  .form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .btn {
+    padding: 9px 20px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .btn-primary { background: #4f46e5; color: #fff; }
+  .btn-primary:disabled { background: #c7d2fe; cursor: not-allowed; }
+  .btn-secondary { background: #f1f5f9; color: #374151; }
+  .items-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .items-table th {
+    text-align: left;
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+    padding: 8px 6px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .items-table td {
+    padding: 8px 6px;
+    font-size: 14px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .items-table input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1 class="page-title">新建采购订单</h1>
+
+  <form class="form-card" id="po-form" novalidate>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>供应商名称 <span class="req">*</span></label>
+        <input type="text" name="supplier" placeholder="输入或搜索供应商" value="北京物料科技有限公司" required />
+      </div>
+
+      <div class="form-group full">
+        <label>物料明细 <span class="req">*</span></label>
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>物料名称</th>
+              <th>规格型号</th>
+              <th>数量</th>
+              <th>单价(元)</th>
+              <th>小计</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input value="工业传感器" /></td>
+              <td><input value="PT100-A" /></td>
+              <td><input type="number" value="50" style="width:70px" /></td>
+              <td><input type="number" value="380" style="width:90px" /></td>
+              <td style="font-weight:600">¥19,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="form-divider" />
+
+      <div class="form-group">
+        <label for="urgency">紧急程度 <span class="req">*</span></label>
+        <select id="urgency" name="urgency" required>
+          <option value="normal">普通</option>
+          <option value="urgent">紧急</option>
+          <option value="critical">特急</option>
+        </select>
+        <span class="hint">影响审批流程优先级</span>
+      </div>
+
+      <div class="form-group">
+        <label for="delivery-date">交货日期 <span class="req">*</span></label>
+        <input type="date" id="delivery-date" name="deliveryDate" required />
+        <span class="hint">不早于今天，默认今天 +7 天</span>
+      </div>
+
+      <div class="form-group full">
+        <label for="remark">备注</label>
+        <textarea id="remark" name="remark" maxlength="200" placeholder="采购说明、特殊要求等"></textarea>
+        <span class="hint" id="remark-count">0 / 200</span>
+      </div>
+
+      <hr class="form-divider" />
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary">取消</button>
+        <button type="submit" class="btn btn-primary" id="save-btn">保存为草稿</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  const deliveryInput = document.getElementById('delivery-date');
+  const remarkInput = document.getElementById('remark');
+  const remarkCount = document.getElementById('remark-count');
+  const saveBtn = document.getElementById('save-btn');
+  const urgencySelect = document.getElementById('urgency');
+  const form = document.getElementById('po-form');
+
+  function formatDate(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const defaultDate = new Date(today);
+  defaultDate.setDate(defaultDate.getDate() + 7);
+
+  deliveryInput.min = formatDate(today);
+  deliveryInput.value = formatDate(defaultDate);
+
+  function syncRemarkCount() {
+    const len = remarkInput.value.length;
+    remarkCount.textContent = `${len} / 200`;
+    remarkCount.classList.toggle('is-over', len >= 200);
+    saveBtn.disabled = len > 200;
+  }
+
+  remarkInput.addEventListener('input', syncRemarkCount);
+  syncRemarkCount();
+
+  urgencySelect.addEventListener('change', () => {
+    if (urgencySelect.value !== 'critical') { return; }
+    const ok = window.confirm('选择「特急」将触发加急审批流程，是否确认？');
+    if (!ok) {
+      urgencySelect.value = 'normal';
+    }
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!deliveryInput.value) {
+      window.alert('请选择交货日期');
+      deliveryInput.focus();
+      return;
+    }
+    window.alert('已保存为草稿（原型演示）');
+  });
+})();
+</script>
+</body>
+</html>

@@ -26,7 +26,7 @@ The update command SHALL refresh existing slash command files for configured too
 - **AND** ensure templates include instructions for the relevant workflow stage
 
 #### Scenario: Updating slash commands for Crush
-- **WHEN** `.crush/commands/` contains `openspec/proposal.md`, `openspec/apply.md`, and `openspec/archive.md`
+- **WHEN** `.crush/commands/` contains `openspec/proposal.mdx`, `openspec/apply.mdx`, and `openspec/archive.mdx`
 - **THEN** refresh each file using shared templates
 - **AND** include Crush-specific frontmatter with OpenSpec category and tags
 - **AND** ensure templates include instructions for the relevant workflow stage

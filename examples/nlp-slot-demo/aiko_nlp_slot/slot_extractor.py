@@ -10,9 +10,9 @@ AGENTS.md 硬约束:
   - 不调公网 LLM/API/SaaS(本模块纯本地查表 + 模糊匹配)
 
 trace:
-  - openspec/changes/add-nlp-intent-slot-pm/requirements.md#REQ-FN-NLP-010
-  - openspec/changes/add-nlp-intent-slot-pm/acceptance.md#ACC-NLP-SLOT-BUILDING
-  - openspec/changes/add-nlp-intent-slot-pm/acceptance.md#ACC-NLP-SLOT-FALLBACK
+  - openspec/changes/add-nlp-intent-slot-pd/requirements.mdx#REQ-FN-NLP-010
+  - openspec/changes/add-nlp-intent-slot-pd/acceptance.mdx#ACC-NLP-SLOT-BUILDING
+  - openspec/changes/add-nlp-intent-slot-pd/acceptance.mdx#ACC-NLP-SLOT-FALLBACK
 """
 
 from __future__ import annotations

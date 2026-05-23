@@ -27,7 +27,7 @@ afterEach(async () => {
 
 function makeMeta(): AikoChangeMetadata {
   return {
-    schema: 'pm-driven',
+    schema: 'pd-driven',
     'change-type': 's',
     scale: 'small',
   } as AikoChangeMetadata;
@@ -41,11 +41,11 @@ describe('traceValidator', () => {
 
   describe('路径 + 锚点', () => {
     it('passes when file and anchor both exist', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
 
       // 上游文件含 REQ-FN-DEMO-001
-      const upstreamRel = `openspec/changes/upstream-pm/requirements.md`;
+      const upstreamRel = `openspec/changes/upstream-pd/requirements.mdx`;
       const upstreamFull = path.join(tc.projectRoot, upstreamRel);
       await fs.mkdir(path.dirname(upstreamFull), { recursive: true });
       await fs.writeFile(upstreamFull, '## REQ-FN-DEMO-001 一些需求\n', 'utf-8');
@@ -64,12 +64,12 @@ describe('traceValidator', () => {
     });
 
     it('reports ERROR when file does not exist', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
 
       await tc.writeFile(
         'requirements.md',
-        `---\ntrace:\n  upstream:\n    - openspec/changes/non-existent/req.md#REQ-FN-X\n---\n# req\n`
+        `---\ntrace:\n  upstream:\n    - openspec/changes/non-existent/req.mdx#REQ-FN-X\n---\n# req\n`
       );
 
       const issues = traceValidator.run({
@@ -81,10 +81,10 @@ describe('traceValidator', () => {
     });
 
     it('reports ERROR when file exists but anchor missing', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
 
-      const upstreamRel = `openspec/changes/upstream-pm/requirements.md`;
+      const upstreamRel = `openspec/changes/upstream-pd/requirements.mdx`;
       const upstreamFull = path.join(tc.projectRoot, upstreamRel);
       await fs.mkdir(path.dirname(upstreamFull), { recursive: true });
       await fs.writeFile(upstreamFull, '## REQ-FN-OTHER 别的需求\n', 'utf-8');
@@ -103,10 +103,10 @@ describe('traceValidator', () => {
     });
 
     it('passes when anchor matches yaml id field', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
 
-      const upstreamRel = `openspec/changes/upstream-pm/requirements.md`;
+      const upstreamRel = `openspec/changes/upstream-pd/requirements.mdx`;
       const upstreamFull = path.join(tc.projectRoot, upstreamRel);
       await fs.mkdir(path.dirname(upstreamFull), { recursive: true });
       await fs.writeFile(
@@ -131,7 +131,7 @@ describe('traceValidator', () => {
 
   describe('裸 ID(同 change 内引用)', () => {
     it('passes when bare ID is defined in some local md', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
 
       // requirements.md 定义 REQ-FN-NLP-010
@@ -154,7 +154,7 @@ describe('traceValidator', () => {
     });
 
     it('reports ERROR when bare ID not defined anywhere in change', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
 
       await tc.writeFile('requirements.md', '## REQ-FN-OK 已定义\n');
@@ -172,7 +172,7 @@ describe('traceValidator', () => {
     });
 
     it('also recognizes IDs declared in markdown headings', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
 
       // 没有 yaml id 字段,但 H2 标题里有
@@ -203,12 +203,12 @@ describe('traceValidator', () => {
       });
       cleanups.push(tc);
 
-      // 在另一个兄弟 change 中定义 REQ-FN-NLP-001(模拟 PM 包定义,arch 包跨 change 引)
+      // 在另一个兄弟 change 中定义 REQ-FN-NLP-001(模拟 PD 包定义,arch 包跨 change 引)
       const siblingDir = path.join(
         tc.projectRoot,
         'openspec',
         'changes',
-        'feature-pm'
+        'feature-pd'
       );
       await fs.mkdir(siblingDir, { recursive: true });
       await fs.writeFile(
@@ -217,7 +217,7 @@ describe('traceValidator', () => {
         'utf-8'
       );
 
-      // 本 change(feature-arch)在 adr 中裸引上游 PM 包的 ID
+      // 本 change(feature-arch)在 adr 中裸引上游 PD 包的 ID
       await tc.writeFile(
         'adr.md',
         `---\ntrace:\n  upstream:\n    - REQ-FN-NLP-001\n---\n# adr\n`
@@ -244,7 +244,7 @@ describe('traceValidator', () => {
         tc.projectRoot,
         'openspec',
         'changes',
-        'feature-pm'
+        'feature-pd'
       );
       await fs.mkdir(siblingDir, { recursive: true });
       await fs.writeFile(
@@ -280,7 +280,7 @@ describe('traceValidator', () => {
         'openspec',
         'changes',
         'archive',
-        'old-pm'
+        'old-pd'
       );
       await fs.mkdir(archiveDir, { recursive: true });
       await fs.writeFile(
@@ -314,7 +314,7 @@ describe('traceValidator', () => {
       '客户合同',
       '<待补>',
     ])('skips external/free-text reference: "%s"', async (refValue) => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
 
       await tc.writeFile(
@@ -343,12 +343,12 @@ describe('traceValidator', () => {
       'related-guard',
       'related-eval',
     ])('detects refs under trace.%s', async (key) => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
 
       await tc.writeFile(
         'requirements.md',
-        `---\ntrace:\n  ${key}:\n    - openspec/changes/missing/x.md#FAKE\n---\n# req\n`
+        `---\ntrace:\n  ${key}:\n    - openspec/changes/missing/x.mdx#FAKE\n---\n# req\n`
       );
 
       const issues = traceValidator.run({
@@ -362,7 +362,7 @@ describe('traceValidator', () => {
 
   describe('zero refs / empty', () => {
     it('passes when no trace fields at all', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile('requirements.md', '# 没有 trace\n');
 
@@ -375,7 +375,7 @@ describe('traceValidator', () => {
     });
 
     it('passes when trace.upstream is empty array', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',

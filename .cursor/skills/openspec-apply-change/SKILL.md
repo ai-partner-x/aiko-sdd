@@ -148,6 +148,14 @@ What would you like to do?
 - Pause on errors, blockers, or unclear requirements - don't guess
 - Use contextFiles from CLI output, don't assume specific file names
 
+**Aiko 项目（spec-driven 开发包）**
+
+当仓库启用 Aiko 且 change 属于某 `group`（存在 sibling `<feature>-pd` + `<feature>-test`）时，**叠加** [aiko-apply-dev](../aiko-apply-dev/SKILL.md)：
+
+1. 阶段 A：仅实施 `tasks.md` **§1–§2**（capability + 可选 TDD）
+2. 阶段 B：§1+§2 全 `[x]` 后，读 test 包 `test-cases.mdx`，生成 PD 级 E2E 脚本（§3）
+3. 阶段 C：跑 E2E 全绿 + 回填 `test-evidence`（§4–§5）后才可验收 / archive
+
 **Fluid Workflow Integration**
 
 This skill supports the "actions on a change" model:

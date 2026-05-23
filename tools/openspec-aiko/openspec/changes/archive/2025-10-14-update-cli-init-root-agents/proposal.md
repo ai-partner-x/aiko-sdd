@@ -7,7 +7,7 @@ OpenSpec currently creates the root-level `AGENTS.md` stub only when teams expli
 - Adjust CLI specs, prompts, and success messaging to reflect the new categories while keeping extend-mode behaviour consistent.
 - Update automated tests and fixtures to cover the unconditional stub creation and the reworked prompt flow.
 - Refresh documentation and onboarding snippets so they no longer describe the stub as opt-in and instead call out the new grouping.
-- Ensure `openspec update` continues to reconcile both `openspec/AGENTS.md` and the root stub, documenting the expected behaviour so mismatched setups self-heal.
+- Ensure `openspec update` continues to reconcile both `openspec/AGENTS.mdx` and the root stub, documenting the expected behaviour so mismatched setups self-heal.
 
 ## Impact
 - Affected specs: `cli-init`, `cli-update`

@@ -22,7 +22,7 @@
  *      ACC 不应是孤立的"魔法数字"。
  *
  * 适用范围:
- *   - 仅 pm-driven schema(NFR / acceptance 主笔层)启用
+ *   - 仅 pd-driven schema(NFR / acceptance 主笔层)启用
  *   - nfr.md / acceptance.md 都不存在 → 跳过(其他校验已覆盖"档位必填")
  *
  * 注:本 Validator 不报"acceptance.md 中的 ACC 没被任何 NFR 引用",
@@ -35,6 +35,7 @@ import * as path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import type { ValidationIssue } from '../../core/validation/types.js';
+import { resolvePdArtifactFile } from '../artifact-sources.js';
 import { AIKO_MESSAGES } from '../messages.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
@@ -50,17 +51,19 @@ export const nfrAcceptanceCoverageValidator: AikoValidator = {
   description:
     '校验 nfr.md 中 NFR 与 acceptance.md 中 ACC 的双向互覆盖:NFR 必引 ACC、ACC 必回引 REQ、引用的 ACC 必须存在。',
   enabled(ctx: ValidatorContext): boolean {
-    // 仅 pm-driven 启用(NFR 与 acceptance 的主笔层)
-    return ctx.metadata.schema === 'pm-driven';
+    // 仅 pd-driven 启用(NFR 与 acceptance 的主笔层)
+    return ctx.metadata.schema === 'pd-driven';
   },
   run({ changeDir }: ValidatorContext): ValidationIssue[] {
     const issues: ValidationIssue[] = [];
 
-    const nfrPath = path.join(changeDir, 'nfr.md');
-    const accPath = path.join(changeDir, 'acceptance.md');
+    const nfrFile = resolvePdArtifactFile(changeDir, 'nfr');
+    const accFile = resolvePdArtifactFile(changeDir, 'acceptance');
+    const nfrRel = nfrFile?.relPath ?? 'nfr.mdx';
+    const accRel = accFile?.relPath ?? 'acceptance.mdx';
 
-    const nfrEntries = fs.existsSync(nfrPath) ? extractEntries(nfrPath, NFR_ID_REGEX) : [];
-    const accEntries = fs.existsSync(accPath) ? extractEntries(accPath, ACC_ID_REGEX) : [];
+    const nfrEntries = nfrFile ? extractEntries(nfrFile.absPath, NFR_ID_REGEX) : [];
+    const accEntries = accFile ? extractEntries(accFile.absPath, ACC_ID_REGEX) : [];
     const accIdSet = new Set(accEntries.map((e) => e.id));
 
     // A + B: NFR 必有 acceptance + 引用 ACC 必须存在
@@ -69,18 +72,18 @@ export const nfrAcceptanceCoverageValidator: AikoValidator = {
       if (linkedAccs.length === 0) {
         issues.push({
           level: 'WARNING',
-          path: 'nfr.md',
-          message: AIKO_MESSAGES.NFR_NO_ACCEPTANCE_LINK('nfr.md', nfr.id),
+          path: nfrRel,
+          message: AIKO_MESSAGES.NFR_NO_ACCEPTANCE_LINK(nfrRel, nfr.id),
         });
       } else {
         const missing = linkedAccs.filter((id) => !accIdSet.has(id));
-        if (missing.length > 0 && fs.existsSync(accPath)) {
-          // 仅当 acceptance.md 存在时才校验"引用的 ACC 必须存在"。
-          // acceptance.md 不存在的情况由 matrix Validator(必填件缺失)负责。
+        if (missing.length > 0 && accFile) {
+          // 仅当 acceptance 存在时才校验"引用的 ACC 必须存在"。
+          // acceptance 不存在的情况由 matrix Validator(必填件缺失)负责。
           issues.push({
             level: 'ERROR',
-            path: 'nfr.md',
-            message: AIKO_MESSAGES.NFR_REFS_MISSING_ACC('nfr.md', nfr.id, missing),
+            path: nfrRel,
+            message: AIKO_MESSAGES.NFR_REFS_MISSING_ACC(nfrRel, nfr.id, missing),
           });
         }
       }
@@ -92,8 +95,8 @@ export const nfrAcceptanceCoverageValidator: AikoValidator = {
       if (!hasReqLink) {
         issues.push({
           level: 'WARNING',
-          path: 'acceptance.md',
-          message: AIKO_MESSAGES.ACC_NO_REQUIREMENT_LINK('acceptance.md', acc.id),
+          path: accRel,
+          message: AIKO_MESSAGES.ACC_NO_REQUIREMENT_LINK(accRel, acc.id),
         });
       }
     }
@@ -190,7 +193,7 @@ function collectRefs(node: unknown, refs: string[], skipFirstId: boolean): void 
       refs.push(trimmed);
       return;
     }
-    // 形式 2: 路径锚点(如 openspec/changes/.../requirements.md#REQ-FN-NLP-010)
+    // 形式 2: 路径锚点(如 openspec/changes/.../requirements.mdx#REQ-FN-NLP-010)
     //         抓 # 后的部分,也算一次引用
     const anchorMatch = /#([A-Z][A-Z0-9_-]+)\s*$/.exec(trimmed);
     if (anchorMatch) {

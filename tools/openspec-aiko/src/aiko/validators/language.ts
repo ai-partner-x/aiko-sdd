@@ -35,6 +35,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import type { ValidationIssue } from '../../core/validation/types.js';
+import { isArtifactSourceFile, listArtifactSourceFiles } from '../artifact-sources.js';
 import { AIKO_MESSAGES } from '../messages.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
@@ -54,7 +55,7 @@ const MIN_FILE_SIZE_FOR_RATIO_CHECK = 200;
 const RATIO_EXEMPT_PATH_FRAGMENTS = ['specs/', 'specs\\'];
 
 /** 文件名命中即豁免中文比例检查(英文对照表场景合理)。 */
-const RATIO_EXEMPT_FILENAMES = new Set(['glossary.md']);
+const RATIO_EXEMPT_FILENAMES = new Set(['glossary.md', 'glossary.mdx']);
 
 /** 行级豁免关键词 */
 const NEGATIVE_HINTS = [
@@ -81,7 +82,7 @@ export const languageValidator: AikoValidator = {
   },
   run({ changeDir }: ValidatorContext): ValidationIssue[] {
     const issues: ValidationIssue[] = [];
-    const mdFiles = listMarkdownFiles(changeDir);
+    const mdFiles = listArtifactSourceFiles(changeDir);
 
     for (const f of mdFiles) {
       const sourceRel = path.relative(changeDir, f) || path.basename(f);
@@ -311,27 +312,4 @@ function isExempt(line: string): boolean {
     if (line.includes(hint)) return true;
   }
   return false;
-}
-
-function listMarkdownFiles(dir: string): string[] {
-  const out: string[] = [];
-  walk(dir, out);
-  return out;
-
-  function walk(d: string, acc: string[]): void {
-    let entries: fs.Dirent[];
-    try {
-      entries = fs.readdirSync(d, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      const full = path.join(d, entry.name);
-      if (entry.isDirectory()) {
-        walk(full, acc);
-      } else if (entry.isFile() && entry.name.endsWith('.md')) {
-        acc.push(full);
-      }
-    }
-  }
 }

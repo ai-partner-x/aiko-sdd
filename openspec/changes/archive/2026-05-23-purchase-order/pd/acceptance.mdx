@@ -1,0 +1,299 @@
+---
+id: purchase-order-pd
+schema: pd-driven
+artifact: acceptance
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/requirements.mdx
+    - openspec/changes/purchase-order-pd/nfr.mdx
+  downstream:
+    - openspec/changes/purchase-order-pd/rollout.mdx
+---
+
+# 验收门禁：采购订单
+
+## 索引
+
+| ID | 关联 REQ / NFR |
+| :--- | :--- |
+| ACC-PO-FORM-001 | REQ-FN-PO-012 |
+| ACC-PO-FORM-002 | REQ-FN-PO-016 |
+| ACC-PO-FORM-003 | REQ-FN-PO-015 |
+| ACC-PO-URGENCY-001 | REQ-FN-PO-015 |
+| ACC-PO-LINE-001 | REQ-FN-PO-002 |
+| ACC-PO-SAVE-001 | REQ-NFR-PERF-001 |
+| ACC-PO-WORKFLOW-001 | REQ-FN-PO-003 |
+| ACC-PO-APPROVAL-001 | REQ-FN-PO-004, REQ-NFR-PERF-002 |
+| ACC-PO-PAYMENT-001 | REQ-FN-PO-005 |
+| ACC-PO-SEC-001 | REQ-SEC-PO-001, REQ-NFR-SEC-001 |
+| ACC-PO-AVAIL-001 | REQ-NFR-AVAIL-001 |
+| ACC-PO-OBS-001 | REQ-NFR-OBS-001 |
+| ACC-PO-STAT-001 | REQ-NFR-PERF-012 |
+| ACC-PO-NA-INTENT | REQ-NFR-PERF-013（不适用占位） |
+| ACC-PO-NA-RECOMMEND | REQ-NFR-PERF-014（不适用占位） |
+
+---
+
+## ACC-PO-NA-INTENT：意图识别不适用（占位）
+
+```yaml
+id: ACC-PO-NA-INTENT
+status: draft
+predicate: not_applicable == true
+dataset: n/a-non-ai-project
+sample-size: 0
+measurement: review-log exemption
+pass-condition: 本 change 无 NLP，见 review-log §2.1
+trace:
+  upstream:
+    - REQ-NFR-PERF-013
+```
+
+---
+
+## ACC-PO-NA-RECOMMEND：推荐不适用（占位）
+
+```yaml
+id: ACC-PO-NA-RECOMMEND
+status: draft
+predicate: not_applicable == true
+dataset: n/a-non-ai-project
+sample-size: 0
+measurement: review-log exemption
+pass-condition: 本 change 无推荐，见 review-log §2.1
+trace:
+  upstream:
+    - REQ-NFR-PERF-014
+```
+
+---
+
+## ACC-PO-FORM-001：交货日期校验
+
+```yaml
+id: ACC-PO-FORM-001
+status: draft
+predicate: delivery_date_required_and_not_past == true
+dataset: po-form-validation-suite
+sample-size: 50
+measurement: manual + automated UI test
+pass-condition: 交货日期为空时提交报错「请选择交货日期」；选择过去日期不可选
+trace:
+  upstream:
+    - REQ-FN-PO-012
+    - REQ-NFR-PERF-001
+```
+
+---
+
+## ACC-PO-FORM-002：备注字数限制
+
+```yaml
+id: ACC-PO-FORM-002
+status: draft
+predicate: remark_max_length_enforced == true
+dataset: po-remark-boundary-cases
+sample-size: 20
+measurement: UI test
+pass-condition: 超过 200 字时字符计数变红，保存按钮禁用
+trace:
+  upstream:
+    - REQ-FN-PO-016
+```
+
+---
+
+## ACC-PO-FORM-003：紧急程度枚举
+
+```yaml
+id: ACC-PO-FORM-003
+status: draft
+predicate: urgency_enum_only == true
+dataset: po-urgency-enum-cases
+sample-size: 10
+measurement: API + UI test
+pass-condition: 仅接受 normal / urgent / critical 三值；不存在传真号字段
+trace:
+  upstream:
+    - REQ-FN-PO-015
+```
+
+---
+
+## ACC-PO-URGENCY-001：特急二次确认
+
+```yaml
+id: ACC-PO-URGENCY-001
+status: draft
+predicate: critical_urgency_confirm_dialog == true
+dataset: po-critical-confirm-cases
+sample-size: 5
+measurement: UI test
+pass-condition: 选择「特急」时弹出确认对话框，取消则回退为上一选中值
+trace:
+  upstream:
+    - REQ-FN-PO-015
+    - STORY-002
+```
+
+---
+
+## ACC-PO-LINE-001：明细行校验
+
+```yaml
+id: ACC-PO-LINE-001
+status: draft
+predicate: line_item_min_one_valid == true
+dataset: po-line-item-cases
+sample-size: 30
+measurement: integration test
+pass-condition: 零行或数量<=0 时不可提交
+trace:
+  upstream:
+    - REQ-FN-PO-002
+```
+
+---
+
+## ACC-PO-SAVE-001：保存性能
+
+```yaml
+id: ACC-PO-SAVE-001
+status: draft
+predicate: po_form_save_latency_p95_ms <= 3000
+dataset: po-form-save-500-samples
+sample-size: 500
+measurement: benchmark on /api/purchase-orders
+pass-condition: P95 <= 3000 ms
+trace:
+  upstream:
+    - REQ-NFR-PERF-001
+    - REQ-FN-PO-001
+```
+
+---
+
+## ACC-PO-WORKFLOW-001：提交与驳回重提
+
+```yaml
+id: ACC-PO-WORKFLOW-001
+status: draft
+predicate: submit_and_resubmit_after_reject == true
+dataset: po-workflow-e2e-suite
+sample-size: 20
+measurement: integration test
+pass-condition: 草稿可提交；驳回后可编辑同一 orderId 重提，保留审批意见
+trace:
+  upstream:
+    - REQ-FN-PO-003
+    - STORY-004
+```
+
+---
+
+## ACC-PO-APPROVAL-001：审批列表与排序
+
+```yaml
+id: ACC-PO-APPROVAL-001
+status: draft
+predicate: approval_list_sorted_and_p95_ok == true
+dataset: po-approval-list-200-users
+sample-size: 200
+measurement: benchmark + UI test
+pass-condition: 待办按 critical > urgent > normal 排序；列表 P95 <= 3000 ms
+trace:
+  upstream:
+    - REQ-FN-PO-004
+    - REQ-NFR-PERF-002
+```
+
+---
+
+## ACC-PO-PAYMENT-001：付款确认闭环
+
+```yaml
+id: ACC-PO-PAYMENT-001
+status: draft
+predicate: payment_confirm_closes_order == true
+dataset: po-payment-flow-suite
+sample-size: 15
+measurement: integration test
+pass-condition: 财务确认后 status=paid，不可再次编辑
+trace:
+  upstream:
+    - REQ-FN-PO-005
+```
+
+---
+
+## ACC-PO-SEC-001：权限与审计
+
+```yaml
+id: ACC-PO-SEC-001
+status: draft
+predicate: po_audit_log_completeness == 1.0
+dataset: po-audit-1000-actions
+sample-size: 1000
+measurement: security audit sample
+pass-condition: 越权操作 100% 拒绝；审批动作 100% 有 audit 记录
+trace:
+  upstream:
+    - REQ-SEC-PO-001
+    - REQ-NFR-SEC-001
+```
+
+---
+
+## ACC-PO-AVAIL-001：可用性
+
+```yaml
+id: ACC-PO-AVAIL-001
+status: draft
+predicate: po_service_availability >= 0.995
+dataset: po-prod-30d
+sample-size: 30
+measurement: uptime monitor
+pass-condition: 30 天滚动可用性 >= 99.5%
+trace:
+  upstream:
+    - REQ-NFR-AVAIL-001
+```
+
+---
+
+## ACC-PO-OBS-001：埋点覆盖
+
+```yaml
+id: ACC-PO-OBS-001
+status: draft
+predicate: po_workflow_event_coverage >= 0.99
+dataset: po-workflow-events-checklist
+sample-size: 100
+measurement: telemetry audit
+pass-condition: 提交/通过/驳回/付款 四类事件均有埋点
+trace:
+  upstream:
+    - REQ-NFR-OBS-001
+```
+
+---
+
+## ACC-PO-STAT-001：采购月报汇总耗时
+
+```yaml
+id: ACC-PO-STAT-001
+status: draft
+predicate: po_stat_aggregate_duration_ms <= 60000
+dataset: po-monthly-report-aggregate
+sample-size: 10
+measurement: batch job benchmark
+pass-condition: 月报汇总任务 P95 <= 60s
+trace:
+  upstream:
+    - REQ-NFR-PERF-012
+```

@@ -125,7 +125,7 @@ Kilo Code discovers team workflows automatically. Save the generated files under
 <details>
 <summary><strong>AGENTS.md Compatible</strong> (click to expand)</summary>
 
-These tools automatically read workflow instructions from `openspec/AGENTS.md`. Ask them to follow the OpenSpec workflow if they need a reminder. Learn more about the [AGENTS.md convention](https://agents.md/).
+These tools automatically read workflow instructions from `openspec/AGENTS.mdx`. Ask them to follow the OpenSpec workflow if they need a reminder. Learn more about the [AGENTS.md convention](https://agents.md/).
 
 | Tools |
 |-------|
@@ -213,10 +213,10 @@ After `openspec init` completes, you'll receive a suggested prompt to help popul
 
 ```text
 Populate your project context:
-"Please read openspec/project.md and help me fill it out with details about my project, tech stack, and conventions"
+"Please read openspec/project.mdx and help me fill it out with details about my project, tech stack, and conventions"
 ```
 
-Use `openspec/project.md` to define project-level conventions, standards, architectural patterns, and other guidelines that should be followed across all changes.
+Use `openspec/project.mdx` to define project-level conventions, standards, architectural patterns, and other guidelines that should be followed across all changes.
 
 ### Create Your First Change
 
@@ -249,7 +249,7 @@ Iterate on the specifications until they match your needs:
 You: Can you add acceptance criteria for the role and team filters?
 
 AI:  I'll update the spec delta with scenarios for role and team filters.
-     *Edits openspec/changes/add-profile-filters/specs/profile/spec.md and tasks.md.*
+     *Edits openspec/changes/add-profile-filters/specs/profile/spec.mdx and tasks.md.*
 ```
 
 #### 4. Implement the Change
@@ -260,7 +260,7 @@ You: The specs look good. Let's implement this change.
      (Shortcut for tools with slash commands: /openspec:apply add-profile-filters)
 
 AI:  I'll work through the tasks in the add-profile-filters change.
-     *Implements tasks from openspec/changes/add-profile-filters/tasks.md*
+     *Implements tasks from openspec/changes/add-profile-filters/tasks.mdx*
      *Marks tasks complete: Task 1.1 ✓, Task 1.2 ✓, Task 2.1 ✓...*
 ```
 
@@ -314,7 +314,7 @@ openspec/
                 └── spec.md   # Delta showing additions
 ```
 
-### AI-Generated Spec (created in `openspec/specs/auth/spec.md`):
+### AI-Generated Spec (created in `openspec/specs/auth/spec.mdx`):
 
 ```markdown
 # Auth Specification
@@ -331,7 +331,7 @@ The system SHALL issue a JWT on successful login.
 - THEN a JWT is returned
 ```
 
-### AI-Generated Change Delta (created in `openspec/changes/add-2fa/specs/auth/spec.md`):
+### AI-Generated Change Delta (created in `openspec/changes/add-2fa/specs/auth/spec.mdx`):
 
 ```markdown
 # Delta for Auth
@@ -345,7 +345,7 @@ The system MUST require a second factor during login.
 - THEN an OTP challenge is required
 ```
 
-### AI-Generated Tasks (created in `openspec/changes/add-2fa/tasks.md`):
+### AI-Generated Tasks (created in `openspec/changes/add-2fa/tasks.mdx`):
 
 ```markdown
 ## 1. Database Setup

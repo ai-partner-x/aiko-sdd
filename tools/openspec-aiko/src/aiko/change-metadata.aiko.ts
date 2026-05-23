@@ -6,10 +6,14 @@
  *   - 通过替换 src/utils/change-metadata.ts 的 import,让 OpenSpec CLI 校验时
  *     自动应用本扩展(包括 writeChangeMetadata / readChangeMetadata 流程)。
  *
- * 第一批硬约束:
+ * 硬约束:
  *   1. change-type 字段必填,取值 ∈ {xs, s, tech, m, l}。
- *   2. schema 后缀与 change-type 一致(仅 spec-driven-* 系列)。
- *   3. tech 档不应配 pm-driven。
+ *   2. tech 档不应配 pd-driven。
+ *
+ * **历史约束(已废弃)**:
+ *   旧版本要求 `schema=spec-driven-<X>` 后缀必须 = `change-type`。
+ *   现在开发层统一 `schema: spec-driven`,档位仅由 `change-type` 表达。
+ *   旧 alias (spec-driven-xs/s/tech/m/l) 仍兼容,但不再校验后缀一致。
  */
 
 import { z } from 'zod';
@@ -24,6 +28,29 @@ export type AikoChangeTypeValue = z.infer<typeof AikoChangeType>;
 /** Aiko 字段三档(项目规模),用于决定每个制品填多少字段。 */
 export const AikoScale = z.enum(['small', 'medium', 'large']);
 export type AikoScaleValue = z.infer<typeof AikoScale>;
+
+/** 制品包状态机。详见 docs/master-design.md §7.4.2。 */
+export const AikoStatus = z.enum([
+  'draft',
+  'in-progress',
+  'in-review',
+  'approved',
+  'rejected',
+  'ready-to-archive',
+  'archived',
+]);
+export type AikoStatusValue = z.infer<typeof AikoStatus>;
+
+/** 状态来源:本地手动 or 远端同步(aiko-ide)。 */
+export const AikoStatusSource = z.enum(['local', 'remote']);
+export type AikoStatusSourceValue = z.infer<typeof AikoStatusSource>;
+
+/** 制品包关联引用(PD/Test/Arch 包引用)。 */
+export const AikoReference = z.object({
+  type: z.enum(['pd', 'test', 'arch', 'dev']),
+  change: z.string().min(1),
+});
+export type AikoReferenceValue = z.infer<typeof AikoReference>;
 /**
  * 扩展后的 ChangeMetadata schema。
  *
@@ -35,8 +62,11 @@ export type AikoScaleValue = z.infer<typeof AikoScale>;
  * - references: Aiko 选填,关联文档 / 规范链接。
  *
  * 跨字段约束:
- * - schema=spec-driven-<X> 与 change-type=<X> 必须一致。
- * - change-type=tech 时 schema 不能为 pm-driven。
+ * - change-type=tech 时 schema 不能为 pd-driven(工程主导,无产品需求)。
+ *
+ * **已废弃**:
+ * - 旧约束「schema=spec-driven-<X> 后缀必须 = change-type」不再校验。
+ *   开发层统一 schema=spec-driven,档位由 change-type 决定。
  */
 export const AikoChangeMetadataSchema = z
   .object({
@@ -53,33 +83,31 @@ export const AikoChangeMetadataSchema = z
     'change-type': AikoChangeType,
     scale: AikoScale.optional(),
     summary: z.string().max(500).optional(),
-    references: z.array(z.string()).optional(),
+    references: z.union([
+      z.array(z.string()),
+      z.array(AikoReference),
+    ]).optional(),
+
+    // ── 状态与协作字段(§7.4) ────────────────────────────────────
+    status: AikoStatus.optional().default('draft'),
+    'status-source': AikoStatusSource.optional().default('local'),
+    'status-endpoint': z.string().url().nullable().optional(),
+    'last-synced': z.string().optional(),
+    group: z.string().min(1).optional(),  // 统一归档组 ID
   })
   .superRefine((data, ctx) => {
-    // 跨字段约束 1: schema 后缀与 change-type 一致(仅 spec-driven-* 系列)
-    if (data.schema.startsWith('spec-driven-')) {
-      const suffix = data.schema.slice('spec-driven-'.length);
-      if (suffix !== data['change-type']) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['schema'],
-          message: AIKO_MESSAGES.SCHEMA_TYPE_SUFFIX_MISMATCH(
-            data.schema,
-            data['change-type'],
-            suffix
-          ),
-        });
-      }
-    }
-
-    // 跨字段约束 2: tech 档为工程主导,不应配 pm-driven
-    if (data['change-type'] === 'tech' && data.schema === 'pm-driven') {
+    // 跨字段约束: tech 档为工程主导,不应配 pd-driven
+    if (data['change-type'] === 'tech' && data.schema === 'pd-driven') {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['change-type'],
-        message: AIKO_MESSAGES.TECH_INCOMPATIBLE_WITH_PM,
+        message: AIKO_MESSAGES.TECH_INCOMPATIBLE_WITH_PD,
       });
     }
+
+    // 注: 旧约束「spec-driven-<X> 后缀必须 = change-type」已废弃。
+    //     开发层 SSoT 收拢到 schema=spec-driven + change-type tag,
+    //     不再校验后缀一致。spec-driven-* 旧 alias 仍可工作。
   });
 
 export type AikoChangeMetadata = z.infer<typeof AikoChangeMetadataSchema>;

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOD: 采购订单表单 — 新增交货日期 + 备注字段</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fafbfc; color: #1a1a2e; line-height: 1.6; }
+
+  /* Layout */
+  .container { max-width: 860px; margin: 0 auto; padding: 32px 24px; }
+
+  /* Header */
+  .change-header { border-bottom: 1px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 32px; }
+  .change-header h1 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .change-meta { display: flex; gap: 16px; font-size: 13px; color: #64748b; }
+  .change-meta .tag { padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+  .tag-mod { background: #fef3c7; color: #92400e; }
+  .tag-trace { background: #e0e7ff; color: #3730a3; }
+
+  /* Section */
+  .section { margin-bottom: 40px; }
+  .section-title { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
+
+  /* Context card */
+  .context-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; }
+  .context-card p { font-size: 14px; color: #475569; margin-bottom: 8px; }
+  .field-list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .field-list li { background: #fff; border: 1px solid #e2e8f0; padding: 4px 12px; border-radius: 4px; font-size: 13px; color: #334155; }
+
+  /* Delta */
+  .delta-card { border: 2px solid #f59e0b; border-radius: 8px; padding: 20px; background: #fffbeb; }
+  .delta-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid #fde68a; }
+  .delta-item:last-child { border-bottom: none; }
+  .delta-badge { background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 3px; white-space: nowrap; margin-top: 2px; }
+  .delta-content { flex: 1; }
+  .delta-content strong { font-size: 15px; }
+  .delta-content .desc { font-size: 13px; color: #78350f; margin-top: 4px; }
+  .delta-content .constraint { font-size: 12px; color: #92400e; background: #fef3c7; padding: 2px 8px; border-radius: 3px; display: inline-block; margin-top: 6px; }
+
+  /* Result - Form Preview */
+  .result-form { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .form-title { font-size: 16px; font-weight: 600; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 13px; font-weight: 500; color: #374151; }
+  .form-group label .req { color: #ef4444; }
+  .form-group input, .form-group textarea, .form-group select { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; background: #fff; }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79,70,229,0.1); }
+
+  /* Highlight new fields */
+  .form-group.is-new { position: relative; background: #ecfdf5; padding: 12px; border-radius: 8px; border: 1px dashed #10b981; }
+  .form-group.is-new::before { content: '＋新增'; position: absolute; top: -8px; right: 8px; background: #10b981; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
+
+  /* Footer */
+  .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
+  .btn { padding: 8px 20px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; font-weight: 500; }
+  .btn-primary { background: #4f46e5; color: #fff; }
+  .btn-secondary { background: #f1f5f9; color: #374151; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ═══════════ HEADER ═══════════ -->
+  <div class="change-header">
+    <h1>✏️ 采购订单创建表单 — 新增交货日期 + 备注字段</h1>
+    <div class="change-meta">
+      <span class="tag tag-mod">modification</span>
+      <span class="tag tag-trace">trace: REQ-FN-PO-012</span>
+      <span>影响页面: 新建订单</span>
+    </div>
+  </div>
+
+  <!-- ═══════════ 1. CONTEXT ═══════════ -->
+  <div class="section">
+    <div class="section-title">📍 上下文（当前状态）</div>
+    <div class="context-card">
+      <p><strong>页面:</strong> 采购订单 → 新建订单</p>
+      <p><strong>当前表单含 5 个字段:</strong></p>
+      <ul class="field-list">
+        <li>供应商名称</li>
+        <li>物料名称</li>
+        <li>规格型号</li>
+        <li>数量</li>
+        <li>单价</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════ 2. DELTA ═══════════ -->
+  <div class="section">
+    <div class="section-title">✏️ 本次变更（增量）</div>
+    <div class="delta-card">
+      <div class="delta-item">
+        <span class="delta-badge">＋字段</span>
+        <div class="delta-content">
+          <strong>交货日期</strong>
+          <div class="desc">日期选择器，插入位置: 「单价」之后</div>
+          <span class="constraint">必填 · 不早于今天 · 格式 YYYY-MM-DD</span>
+        </div>
+      </div>
+      <div class="delta-item">
+        <span class="delta-badge">＋字段</span>
+        <div class="delta-content">
+          <strong>备注</strong>
+          <div class="desc">多行文本框，插入位置: 「交货日期」之后（表单末尾）</div>
+          <span class="constraint">选填 · 最大 200 字 · placeholder: "采购说明、特殊要求等"</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 3. RESULT (变更后完整态) ═══════════ -->
+  <div class="section">
+    <div class="section-title">📋 变更后表单预览</div>
+    <div class="result-form">
+      <div class="form-title">新建采购订单</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>供应商名称 <span class="req">*</span></label>
+          <input type="text" placeholder="输入或搜索供应商" value="北京物料科技有限公司" />
+        </div>
+        <div class="form-group">
+          <label>物料名称 <span class="req">*</span></label>
+          <input type="text" value="工业传感器" />
+        </div>
+        <div class="form-group">
+          <label>规格型号 <span class="req">*</span></label>
+          <input type="text" value="PT100-A" />
+        </div>
+        <div class="form-group">
+          <label>数量 <span class="req">*</span></label>
+          <input type="number" value="50" />
+        </div>
+        <div class="form-group">
+          <label>单价 (元) <span class="req">*</span></label>
+          <input type="number" value="380" />
+        </div>
+
+        <!-- ▼▼▼ 新增字段 ▼▼▼ -->
+        <div class="form-group is-new">
+          <label>交货日期 <span class="req">*</span></label>
+          <input type="date" value="2026-06-15" min="2026-05-20" />
+        </div>
+        <div class="form-group full is-new">
+          <label>备注</label>
+          <textarea placeholder="采购说明、特殊要求等" maxlength="200">请确保包装防静电</textarea>
+        </div>
+        <!-- ▲▲▲ 新增字段 ▲▲▲ -->
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary">取消</button>
+        <button class="btn btn-primary">保存为草稿</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -22,6 +22,10 @@ openspec-validate-report/
 *.bak
 *.bak.*
 
+# Node.js demo(examples/purchase-order-demo 等)
+examples/**/node_modules/
+examples/**/dist/
+
 # Python demo(examples/nlp-slot-demo)
 examples/**/.venv/
 examples/**/__pycache__/

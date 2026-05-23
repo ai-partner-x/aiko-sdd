@@ -19,25 +19,35 @@ metadata:
 
 ## 第 1 步:读 change-type 决定启用规则
 
-**必做**:`cat openspec/changes/<change>/.openspec.yaml | grep change-type`。
+**必做两件事**:
 
-按 [docs/agile-tiers.md](../../../docs/agile-tiers.md) 「19 制品 × 5 档矩阵」查规则:
+1. 读当前 change 的 `change-type`:`cat openspec/changes/<change>/.openspec.yaml | grep change-type`
+2. 读当前 schema 的对应 artifact 的 `changeTypes` 字段:
+   `cat openspec/schemas/<schema>/schema.yaml`,找到目标 artifact,看它的:
+   - `changeTypes` (SSoT,每档启用规则)
+   - `conditionalWhen` (触发条件描述,若 changeTypes 中是 `conditional`)
+
+按规则决定行为:
 
 | 规则 | 行为 |
 | :--- | :--- |
-| ● 必填 | 直接起草完整内容 |
-| ⚡ 触发条件式 | 询问触发条件是否成立;成立则起草,不成立则在 `review-log.md` 留 `SKIPPED-CONDITIONAL` |
-| ○ 选填 | 询问主笔人是否需要;不需要则在 `review-log.md` 留 `SKIPPED-OPTIONAL` |
-| ─ 跳过 | **不生成**;如果用户强制要求,提示「档位不匹配,建议升档」 |
+| `required` | 直接起草完整内容 |
+| `conditional` | 询问触发条件(见 artifact 自带的 `conditionalWhen`)是否成立;成立则起草,不成立则在 `review-log.md` 留 `SKIPPED-CONDITIONAL` |
+| `optional` | 询问主笔人是否需要;不需要则在 `review-log.md` 留 `SKIPPED-OPTIONAL` |
+| `skip` | **不生成**;如果用户强制要求,提示「档位不匹配,建议升档」 |
 
-### ⚡ 触发条件清单
+### `conditional` 触发条件来源
 
-- `nfr.md`(s 档):本次改动改变性能 / 可用性 / 安全 / 兼容性目标值时必填
-- `acceptance.md`(tech 档):本次改动影响外部可观测行为时必填
-- `ai-spec.md`(s/m 档):本次改动引入或修改 AI / ML / LLM / RAG / 推荐能力时必填
-- `adr.md`(s 档):本次改动引入新依赖、新选型、新协议时必填
+不要自己背触发条件清单,**直接读 schema.yaml 里 artifact 的 `conditionalWhen` 字段**。例:
 
-询问用户触发条件是否成立,**不要默认为成立**。
+```yaml
+- id: nfr
+  changeTypes: { xs: skip, s: conditional, tech: skip, m: required, l: required }
+  conditionalWhen:
+    s: 本次改动改变性能 / 可用性 / 安全 / 兼容性目标值
+```
+
+询问用户触发条件是否成立,**不要默认为成立**。`docs/agile-tiers.md` 仍可作为人读叙事参考,但矩阵的单一真相源**已迁到 schema.yaml**。
 
 ## 第 2 步:读 SSoT 决定写什么
 
@@ -45,20 +55,20 @@ metadata:
 
 | 制品 | 唯一回答 | **严禁写** |
 | :--- | :--- | :--- |
-| `vision.md` | 为什么做、给谁、做什么范围、什么时候发 | 功能能力、NFR 数字、AI 方案、技术架构 |
-| `stories.md` | 用户视角的场景与故事 | "系统 SHALL/MUST" 系统视角句式、业务规则细节 |
-| `requirements.md` | 系统应做哪些功能 | 完整 EARS / GIVEN-WHEN-THEN、表名、API 字段、AI 模型方案 |
-| `nfr.md` | 系统属性的目标值是多少 | 功能行为、实现策略 |
-| `acceptance.md` | 怎样算达标 | 需求叙述、测试执行步骤、实现方案 |
-| `product-design.md` | 产品层设计约束(原型 / IA / 交互) | 表结构、API 字段、技术架构 |
-| `risks.md` | 产品视角风险 | 工程实施风险细节(归 proposal) |
-| `rollout.md` | 怎么发布、监控、回滚、客服 | 工程部署细节、代码级监控 |
-| `glossary.md` | 术语是什么意思 | mermaid 图块(归 architecture) |
-| `ai-spec.md` | 为什么用 AI、怎么用、怎么评、怎么兜底 | 具体模型品牌(归 adr.md)、Prompt 话术 |
+| `vision.mdx` | 为什么做、给谁、做什么范围、什么时候发 | 功能能力、NFR 数字、AI 方案、技术架构 |
+| `stories.mdx` | 用户视角的场景与故事 | "系统 SHALL/MUST" 系统视角句式、业务规则细节 |
+| `requirements.mdx` | 系统应做哪些功能 | 完整 EARS / GIVEN-WHEN-THEN、表名、API 字段、AI 模型方案 |
+| `nfr.mdx` | 系统属性的目标值是多少 | 功能行为、实现策略 |
+| `acceptance.mdx` | 怎样算达标 | 需求叙述、测试执行步骤、实现方案 |
+| `product-design.mdx` | 产品层设计约束(原型 / IA / 交互) | 表结构、API 字段、技术架构 |
+| `risks.mdx` | 产品视角风险 | 工程实施风险细节(归 proposal) |
+| `rollout.mdx` | 怎么发布、监控、回滚、客服 | 工程部署细节、代码级监控 |
+| `glossary.mdx` | 术语是什么意思 | mermaid 图块(归 architecture) |
+| `ai-spec.mdx` | 为什么用 AI、怎么用、怎么评、怎么兜底 | 具体模型品牌(归 adr.md)、Prompt 话术 |
 | `architecture.md` | 系统级边界和共享机制 | capability 内部实现 |
 | `adr.md` | 关键决策被选择,为什么 | 业务规则、普通任务 |
 | `quality-attributes.md` | NFR 通过架构策略保障 | 重新定义目标值 |
-| `proposal.md` | 本次工程 change 启动原因 | PM 需求事实(只引 ID)、架构正文 |
+| `proposal.md` | 本次工程 change 启动原因 | PD 需求事实(只引 ID)、架构正文 |
 | `specs/**/*.md` | capability 对外行为契约(EARS / GIVEN-WHEN-THEN) | 业务背景、架构选型 |
 | `design.md` | capability 内部怎么实现 | 系统级架构、需求目标 |
 | `tasks.md` | 怎么实施、怎么验证 | 新方案、新需求 |
@@ -83,13 +93,13 @@ metadata:
 
 | 硬约束 | 主笔制品 | 字段 |
 | :--- | :--- | :--- |
-| AI 不可用必须降级到手动模式 | `acceptance.md` | `ACC-*-FALLBACK` 门禁 |
-| AI 模型与数据不出企业内网 | `ai-spec.md` 或 `adr.md` | `deployment-boundary: { network: enterprise-internal-only }` |
-| 不调用公网 LLM/API/SaaS | `nfr.md REQ-NFR-SEC-*` | `external_llm_call_count: = 0` |
-| 训练集与评估集严格隔离 | `ai-spec.md` | `DATA-*: { isolation: strict }` |
-| 性能预算 5 数字(5s 解析 / 3s 加载 / 1min 统计 / 90% 意图 / 95% 推荐) | `nfr.md REQ-NFR-PERF-*` | metric + target 形如 "<= N" 或 ">= 0.NN" |
+| AI 不可用必须降级到手动模式 | `acceptance.mdx` | `ACC-*-FALLBACK` 门禁 |
+| AI 模型与数据不出企业内网 | `ai-spec.mdx` 或 `adr.md` | `deployment-boundary: { network: enterprise-internal-only }` |
+| 不调用公网 LLM/API/SaaS | `nfr.mdx REQ-NFR-SEC-*` | `external_llm_call_count: = 0` |
+| 训练集与评估集严格隔离 | `ai-spec.mdx` | `DATA-*: { isolation: strict }` |
+| 性能预算 5 数字(5s 解析 / 3s 加载 / 1min 统计 / 90% 意图 / 95% 推荐) | `nfr.mdx REQ-NFR-PERF-*` | metric + target 形如 "<= N" 或 ">= 0.NN" |
 
-xs/s/tech 档没有 PM 包时,这些字段必须就近塞到 `tasks` / `adr` / 注释中,**不能省**。
+xs/s/tech 档没有 PD 包时,这些字段必须就近塞到 `tasks` / `adr` / 注释中,**不能省**。
 
 ## 第 4 步:格式规范
 
@@ -198,13 +208,13 @@ INFO 级提示按需在 `review-log.md` 备注。如果出 ERROR,按错误关键
 
 ## 起草顺序建议(同 change 内)
 
-PM 包(pm-driven · m/l 档):
+PD 包(pd-driven · m/l 档):
 
 ```text
 vision → stories → requirements → nfr → acceptance → product-design → risks → rollout → glossary → ai-spec
 ```
 
-理由:vision 提供范围,stories 提供用户视角,requirements 提供能力,nfr 提供数字,acceptance 提供门禁(基于 nfr),其他 PM 件并列。
+理由:vision 提供范围,stories 提供用户视角,requirements 提供能力,nfr 提供数字,acceptance 提供门禁(基于 nfr),其他 PD 件并列。
 
 开发包(spec-driven-s/m/l):
 
@@ -222,7 +232,7 @@ test-cases → (开发完成后) test-evidence
 
 - `aiko-new-change`:建新 change(决策树 + 骨架)
 - `aiko-validate-and-fix`:跑 validate + 自动修常见错误
-- `aiko-pm-package`:PM 包专用起草工作流(stories/requirements/nfr/acceptance 逐件)
+- `aiko-pd-package`:PD 包专用起草工作流(stories/requirements/nfr/acceptance 逐件)
 
 ## 相关文档
 

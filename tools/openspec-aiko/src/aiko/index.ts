@@ -46,13 +46,32 @@ export {
 } from './change-metadata.aiko.js';
 export {
   TIER_MATRIX,
+  getTierMatrix,
   getTierRule,
   listArtifactsByRule,
+  clearTierMatrixCache,
+  type ArtifactMatrixEntry,
+  type ArtifactLayer,
   type ChangeType,
   type TierRule,
 } from './tier-matrix.js';
 export { validateMatrixCompliance } from './matrix-validator.js';
 export { AIKO_MESSAGES } from './messages.js';
+export {
+  resolveBundle,
+  applyBundleMetadata,
+  applyPackageMetadata,
+  buildInitialBundleFields,
+  getExpectedReferences,
+  slugForRole,
+  slugsForGroup,
+  referencesEqual,
+  loadReferenceTemplatesSync,
+  DEFAULT_REFERENCE_TEMPLATES,
+  type FeatureBundle,
+  type PackageRole,
+  type FeatureSlugs,
+} from './feature-bundle.js';
 // Validator Registry 公共 API(供单元测试 / debug 工具使用):
 export { VALIDATORS } from './registry.js';
 export {
@@ -111,18 +130,25 @@ export function isAikoEnabled(projectRoot: string): boolean {
 /**
  * Aiko 自定义 schema 是否要求 spec delta?
  *
- * 仅 spec-driven-s/m/l 系列必须有 spec delta(开发层契约)。
- * spec-driven-xs / spec-driven-tech 矩阵里 specs 为 ─(跳过),不要求 delta。
- * pm-driven / arch-driven / test-driven 不写 spec,同样不应被 "No deltas found" 阻塞。
+ * 规则:
+ *   - 统一 `spec-driven`:由 change-type 决定(xs/tech=skip → false, s/m/l=required → true)
+ *   - 旧 alias `spec-driven-xs` / `spec-driven-tech`:false(specs 矩阵为 skip)
+ *   - 旧 alias `spec-driven-s/m/l`:true(specs 矩阵为 required)
+ *   - pd-driven / arch-driven / test-driven:false(不产 spec delta)
+ *   - 未知 schema(用户自定义 fork):按 OpenSpec 默认行为(true,要求 delta)
+ *
+ * 注: 新 schema=spec-driven 时,本函数无法仅靠 schema 名判断,
+ *     默认返回 true(要求 delta);上层应改为传入 change-type,详见
+ *     `schemaRequiresDeltaForChange(schemaName, changeType)`。
  */
 export function schemaRequiresDelta(schemaName: string): boolean {
-  // xs / tech 档:1-3 件套,无 spec
+  // xs / tech 档旧 alias:1-3 件套,无 spec
   if (schemaName === 'spec-driven-xs') return false;
   if (schemaName === 'spec-driven-tech') return false;
-  // s / m / l 必须有 spec
+  // s / m / l 旧 alias 必须有 spec
   if (schemaName.startsWith('spec-driven')) return true;
-  // 其他 Aiko schema(pm/arch/test)
-  if (schemaName === 'pm-driven' || schemaName === 'arch-driven' || schemaName === 'test-driven') {
+  // 其他 Aiko schema(pd/arch/test)
+  if (schemaName === 'pd-driven' || schemaName === 'arch-driven' || schemaName === 'test-driven') {
     return false;
   }
   // 未知 schema(用户自定义 fork)按 OpenSpec 默认行为(true,要求 delta)
@@ -130,9 +156,50 @@ export function schemaRequiresDelta(schemaName: string): boolean {
 }
 
 /**
+ * 配对 schema + change-type 判断是否需要 spec delta。
+ *
+ * 优先用本函数(传 change-type),仅在拿不到 change-type 时回退到 `schemaRequiresDelta`。
+ */
+export function schemaRequiresDeltaForChange(
+  schemaName: string,
+  changeType: AikoChangeTypeValue
+): boolean {
+  if (schemaName === 'spec-driven') {
+    return changeType === 's' || changeType === 'm' || changeType === 'l';
+  }
+  return schemaRequiresDelta(schemaName);
+}
+
+/**
+ * 判断给定 schema 是否属于开发层(dev lane)。
+ *
+ * 主路径只识别 `spec-driven`。`spec-driven-*` 旧 alias 已删除,
+ * 但本函数仍保留 startsWith 兜底,以便外部系统(如 Collab 中旧绑定)发来的
+ * 旧 schema 名仍能被识别为 dev layer,Validator 给出合适的提示。
+ */
+export function isDevSchema(schemaName: string): boolean {
+  return schemaName === 'spec-driven' || schemaName.startsWith('spec-driven-');
+}
+
+/** PD 层 schema 判断。 */
+export function isPdSchema(schemaName: string): boolean {
+  return schemaName === 'pd-driven';
+}
+
+/** 架构层 schema 判断。 */
+export function isArchSchema(schemaName: string): boolean {
+  return schemaName === 'arch-driven';
+}
+
+/** 测试层 schema 判断。 */
+export function isTestSchema(schemaName: string): boolean {
+  return schemaName === 'test-driven';
+}
+
+/**
  * 过滤 OpenSpec 原 delta 校验产生的"No deltas found"错误。
  *
- * 用于 pm-driven / arch-driven / test-driven 等不产出 spec delta 的 schema。
+ * 用于 pd-driven / arch-driven / test-driven 等不产出 spec delta 的 schema。
  * 这些 schema 的 change 应该跑 Aiko 矩阵校验,而不是 OpenSpec 原 delta 校验。
  */
 export function filterDeltaErrors(issues: ValidationIssue[]): ValidationIssue[] {
@@ -147,11 +214,14 @@ export function filterDeltaErrors(issues: ValidationIssue[]): ValidationIssue[] 
 }
 
 /**
- * 从 schema 名推导 Aiko change-type。
+ * 从 schema 名推导 Aiko change-type(仅用于 .openspec.yaml 缺 change-type 时的兜底默认)。
  *
  * 规则:
- *   - spec-driven-<X>  → <X>(若 X ∈ {xs, s, tech, m, l})
- *   - 其他(pm-driven / arch-driven / test-driven / spec-driven / 任意 fork) → 'm'(标准档)
+ *   - spec-driven-<X>(旧 alias) → <X>(若 X ∈ {xs, s, tech, m, l})
+ *   - spec-driven / pd-driven / arch-driven / test-driven / 任意 fork → 'm'(标准档默认)
+ *
+ * 推荐: 新建 change 应在 .openspec.yaml 显式声明 change-type,
+ *       不依赖本函数推导(尤其新统一的 spec-driven 无法从 schema 名得出档位)。
  */
 export function inferChangeTypeFromSchema(schemaName: string): AikoChangeTypeValue {
   const match = schemaName.match(/^spec-driven-(xs|s|tech|m|l)$/);

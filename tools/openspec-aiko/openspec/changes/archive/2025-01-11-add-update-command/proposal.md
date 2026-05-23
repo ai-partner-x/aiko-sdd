@@ -7,7 +7,7 @@ Users need a way to update their local OpenSpec instructions (README.md and CLAU
 ## What Changes
 
 - Add new `openspec update` CLI command that updates OpenSpec instructions
-- Replace `openspec/README.md` with the latest template
+- Replace `openspec/README.mdx` with the latest template
   - Safe because this file is fully OpenSpec-managed
 - Update only the OpenSpec-managed block in `CLAUDE.md` using markers
   - Preserve all user content outside markers

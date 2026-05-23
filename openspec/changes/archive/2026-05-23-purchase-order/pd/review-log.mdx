@@ -1,0 +1,78 @@
+---
+id: purchase-order-pd
+schema: pd-driven
+artifact: review-log
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+change-type: m
+scale: medium
+---
+
+# 评审记录：purchase-order-pd
+
+## 1. 档位决策
+
+| 项 | 结论 |
+| :--- | :--- |
+| change-type | **m** — 跨采购表单、审批流、财务三个子模块，含 NFR 与上线运营 |
+| scale | medium |
+| schema | pd-driven |
+
+## 1.1 矩阵启用件
+
+| 制品 | 决策 | 理由 |
+| :--- | :--- | :--- |
+| vision | ● 已起草 | m 档必填 |
+| stories | ● 已起草 | m 档必填 |
+| requirements | ● 已起草 | m 档必填 |
+| nfr | ● 已起草 | m 档必填 |
+| acceptance | ● 已起草 | m 档必填 |
+| product-design | ● 已起草 | m 档选填，有原型 assets，主动启用 |
+| risks | ● 已起草 | m 档选填，含外部依赖审批引擎 |
+| rollout | ● 已起草 | m 档必填 |
+| glossary | ● 已起草 | m 档必填 |
+| ai-spec | SKIPPED-CONDITIONAL | 本 change 无 AI/ML/LLM 能力，不触发 |
+
+## 1.2 触发条件式
+
+| 制品 | 触发条件 | 结论 |
+| :--- | :--- | :--- |
+| ai-spec | 引入或修改 AI 能力 | **不成立** → 跳过 |
+
+## 1.3 项目级硬约束覆盖
+
+| AGENTS 硬约束 metric | 本 change 覆盖方式 |
+| :--- | :--- |
+| parse_latency_p95_ms | REQ-NFR-PERF-010 等价于 REQ-NFR-PERF-001 / ACC-PO-SAVE-001 |
+| seat_match_latency_p95_ms | REQ-NFR-PERF-011 等价于 REQ-NFR-PERF-002 / ACC-PO-APPROVAL-001 |
+| stat_aggregate_duration_ms | REQ-NFR-PERF-012 / ACC-PO-STAT-001 |
+| intent_accuracy | REQ-NFR-PERF-013 `not-applicable: true`（无 NLP） |
+| recommend_accuracy | REQ-NFR-PERF-014 `not-applicable: true`（无推荐） |
+
+## 2. 豁免与备注
+
+### 2.1 非 AI 项目 intent / recommend 占位
+
+- perf-budget Validator 要求 5 个 project metric 均有 yaml 条目。
+- `intent_accuracy` / `recommend_accuracy` 在本 change 标记 `not-applicable: true`，理由见 nfr.mdx REQ-NFR-PERF-013/014。
+
+### 2.2 中文字符比例 INFO 豁免
+
+- acceptance / requirements / nfr / rollout 等文件 yaml block 与 ID 密集，英文占比偏高属合理场景，接受 INFO 提示。
+
+### 2.3 glossary 预定义术语
+
+- GLOSS-PO-* 在 requirements.mdx 中已引用；下游 dev/test change 将继续引用。
+
+## 3. 评审状态
+
+| 日期 | 动作 | 参与人 | 结论 |
+| :--- | :--- | :--- | :--- |
+| 2026-05-20 | 初稿生成（AI + 产品示例） | 产品.示例 | draft，待架构/开发/测试 review |
+
+## 4. 开放问题
+
+- [ ] 审批引擎 v2 是否能在 MILE-001 前就绪（见 DEP-001）
+- [ ] 移动审批是否一期必须，或降为二期（见 RISK-002）

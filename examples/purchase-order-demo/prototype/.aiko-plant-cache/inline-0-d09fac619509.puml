@@ -1,0 +1,22 @@
+@startuml inline-0-d09fac619509
+title 采购订单审批流程
+
+|采购员|
+start
+:创建采购订单;
+:填写表单字段;
+:提交审批;
+
+|部门主管|
+:审批订单;
+if (是否通过?) then (是)
+  |财务|
+  :付款确认;
+  stop
+else (否)
+  |采购员|
+  :修改后重新提交;
+  detach
+endif
+
+@enduml

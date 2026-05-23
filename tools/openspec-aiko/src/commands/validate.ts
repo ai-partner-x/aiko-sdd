@@ -4,6 +4,7 @@ import { Validator } from '../core/validation/validator.js';
 import { isInteractive, resolveNoInteractive } from '../utils/interactive.js';
 import { getActiveChangeIds, getSpecIds } from '../utils/item-discovery.js';
 import { nearestMatches } from '../utils/match.js';
+import { resolveCapabilitySpecFile } from '../aiko/artifact-sources.js';
 
 type ItemType = 'change' | 'spec';
 
@@ -161,7 +162,14 @@ export class ValidateCommand {
       process.exitCode = report.valid ? 0 : 1;
       return;
     }
-    const file = path.join(process.cwd(), 'openspec', 'specs', id, 'spec.md');
+    const specDir = path.join(process.cwd(), 'openspec', 'specs', id);
+    const specResolved = resolveCapabilitySpecFile(specDir);
+    if (!specResolved) {
+      console.error(`Specification '${id}' not found at openspec/specs/${id}/spec.mdx`);
+      process.exitCode = 1;
+      return;
+    }
+    const file = specResolved.absPath;
     const start = Date.now();
     const report = await validator.validateSpec(file);
     const durationMs = Date.now() - start;
@@ -249,7 +257,18 @@ export class ValidateCommand {
     for (const id of specIds) {
       queue.push(async () => {
         const start = Date.now();
-        const file = path.join(process.cwd(), 'openspec', 'specs', id, 'spec.md');
+        const specDir = path.join(process.cwd(), 'openspec', 'specs', id);
+        const specResolved = resolveCapabilitySpecFile(specDir);
+        if (!specResolved) {
+          return {
+            id,
+            type: 'spec' as const,
+            valid: false,
+            issues: [{ level: 'ERROR', path: 'file', message: `ENOENT: spec not found at openspec/specs/${id}/spec.mdx` }],
+            durationMs: Date.now() - start,
+          };
+        }
+        const file = specResolved.absPath;
         const report = await validator.validateSpec(file);
         const durationMs = Date.now() - start;
         return { id, type: 'spec' as const, valid: report.valid, issues: report.issues, durationMs };

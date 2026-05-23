@@ -11,14 +11,14 @@ spec(EARS + Gherkin)
   ↓
 真 benchmark(benchmarks/,30 条数据集)
   ↓
-真 evidence(openspec/changes/add-nlp-intent-slot-test/test-evidence.md)
+真 evidence(openspec/changes/add-nlp-intent-slot-test/test-evidence.mdx)
 ```
 
 ## 对应的 OpenSpec change
 
 | change | 路径 |
 | :--- | :--- |
-| PM 包 | [openspec/changes/add-nlp-intent-slot-pm/](../../openspec/changes/add-nlp-intent-slot-pm/) |
+| PD 包 | [openspec/changes/add-nlp-intent-slot-pd/](../../openspec/changes/add-nlp-intent-slot-pd/) |
 | 开发包(本 demo 的 spec) | [openspec/changes/add-nlp-intent-slot/](../../openspec/changes/add-nlp-intent-slot/) |
 | 测试包(test-evidence) | [openspec/changes/add-nlp-intent-slot-test/](../../openspec/changes/add-nlp-intent-slot-test/) |
 
@@ -68,7 +68,7 @@ nlp-slot-demo/
 
 ## 与 spec 的对应关系
 
-`tests/test_extract_building.py` 中每个测试类**直接对应** [add-nlp-intent-slot/specs/nlp-command-intake/spec.md](../../openspec/changes/add-nlp-intent-slot/specs/nlp-command-intake/spec.md) 的 Scenario:
+`tests/test_extract_building.py` 中每个测试类**直接对应** [add-nlp-intent-slot/specs/nlp-command-intake/spec.md](../../openspec/changes/add-nlp-intent-slot/specs/nlp-command-intake/spec.mdx) 的 Scenario:
 
 | 测试类 | 对应 Scenario / 硬约束 |
 | :--- | :--- |

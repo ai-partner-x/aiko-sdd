@@ -1,8 +1,0 @@
-schema: pm-driven
-change-type: s
-scale: small
-status: draft
-summary: 会议结束后 AI 自动抽取要点与待办事项,推送给与会人(s 档,新 capability)
-references:
-  - openspec/changes/nlp-command-intake-pm/ai-spec.md
-  - AGENTS.md §Hard Constraints

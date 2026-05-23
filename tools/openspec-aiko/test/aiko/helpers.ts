@@ -9,9 +9,27 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 
 import type { ValidationIssue } from '../../src/core/validation/types.js';
+import { clearTierMatrixCache } from '../../src/aiko/tier-matrix.js';
+
+/**
+ * 真实 aiko-sdd 仓库的 schemas 目录路径(测试 fixture 来源)。
+ *
+ * createTestChange 会把这个目录软链到临时 projectRoot/openspec/schemas,
+ * 让 matrix-validator 能从 projectRoot 解析到 changeTypes 矩阵。
+ */
+const REPO_SCHEMAS_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  '..',
+  '..',
+  'openspec',
+  'schemas'
+);
 
 export interface TestChange {
   /** 项目根(含 openspec/) */
@@ -46,8 +64,23 @@ export async function createTestChange(opts: {
   const changeDir = path.join(projectRoot, 'openspec', 'changes', changeName);
   await fs.mkdir(changeDir, { recursive: true });
 
+  // 软链真实 schemas/ 到 projectRoot,让 matrix-validator 能加载到 aiko 自定义
+  // schema 的 changeTypes 矩阵。tier-matrix 缓存以 projectRoot 为 key,临时目录
+  // 不会跨用例串扰,但仍 clear 一下保证测试隔离。
+  clearTierMatrixCache();
+  const schemasParent = path.join(projectRoot, 'openspec');
+  await fs.mkdir(schemasParent, { recursive: true });
+  try {
+    await fs.symlink(REPO_SCHEMAS_DIR, path.join(schemasParent, 'schemas'), 'dir');
+  } catch {
+    // Fallback: 部分 CI / Windows 不支持软链,改为递归复制。
+    await fs.cp(REPO_SCHEMAS_DIR, path.join(schemasParent, 'schemas'), {
+      recursive: true,
+    });
+  }
+
   const meta = [
-    `schema: ${opts.schema ?? 'pm-driven'}`,
+    `schema: ${opts.schema ?? 'pd-driven'}`,
     `change-type: ${opts.changeType ?? 's'}`,
     'scale: small',
     opts.extraMeta ?? '',

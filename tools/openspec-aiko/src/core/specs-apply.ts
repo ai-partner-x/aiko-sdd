@@ -51,6 +51,19 @@ export interface SpecsApplyOutput {
 // Public API
 // -----------------------------------------------------------------------------
 
+async function resolveDeltaSpecFile(capabilityDir: string): Promise<string | null> {
+  for (const ext of ['.mdx', '.md']) {
+    const candidate = path.join(capabilityDir, `spec${ext}`);
+    try {
+      await fs.access(candidate);
+      return candidate;
+    } catch {
+      // try next extension
+    }
+  }
+  return null;
+}
+
 /**
  * Find all delta spec files that need to be applied from a change.
  */
@@ -62,31 +75,28 @@ export async function findSpecUpdates(changeDir: string, mainSpecsDir: string): 
     const entries = await fs.readdir(changeSpecsDir, { withFileTypes: true });
 
     for (const entry of entries) {
-      if (entry.isDirectory()) {
-        const specFile = path.join(changeSpecsDir, entry.name, 'spec.md');
-        const targetFile = path.join(mainSpecsDir, entry.name, 'spec.md');
+      if (!entry.isDirectory()) continue;
 
-        try {
-          await fs.access(specFile);
+      const specFile = await resolveDeltaSpecFile(path.join(changeSpecsDir, entry.name));
+      if (!specFile) continue;
 
-          // Check if target exists
-          let exists = false;
-          try {
-            await fs.access(targetFile);
-            exists = true;
-          } catch {
-            exists = false;
-          }
+      const ext = path.extname(specFile);
+      const targetFile = path.join(mainSpecsDir, entry.name, `spec${ext}`);
 
-          updates.push({
-            source: specFile,
-            target: targetFile,
-            exists,
-          });
-        } catch {
-          // Source spec doesn't exist, skip
-        }
+      // Check if target exists
+      let exists = false;
+      try {
+        await fs.access(targetFile);
+        exists = true;
+      } catch {
+        exists = false;
       }
+
+      updates.push({
+        source: specFile,
+        target: targetFile,
+        exists,
+      });
     }
   } catch {
     // No specs directory in change

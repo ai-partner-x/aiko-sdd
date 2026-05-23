@@ -46,7 +46,7 @@
 
 按 schema 限定校验范围:
 
-- `pm-driven` → 仅校验 layer = pm 的 10 件
+- `pd-driven` → 仅校验 layer = pd 的 10 件
 - `arch-driven` → 仅校验 layer = arch 的 3 件
 - `spec-driven-*` → 仅校验 layer = dev 的 4 件
 - `test-driven` → 仅校验 layer = test 的 2 件
@@ -150,7 +150,7 @@
 **职责**:校验 nfr.md / acceptance.md 性能字段规范 + 项目级硬约束 5 数字软提示。
 **代码**:`src/aiko/validators/perf-budget.ts`
 **测试**:32 用例
-**enabled**:仅 `pm-driven` 与 `spec-driven-*` 启用。
+**enabled**:仅 `pd-driven` 与 `spec-driven-*` 启用。
 
 ### 规则
 
@@ -198,7 +198,7 @@ AGENTS.md §0 列举的 5 个项目硬约束(指令解析延迟 ≤ 5 s、工位
 - 改 predicate:`target: 5000` → `target: "<= 5000"`
 - 改延迟命名:`parse_latency` → `parse_latency_p95_ms`,target 改 `<=`
 - 改准确率方向:`<= 0.90` → `>= 0.90`
-- 项目级硬约束未覆盖:补对应 metric,或在 review-log 备注豁免理由(参 [nlp-command-intake-pm/review-log.md](../openspec/changes/nlp-command-intake-pm/review-log.md))
+- 项目级硬约束未覆盖:补对应 metric,或在 review-log 备注豁免理由(参 [nlp-command-intake-pd/review-log.md](../openspec/changes/nlp-command-intake-pd/review-log.mdx))
 
 ---
 
@@ -208,7 +208,7 @@ AGENTS.md §0 列举的 5 个项目硬约束(指令解析延迟 ≤ 5 s、工位
 **职责**:防止同一事实在多个制品中重复定义(单一事实源原则)。
 **代码**:`src/aiko/validators/ssot.ts`
 **测试**:51 用例
-**enabled**:仅 `pm-driven` 与 `spec-driven-*` 启用。
+**enabled**:仅 `pd-driven` 与 `spec-driven-*` 启用。
 
 ### 规则(参 [docs/single-source-of-truth.md](single-source-of-truth.md))
 
@@ -288,7 +288,7 @@ AGENTS.md §0 列举的 5 个项目硬约束(指令解析延迟 ≤ 5 s、工位
 **职责**:校验 NFR ↔ ACC 双向互覆盖,防止 SSoT 链断裂。
 **代码**:`src/aiko/validators/nfr-acceptance-coverage.ts`
 **测试**:17 用例
-**enabled**:仅 `pm-driven` 启用。
+**enabled**:仅 `pd-driven` 启用。
 
 ### 规则
 
@@ -332,7 +332,7 @@ AGENTS.md §0 列举的 5 个项目硬约束(指令解析延迟 ≤ 5 s、工位
 **职责**:校验 glossary.md 中定义的 GLOSS-* 至少被引用一次,避免死代码。
 **代码**:`src/aiko/validators/glossary-usage.ts`
 **测试**:14 用例
-**enabled**:仅 `pm-driven` + m / l 档启用(s 档术语少不必校验)。
+**enabled**:仅 `pd-driven` + m / l 档启用(s 档术语少不必校验)。
 
 ### 规则
 
@@ -415,7 +415,7 @@ ID 定义来源:**仅 YAML 顶层 / 1-2 列缩进的 `id: <ID>` 字段**。
 
 设计取舍:Markdown 标题中的 ID(如 `### TC-NLP-INPUT-001: 空输入拒绝`)通常只是"自描述标题",不算定义 — 权威定义在 yaml block。这避免了"标题 + 紧跟 yaml id 同 ID"模式的大量误报。
 
-跳过 `specs/` 目录下的所有文件(允许 spec 中再次出现 PM 层 ID)。
+跳过 `specs/` 目录下的所有文件(允许 spec 中再次出现 PD 层 ID)。
 
 ID 前缀清单:VISION / GOAL / PERSONA / SCOPE / MILE / SCEN / STORY / REQ-FN / REQ-ALG / REQ-SEC / REQ-DOC / REQ-NFR-* / ACC / DESIGN / IA / INTERACT / INTEG / CONSTR / ASSUM / DEP / RISK / ROLL / METRIC / ALERT / SOP / GLOSS / AI-FRAME / MODEL / DATA / EVAL / GUARD / ARCH / ADR / QA-* / TC / EV。
 
@@ -436,64 +436,64 @@ ID 前缀清单:VISION / GOAL / PERSONA / SCOPE / MILE / SCEN / STORY / REQ-FN /
 ## 11. dev-coverage
 
 **ID**:`dev-coverage`
-**职责**:校验开发包(spec-driven-*)是否覆盖配套 PM 包的全部 REQ-FN-* / ACC-*。
+**职责**:校验开发包(spec-driven-*)是否覆盖配套 PD 包的全部 REQ-FN-* / ACC-*。
 **代码**:`src/aiko/validators/dev-coverage.ts`
 **测试**:17 用例
-**enabled**:仅 `spec-driven-*` 启用,且 `aiko.pm-package != none`。
+**enabled**:仅 `spec-driven-*` 启用,且 `aiko.pd-package != none`。
 
 ### 命名约定
 
-开发包 `<feature>` 与 PM 包 `<feature>-pm` 配对。
+开发包 `<feature>` 与 PD 包 `<feature>-pd` 配对。
 
-例:`add-meeting-room-apply` ↔ `add-meeting-room-apply-pm`
+例:`add-meeting-room-apply` ↔ `add-meeting-room-apply-pd`
 
 ### 规则
 
-#### A. PM REQ-FN-* 必须在开发 specs 中被引用(ERROR)
+#### A. PD REQ-FN-* 必须在开发 specs 中被引用(ERROR)
 
-PM 包 `requirements.md` 中每个 `REQ-FN-*` ID,必须在开发包 `specs/**/*.md` 中作为字符串至少出现 1 次(通常在 `<!-- trace: ... -->` HTML 注释 / EARS 描述中)。
+PD 包 `requirements.md` 中每个 `REQ-FN-*` ID,必须在开发包 `specs/**/*.md` 中作为字符串至少出现 1 次(通常在 `<!-- trace: ... -->` HTML 注释 / EARS 描述中)。
 
-防止从 PM 包推导开发包时漏功能。
+防止从 PD 包推导开发包时漏功能。
 
-#### B. PM ACC-* 必须在开发包中被引用(ERROR)
+#### B. PD ACC-* 必须在开发包中被引用(ERROR)
 
-PM 包 `acceptance.md` 中每个 `ACC-*` ID,必须在开发包 `tasks.md` / `specs/**/*.md` / `proposal.md` / `design.md` / `review-log.md` 中至少出现 1 次。
+PD 包 `acceptance.md` 中每个 `ACC-*` ID,必须在开发包 `tasks.md` / `specs/**/*.md` / `proposal.md` / `design.md` / `review-log.md` 中至少出现 1 次。
 
 通常在 tasks.md 的 ACC checklist 中。
 
-#### C. PM 包含 ai-boundary.fallback 的 REQ → 开发包应有 fallback Scenario / 任务(WARNING)
+#### C. PD 包含 ai-boundary.fallback 的 REQ → 开发包应有 fallback Scenario / 任务(WARNING)
 
 软提示。检查开发包 specs / tasks 中是否含 "fallback" / "降级" / "兜底" 任一关键词。
 
 ### 错误消息
 
-- `DEV_COVERAGE_NO_PM_PACKAGE`:找不到配套 PM 包(INFO,不阻塞)
-- `DEV_COVERAGE_REQ_NOT_COVERED`:PM 包 REQ-FN-X 没在开发 specs 中被引用(ERROR)
-- `DEV_COVERAGE_ACC_NOT_COVERED`:PM 包 ACC-X 没在开发包中被引用(ERROR)
-- `DEV_COVERAGE_AI_FALLBACK_NOT_COVERED`:PM 包含 fallback,开发包无对应(WARNING)
+- `DEV_COVERAGE_NO_PD_PACKAGE`:找不到配套 PD 包(INFO,不阻塞)
+- `DEV_COVERAGE_REQ_NOT_COVERED`:PD 包 REQ-FN-X 没在开发 specs 中被引用(ERROR)
+- `DEV_COVERAGE_ACC_NOT_COVERED`:PD 包 ACC-X 没在开发包中被引用(ERROR)
+- `DEV_COVERAGE_AI_FALLBACK_NOT_COVERED`:PD 包含 fallback,开发包无对应(WARNING)
 
-### 显式声明无 PM 包
+### 显式声明无 PD 包
 
-某些工程改动(纯重构 / 配置变更)没有 PM 包,在 `.openspec.yaml` 加:
+某些工程改动(纯重构 / 配置变更)没有 PD 包,在 `.openspec.yaml` 加:
 
 ```yaml
 schema: spec-driven-tech
 change-type: tech
 scale: small
 aiko:
-  pm-package: none
+  pd-package: none
 ```
 
 Validator 直接跳过,不报错。
 
 ### 配套 skill
 
-[`.cursor/skills/aiko-pm-to-dev/`](../.cursor/skills/aiko-pm-to-dev/SKILL.md) — AI 用本 Validator 作为推导覆盖率兜底。
+[`.cursor/skills/aiko-pd-to-dev/`](../.cursor/skills/aiko-pd-to-dev/SKILL.md) — AI 用本 Validator 作为推导覆盖率兜底。
 
 ### 典型修复
 
-- ERROR PM REQ 未覆盖:在开发 spec 中加对应 Requirement,可在 `## ADDED Requirements` 后加 `<!-- trace.upstream: openspec/changes/<x>-pm/requirements.md#REQ-FN-X -->` 注释引用
-- ERROR PM ACC 未覆盖:在 tasks.md 的 ACC checklist 加该 ACC 验证步骤
+- ERROR PD REQ 未覆盖:在开发 spec 中加对应 Requirement,可在 `## ADDED Requirements` 后加 `<!-- trace.upstream: openspec/changes/<x>-pd/requirements.md#REQ-FN-X -->` 注释引用
+- ERROR PD ACC 未覆盖:在 tasks.md 的 ACC checklist 加该 ACC 验证步骤
 - WARNING fallback 缺失:在 spec 加一个 `#### Scenario: fallback path`
 - 实在不覆盖:在 review-log 显式 SKIPPED-CONDITIONAL 备注,Validator 仍报错(覆盖是硬约束),但人工 review 可决定接受
 
@@ -547,7 +547,7 @@ AIKO_PRE_ARCHIVE=1 ./scripts/aiko-validate.sh
 
 - 任务未完成:勾完所有 `- [x]`,或在 review-log 备注 SKIPPED-CONDITIONAL
 - test-evidence 缺:补充测试用例 ID、运行日志、覆盖率等实际执行结果
-- review-log 缺:起草 review-log.md(参考 [nlp-command-intake-pm/review-log.md](../openspec/changes/nlp-command-intake-pm/review-log.md))
+- review-log 缺:起草 review-log.md(参考 [nlp-command-intake-pd/review-log.md](../openspec/changes/nlp-command-intake-pd/review-log.mdx))
 
 ---
 

@@ -38,13 +38,13 @@ Remove the `openspec diff` command entirely and guide users to more appropriate 
 
 ### Files to Remove
 - `/src/core/diff.ts` - The entire diff command implementation
-- `/openspec/specs/cli-diff/spec.md` - The diff command specification
+- `/openspec/specs/cli-diff/spec.mdx` - The diff command specification
 
 ### Files to Update
 - `/src/cli/index.ts` - Remove diff command registration (lines 8, 84-96)
 - `/package.json` - Remove jest-diff dependency
 - `/README.md` - Remove diff command documentation
-- `/openspec/README.md` - Remove diff command references
+- `/openspec/README.mdx` - Remove diff command references
 - Various documentation files mentioning `openspec diff`
 
 ### Migration Guide for Users

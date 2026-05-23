@@ -1,0 +1,179 @@
+---
+id: purchase-order-pd
+schema: pd-driven
+artifact: product-design
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/stories.mdx
+    - openspec/changes/purchase-order-pd/requirements.mdx
+    - examples/purchase-order-demo/prototype/product-design.mdx
+  downstream: []
+---
+
+# 产品设计约束：采购订单
+
+## 索引
+
+| ID | 类型 | 标题 |
+| :--- | :--- | :--- |
+| DESIGN-001 | design | 新建订单页整体布局 |
+| DESIGN-003 | design | 订单表单字段扩展 |
+| IA-001 | ia | 采购模块信息架构 |
+| INTERACT-001 | interact | 交货日期交互 |
+| INTERACT-002 | interact | 备注字数交互 |
+| INTERACT-003 | interact | 特急确认交互 |
+| INTEG-001 | integration | 供应商主数据集成 |
+| CONSTR-001 | constraint | 废弃字段清理 |
+
+---
+
+## DESIGN-001：新建订单页整体布局
+
+```yaml
+id: DESIGN-001
+status: draft
+layout: |
+  单页表单卡片，最大宽度 720px 居中；
+  上：供应商 + 物料明细表；
+  中：紧急程度 | 交货日期 两列；
+  下：备注全宽 + 取消/保存草稿 操作区。
+prototype: examples/purchase-order-demo/prototype/purchase-order.html
+trace:
+  upstream:
+    - STORY-001
+    - SCEN-001
+```
+
+---
+
+## DESIGN-003：订单表单字段扩展
+
+```yaml
+id: DESIGN-003
+status: draft
+change-type: modification
+affected-page: 采购 → 新建订单
+changes:
+  - add: 交货日期（date picker，必填）
+  - add: 备注（textarea，选填，最多 200 字）
+  - modify: 紧急程度（自由文本 → 下拉：普通/紧急/特急）
+  - remove: 传真号（使用率 < 1%）
+trace:
+  upstream:
+    - REQ-FN-PO-012
+    - REQ-FN-PO-015
+    - REQ-FN-PO-016
+    - examples/purchase-order-demo/prototype/product-design.mdx
+```
+
+---
+
+## IA-001：采购模块信息架构
+
+```yaml
+id: IA-001
+status: draft
+navigation:
+  - 采购
+    - 订单列表
+    - 新建订单
+    - 我的待办（主管/财务）
+    - 已关闭订单
+trace:
+  upstream:
+    - SCOPE-001
+```
+
+---
+
+## INTERACT-001：交货日期交互
+
+```yaml
+id: INTERACT-001
+status: draft
+rules:
+  - 默认值：今天 + 7 天
+  - 日期选择器禁选今天之前
+  - 空值提交：inline 错误「请选择交货日期」
+empty-state: 首次进入显示默认日期，可改
+error-state: 红色边框 + 字段下提示
+trace:
+  upstream:
+    - REQ-FN-PO-012
+    - ACC-PO-FORM-001
+```
+
+---
+
+## INTERACT-002：备注字数交互
+
+```yaml
+id: INTERACT-002
+status: draft
+rules:
+  - 实时字数统计「n / 200」
+  - 超过 200 字：计数变红，禁止输入，保存按钮 disabled
+trace:
+  upstream:
+    - REQ-FN-PO-016
+    - ACC-PO-FORM-002
+```
+
+---
+
+## INTERACT-003：特急确认交互
+
+```yaml
+id: INTERACT-003
+status: draft
+rules:
+  - 选择「特急」时 modal：「特急订单将触发加急审批 SLA，是否确认？」
+  - 确认：保留 critical；取消：恢复上一选中值
+trace:
+  upstream:
+    - REQ-FN-PO-015
+    - ACC-PO-URGENCY-001
+```
+
+---
+
+## INTEG-001：供应商主数据集成
+
+```yaml
+id: INTEG-001
+status: draft
+integration-point: 供应商搜索框调用既有主数据服务（只读）
+fallback: 主数据不可用时展示「暂无法加载供应商，请稍后重试」+ 重试按钮
+trace:
+  upstream:
+    - REQ-FN-PO-001
+    - SCOPE-001
+```
+
+---
+
+## CONSTR-001：废弃字段清理
+
+```yaml
+id: CONSTR-001
+status: draft
+constraint: 一期必须移除传真号字段及对应校验逻辑，历史数据只读归档不展示
+trace:
+  upstream:
+    - REQ-FN-PO-015
+    - VISION-001
+```
+
+---
+
+## 流程图（产品视角）
+
+审批主路径见原型 PlantUML（采购员 → 部门主管 → 财务）：
+
+- 原型引用：`examples/purchase-order-demo/prototype/product-design.mdx`（PlantUML 块）
+- 静态图：`examples/purchase-order-demo/prototype/purchase-order-flow.svg`

@@ -16,6 +16,7 @@ import { CompletionCommand } from '../commands/completion.js';
 import { FeedbackCommand } from '../commands/feedback.js';
 import { registerConfigCommand } from '../commands/config.js';
 import { registerSchemaCommand } from '../commands/schema.js';
+import { registerBundleCommand } from '../commands/bundle.js';
 import {
   statusCommand,
   instructionsCommand,
@@ -271,8 +272,23 @@ program
   .option('-y, --yes', 'Skip confirmation prompts')
   .option('--skip-specs', 'Skip spec update operations (useful for infrastructure, tooling, or doc-only changes)')
   .option('--no-validate', 'Skip validation (not recommended, requires confirmation)')
-  .action(async (changeName?: string, options?: { yes?: boolean; skipSpecs?: boolean; noValidate?: boolean; validate?: boolean }) => {
+  .option('--group <name>', '[Aiko] Archive all related packages (PD/Dev/Test/Arch) sharing the same group ID')
+  .option('--skip-review', '[Aiko] Skip status review check (group archive only)')
+  .option('--dry-run', '[Aiko] Show what would be done without executing (group archive only)')
+  .action(async (changeName?: string, options?: { yes?: boolean; skipSpecs?: boolean; noValidate?: boolean; validate?: boolean; group?: string; skipReview?: boolean; dryRun?: boolean }) => {
     try {
+      // AIKO-PATCH: 如果传了 --group,走统一组归档逻辑
+      if (options?.group) {
+        const { executeGroupArchive } = await import('../aiko/group-archive.js');
+        await executeGroupArchive(process.cwd(), options.group, {
+          yes: options.yes,
+          skipReview: options.skipReview,
+          dryRun: options.dryRun,
+          skipSpecs: options.skipSpecs,
+        });
+        return;
+      }
+
       const archiveCommand = new ArchiveCommand();
       await archiveCommand.execute(changeName, options);
     } catch (error) {
@@ -285,6 +301,7 @@ program
 registerSpecCommand(program);
 registerConfigCommand(program);
 registerSchemaCommand(program);
+registerBundleCommand(program);
 
 // Top-level validate command
 program

@@ -26,7 +26,7 @@ afterEach(async () => {
 
 function makeMeta(overrides: Partial<AikoChangeMetadata> = {}): AikoChangeMetadata {
   return {
-    schema: 'pm-driven',
+    schema: 'pd-driven',
     'change-type': 's',
     scale: 'small',
     ...overrides,
@@ -53,7 +53,7 @@ describe('languageValidator', () => {
 
   describe('enabled() 钩子', () => {
     it('enabled for all schemas (语言规范覆盖全部制品)', async () => {
-      for (const schema of ['pm-driven', 'arch-driven', 'test-driven', 'spec-driven-s', 'spec-driven-m']) {
+      for (const schema of ['pd-driven', 'arch-driven', 'test-driven', 'spec-driven-s', 'spec-driven-m']) {
         const tc = await createTestChange({ schema, changeType: 's' });
         cleanups.push(tc);
         expect(
@@ -69,7 +69,7 @@ describe('languageValidator', () => {
 
   describe('规则 1: UTF-8 NFC 归一化', () => {
     it('reports ERROR when file contains non-NFC text', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 写入含组合记号的内容,默认非 NFC
       await tc.writeFile('requirements.md', '# 需求\n\n本期目标\n' + makeNonNfcText() + '\n');
@@ -83,7 +83,7 @@ describe('languageValidator', () => {
     });
 
     it('passes for NFC-normalized content', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -100,7 +100,7 @@ describe('languageValidator', () => {
     });
 
     it('reports line number where first non-NFC char appears', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -118,7 +118,7 @@ describe('languageValidator', () => {
     });
 
     it('skips fenced code blocks for NFC check', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -136,8 +136,8 @@ describe('languageValidator', () => {
   });
 
   describe('规则 2: 中文比例 ≥ 30%', () => {
-    it('passes when ratio >= 30% (typical PM artifact)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+    it('passes when ratio >= 30% (typical PD artifact)', async () => {
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'vision.md',
@@ -156,7 +156,7 @@ describe('languageValidator', () => {
     });
 
     it('emits INFO when ratio < 30%', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 大量英文 + 少量中文,但又不是纯代码
       await tc.writeFile(
@@ -177,7 +177,7 @@ describe('languageValidator', () => {
     });
 
     it('skips files smaller than 200 chars (templates/skeletons)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 50 字符,纯英文
       await tc.writeFile('requirements.md', '# Skeleton\n\nTODO: fill in later.\n');
@@ -192,7 +192,7 @@ describe('languageValidator', () => {
     });
 
     it('skips glossary.md (英文对照表合理场景)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'glossary.md',
@@ -231,7 +231,7 @@ describe('languageValidator', () => {
     });
 
     it('skips files where 95%+ lines are inside ``` fences (纯 mermaid / 纯代码)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       // 大量 mermaid 内容,围栏外只有标题
       await tc.writeFile(
@@ -251,14 +251,14 @@ describe('languageValidator', () => {
     });
 
     it('does NOT count yaml metadata lines toward ratio dilution', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 大量 yaml 元数据 + 一段中文散文 → 应被认为合规
       await tc.writeFile(
         'requirements.md',
         '---\n' +
-          'id: nlp-pm\n' +
-          'schema: pm-driven\n' +
+          'id: nlp-pd\n' +
+          'schema: pd-driven\n' +
           'owner: 产品.李四\n' +
           'created: 2026-05-16\n' +
           '---\n\n' +
@@ -282,7 +282,7 @@ describe('languageValidator', () => {
       '解析P95不能超过 5 秒',
       'AI能力对齐 OpenAI',
     ])('emits INFO when no space between CJK and ASCII letter: "%s"', async (line) => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile('requirements.md', `# 标题\n\n${line}\n`.repeat(10));
 
@@ -297,7 +297,7 @@ describe('languageValidator', () => {
     });
 
     it('passes when proper space between CJK and ASCII', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -314,7 +314,7 @@ describe('languageValidator', () => {
     });
 
     it('caps reports at 5 per file (avoid noise)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 10 个违规行,只该报 5 个
       const lines = Array.from({ length: 10 }, (_, i) => `第${i}行 P95延迟测试`).join('\n');
@@ -330,7 +330,7 @@ describe('languageValidator', () => {
     });
 
     it('skips yaml field lines (key:)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // owner 字段含中英相邻,但属于 yaml 行,应被跳过
       await tc.writeFile(
@@ -348,7 +348,7 @@ describe('languageValidator', () => {
     });
 
     it('skips fenced code lines', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -365,7 +365,7 @@ describe('languageValidator', () => {
     });
 
     it('skips markdown headers', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       // 标题行的 P95 紧贴中文,应放过(标题常用紧凑写法)
       await tc.writeFile('requirements.md', '## P95延迟约束\n\n正文。\n');
@@ -380,7 +380,7 @@ describe('languageValidator', () => {
     });
 
     it('exempts negative-hint lines (反例 / 错误)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -399,7 +399,7 @@ describe('languageValidator', () => {
 
   describe('happy path', () => {
     it('full clean change passes all language rules', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'vision.md',

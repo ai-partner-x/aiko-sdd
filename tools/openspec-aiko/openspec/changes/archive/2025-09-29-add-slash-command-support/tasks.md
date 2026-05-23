@@ -1,7 +1,7 @@
 # Implementation Tasks
 
 ## 1. Templates and Configurators
-- [x] 1.1 Create shared templates for the Proposal, Apply, and Archive commands with instructions for each workflow stage from `openspec/README.md`.
+- [x] 1.1 Create shared templates for the Proposal, Apply, and Archive commands with instructions for each workflow stage from `openspec/README.mdx`.
 - [x] 1.2 Implement a `SlashCommandConfigurator` base and tool-specific configurators for Claude Code and Cursor.
 
 ## 2. Claude Code Integration

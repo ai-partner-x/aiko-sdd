@@ -14,32 +14,32 @@
 ```mermaid
 graph LR
   add_meeting_room_apply["🔵 add-meeting-room-apply<br/><small>spec-driven-s · s</small>"]
-  add_meeting_room_apply_pm["🔵 add-meeting-room-apply-pm<br/><small>pm-driven · s</small>"]
+  add_meeting_room_apply_pd["🔵 add-meeting-room-apply-pd<br/><small>pd-driven · s</small>"]
   add_meeting_room_apply_test["🔵 add-meeting-room-apply-test<br/><small>test-driven · s</small>"]
   add_nlp_intent_slot["🔵 add-nlp-intent-slot<br/><small>spec-driven-s · s</small>"]
-  add_nlp_intent_slot_pm["🔵 add-nlp-intent-slot-pm<br/><small>pm-driven · s</small>"]
+  add_nlp_intent_slot_pd["🔵 add-nlp-intent-slot-pd<br/><small>pd-driven · s</small>"]
   add_nlp_intent_slot_test["🔵 add-nlp-intent-slot-test<br/><small>test-driven · s</small>"]
   expand_building_dictionary["🟢 expand-building-dictionary<br/><small>spec-driven-xs · xs</small>"]
   nlp_command_intake["🟠 nlp-command-intake<br/><small>spec-driven-m · m</small>"]
   nlp_command_intake_arch["🟠 nlp-command-intake-arch<br/><small>arch-driven · m</small>"]
-  nlp_command_intake_pm["🟠 nlp-command-intake-pm<br/><small>pm-driven · m</small>"]
+  nlp_command_intake_pd["🟠 nlp-command-intake-pd<br/><small>pd-driven · m</small>"]
   nlp_command_intake_test["🟠 nlp-command-intake-test<br/><small>test-driven · m</small>"]
   refactor_slot_extractor_config["⚙️ refactor-slot-extractor-config<br/><small>spec-driven-tech · tech</small>"]
   refactor_slot_extractor_config_arch["⚙️ refactor-slot-extractor-config-arch<br/><small>arch-driven · tech</small>"]
-  add_meeting_room_apply --> add_meeting_room_apply_pm
-  add_meeting_room_apply_pm --> nlp_command_intake_pm
-  add_meeting_room_apply_test --> add_meeting_room_apply_pm
+  add_meeting_room_apply --> add_meeting_room_apply_pd
+  add_meeting_room_apply_pd --> nlp_command_intake_pd
+  add_meeting_room_apply_test --> add_meeting_room_apply_pd
   add_meeting_room_apply_test --> add_meeting_room_apply
-  add_nlp_intent_slot --> add_nlp_intent_slot_pm
-  add_nlp_intent_slot_pm --> add_nlp_intent_slot
-  add_nlp_intent_slot_test --> add_nlp_intent_slot_pm
+  add_nlp_intent_slot --> add_nlp_intent_slot_pd
+  add_nlp_intent_slot_pd --> add_nlp_intent_slot
+  add_nlp_intent_slot_test --> add_nlp_intent_slot_pd
   add_nlp_intent_slot_test --> add_nlp_intent_slot
-  expand_building_dictionary --> add_nlp_intent_slot_pm
+  expand_building_dictionary --> add_nlp_intent_slot_pd
   nlp_command_intake --> nlp_command_intake_arch
-  nlp_command_intake --> nlp_command_intake_pm
-  nlp_command_intake_arch --> nlp_command_intake_pm
+  nlp_command_intake --> nlp_command_intake_pd
+  nlp_command_intake_arch --> nlp_command_intake_pd
   nlp_command_intake_arch --> nlp_command_intake
-  nlp_command_intake_test --> nlp_command_intake_pm
+  nlp_command_intake_test --> nlp_command_intake_pd
   nlp_command_intake_test --> nlp_command_intake
   refactor_slot_extractor_config --> refactor_slot_extractor_config_arch
   refactor_slot_extractor_config_arch --> refactor_slot_extractor_config
@@ -50,15 +50,15 @@ graph LR
   classDef tierM  fill:#fed7aa,stroke:#f59e0b;
   classDef tierL  fill:#fecaca,stroke:#ef4444;
   class add_meeting_room_apply tierS;
-  class add_meeting_room_apply_pm tierS;
+  class add_meeting_room_apply_pd tierS;
   class add_meeting_room_apply_test tierS;
   class add_nlp_intent_slot tierS;
-  class add_nlp_intent_slot_pm tierS;
+  class add_nlp_intent_slot_pd tierS;
   class add_nlp_intent_slot_test tierS;
   class expand_building_dictionary tierXs;
   class nlp_command_intake tierM;
   class nlp_command_intake_arch tierM;
-  class nlp_command_intake_pm tierM;
+  class nlp_command_intake_pd tierM;
   class nlp_command_intake_test tierM;
   class refactor_slot_extractor_config tierTech;
   class refactor_slot_extractor_config_arch tierTech;
@@ -69,15 +69,15 @@ graph LR
 | change | schema | change-type | 出度 | 入度 |
 | :--- | :--- | :---: | :---: | :---: |
 | `add-meeting-room-apply` | spec-driven-s | s | 1 | 1 |
-| `add-meeting-room-apply-pm` | pm-driven | s | 1 | 2 |
+| `add-meeting-room-apply-pd` | pd-driven | s | 1 | 2 |
 | `add-meeting-room-apply-test` | test-driven | s | 2 | 0 |
 | `add-nlp-intent-slot` | spec-driven-s | s | 1 | 2 |
-| `add-nlp-intent-slot-pm` | pm-driven | s | 1 | 3 |
+| `add-nlp-intent-slot-pd` | pd-driven | s | 1 | 3 |
 | `add-nlp-intent-slot-test` | test-driven | s | 2 | 0 |
 | `expand-building-dictionary` | spec-driven-xs | xs | 1 | 0 |
 | `nlp-command-intake` | spec-driven-m | m | 2 | 2 |
 | `nlp-command-intake-arch` | arch-driven | m | 2 | 1 |
-| `nlp-command-intake-pm` | pm-driven | m | 0 | 4 |
+| `nlp-command-intake-pd` | pd-driven | m | 0 | 4 |
 | `nlp-command-intake-test` | test-driven | m | 2 | 0 |
 | `refactor-slot-extractor-config` | spec-driven-tech | tech | 1 | 1 |
 | `refactor-slot-extractor-config-arch` | arch-driven | tech | 1 | 1 |

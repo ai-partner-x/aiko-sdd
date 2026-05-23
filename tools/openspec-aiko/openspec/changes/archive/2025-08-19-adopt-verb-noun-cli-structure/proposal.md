@@ -57,7 +57,7 @@ Most widely used CLIs (git, docker, kubectl) start with an action (verb) followe
 ## Rollout and Deprecation Policy
 
 - Show deprecation warnings on noun-based commands for one release.
-- Document new usage in `openspec/README.md` and CLI help.
+- Document new usage in `openspec/README.mdx` and CLI help.
 - After one release, consider removing noun-based commands, or keep as thin aliases without warnings.
 
 ## Open Questions

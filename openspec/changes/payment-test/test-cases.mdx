@@ -1,0 +1,120 @@
+---
+id: payment-test
+schema: test-driven
+artifact: test-cases
+version: 2
+status: draft
+owner: 测试.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/payment-pd/acceptance.mdx
+---
+
+# 测试用例：在线支付（产品 E2E 验收）
+
+<!--
+分层说明:
+  - 本文件: 产品级端到端（API / 浏览器），只 trace PD ACC
+  - dev spec: capability 契约 + 可选 TDD（代码仓），不 trace 到本文件
+-->
+
+## 索引
+
+| ID | automation | type | ACC | 流程摘要 | 优先级 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TC-PAY-API-E2E-001 | api | e2e | ACC-PAY-CREATE-001 | 下单 → 创建支付 → pending | P0 |
+| TC-PAY-UI-E2E-001 | browser | e2e | ACC-PAY-CREATE-001 | 收银台提交 → 待支付页 | P0 |
+| TC-PAY-API-E2E-002 | api | e2e | ACC-PAY-FLOW-001 | pending → 回调 → paid（含幂等） | P0 |
+| TC-PAY-UI-E2E-002 | browser | e2e | ACC-PAY-FLOW-001 | 用户支付 → 成功页 → 订单 paid | P0 |
+
+---
+
+## TC-PAY-API-E2E-001：API 下单至 pending
+
+```yaml
+id: TC-PAY-API-E2E-001
+type: e2e
+automation: api
+priority: P0
+trace:
+  - openspec/changes/payment-pd/acceptance.mdx#ACC-PAY-CREATE-001
+flow: 创建业务订单 → POST /api/payments → 查询订单/支付单均为 pending
+steps:
+  - 调用 order-service 创建 orderId=ORD-1001
+  - POST /api/payments { orderId, amount: 99.5, payerId: USER-01 }
+  - GET /api/payments/{id} 与 GET /api/orders/ORD-1001 状态一致为 pending
+expected:
+  payment_create_e2e_success: true
+verification: tests/e2e/api/test_payment_create_flow.py::test_order_to_pending
+dataset: pay-create-flow-20-samples
+```
+
+---
+
+## TC-PAY-UI-E2E-001：浏览器收银台至待支付
+
+```yaml
+id: TC-PAY-UI-E2E-001
+type: e2e
+automation: browser
+priority: P0
+trace:
+  - openspec/changes/payment-pd/acceptance.mdx#ACC-PAY-CREATE-001
+flow: 用户登录 → 购物车结算 → 收银台确认 → 待支付页展示 paymentId
+steps:
+  - 打开 /checkout，登录 USER-01
+  - 确认订单 ORD-1001，点击「去支付」
+  - 待支付页显示金额 99.5、状态「处理中/pending」
+expected:
+  ui_state: pending
+  payment_id_visible: true
+verification: tests/e2e/browser/test_checkout_pending.spec.ts
+dataset: pay-create-flow-20-samples
+```
+
+---
+
+## TC-PAY-API-E2E-002：API 完整支付闭环
+
+```yaml
+id: TC-PAY-API-E2E-002
+type: e2e
+automation: api
+priority: P0
+trace:
+  - openspec/changes/payment-pd/acceptance.mdx#ACC-PAY-FLOW-001
+flow: 创建 pending → 渠道回调 → paid → 重复回调幂等
+steps:
+  - 执行 TC-PAY-API-E2E-001 前置，取得 paymentId
+  - POST /api/payments/callback（合法签名）
+  - 断言 payment 与 order 均为 paid
+  - 再次 POST 相同 channelTxnId，断言无重复记账
+expected:
+  payment_full_flow_e2e_success: true
+verification: tests/e2e/api/test_payment_full_flow.py::test_pending_to_paid_idempotent
+dataset: pay-full-flow-20-samples
+```
+
+---
+
+## TC-PAY-UI-E2E-002：浏览器完整支付成功路径
+
+```yaml
+id: TC-PAY-UI-E2E-002
+type: e2e
+automation: browser
+priority: P0
+trace:
+  - openspec/changes/payment-pd/acceptance.mdx#ACC-PAY-FLOW-001
+flow: 待支付 → 模拟渠道成功 → 用户看到支付成功 → 订单详情 paid
+steps:
+  - 从待支付页触发「模拟支付成功」（或 test hook 注入回调）
+  - 跳转 /payment/success
+  - 订单详情页状态为「已支付」
+expected:
+  ui_state: paid
+verification: tests/e2e/browser/test_payment_success.spec.ts
+dataset: pay-full-flow-20-samples
+```

@@ -20,8 +20,8 @@
 | 角色 | 必读 |
 | :--- | :--- |
 | **全员** | master-design.md + quickstart.md |
-| **PM** | agile-tiers.md(决策树 + 矩阵) + single-source-of-truth.md(什么放在哪里) |
-| **架构师** | 同 PM + validator-catalog.md(报错修) |
+| **PD** | agile-tiers.md(决策树 + 矩阵) + single-source-of-truth.md(什么放在哪里) |
+| **架构师** | 同 PD + validator-catalog.md(报错修) |
 | **开发** | quickstart.md + end-to-end-walkthrough.md + openspec-ci.md |
 | **测试** | quickstart.md + validator-catalog.md(pre-archive 校验) |
 

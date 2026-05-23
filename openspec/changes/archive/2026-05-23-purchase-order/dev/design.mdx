@@ -1,0 +1,200 @@
+---
+id: purchase-order
+schema: spec-driven
+artifact: design
+version: 1
+status: draft
+owner: 开发.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-arch/architecture.mdx
+    - openspec/changes/purchase-order-arch/adr.mdx
+    - openspec/changes/purchase-order/specs/purchase-order/spec.mdx
+    - openspec/changes/purchase-order-pd/product-design.mdx
+  downstream:
+    - openspec/changes/purchase-order/tasks.mdx
+---
+
+# Design：采购订单 capability 内部实现
+
+## 架构引用
+
+- 系统分层 / 跨 capability 决策见 [`architecture.mdx#ARCH-001`](../purchase-order-arch/architecture.mdx)。
+- 工作流引擎选型见 ADR-001（in-house 状态机）。
+- 审计落盘机制见 ADR-002（AOP + 异步队列）。
+- 安全模型见 ARCH-040 / ACC-PO-SEC-001。
+
+## Context
+
+当前无内部采购订单系统，所有审批走纸质 / Excel。本次改动落在「业务服务」层新增 `purchase-order`
+capability，独立模块，对外暴露 REST API。
+
+## Goals / Non-Goals
+
+### Goals
+
+- 实现 spec 4 个 Requirements 全 happy + fallback + 性能场景。
+- 审计完整率 == 1.0（依赖 ADR-002 兜底）。
+- 性能 P95 满足 REQ-NFR-PERF-001 / 002。
+
+### Non-Goals
+
+- 不引入 BPM 引擎（ADR-001 已决定）。
+- 不实现自定义审批模板（未来 m+ 升档）。
+- 不实现采购订单导出 PDF（PD product-design.md 已声明 SCOPE-OUT-001）。
+
+## 数据流
+
+```mermaid
+sequenceDiagram
+    participant U as 采购员/审批人
+    participant API as API Gateway
+    participant PO as 采购订单服务
+    participant WF as 工作流引擎(内置)
+    participant AUDIT as 审计服务(AOP)
+    participant DB as PostgreSQL
+
+    U->>API: POST /api/v1/purchase-orders (X-Trace-Id)
+    API->>PO: 创建草稿
+    PO->>DB: INSERT purchase_order
+    PO->>AUDIT: @Auditable 切面(异步)
+    AUDIT-->>DB: INSERT purchase_order_audit
+    PO-->>U: 201 + 订单 ID
+
+    U->>API: POST /api/v1/purchase-orders/{id}/submit
+    API->>PO: 提交审批
+    PO->>WF: trigger(state=draft, action=submit)
+    WF->>PO: ok, newState=submitted
+    PO->>DB: UPDATE purchase_order SET status='submitted'
+    PO->>AUDIT: @Auditable(action=submit)
+    PO-->>U: 200
+```
+
+## 关键决策
+
+### 状态机配置（workflow-states）
+
+```java
+enum POState { DRAFT, SUBMITTED, APPROVED, PAID, REJECTED }
+enum POAction { CREATE, UPDATE, SUBMIT, APPROVE, REJECT, PAY }
+
+Map<Tuple<POState, POAction>, POState> TRANSITIONS = Map.of(
+    new Tuple<>(DRAFT,     SUBMIT),  SUBMITTED,
+    new Tuple<>(SUBMITTED, APPROVE), APPROVED,
+    new Tuple<>(SUBMITTED, REJECT),  REJECTED,
+    new Tuple<>(APPROVED,  PAY),     PAID
+);
+```
+
+非法转换抛 `IllegalStateTransitionException` → `409 ILLEGAL_TRANSITION`（spec scenario 「非法状态转换」）。
+
+### 审计 AOP 切面（audit-aop）
+
+```java
+@Aspect
+@Component
+class PurchaseOrderAuditAspect {
+    private final BlockingQueue<AuditEvent> queue = new LinkedBlockingQueue<>(10_000);
+
+    @AfterReturning("@annotation(Auditable)")
+    void recordAudit(JoinPoint jp, Auditable annotation, Object result) {
+        AuditEvent ev = AuditEvent.builder()
+            .actor(SecurityContext.userId())
+            .action(annotation.action())
+            .before(/* snapshot before */)
+            .after(/* snapshot after */)
+            .traceId(MDC.get("X-Trace-Id"))
+            .timestamp(Instant.now())
+            .build();
+        if (!queue.offer(ev, 100, MILLISECONDS)) {
+            // 队列满 → fallback file
+            fallbackFile.writeLine(ev.toJson());
+        }
+    }
+}
+
+// 后台 batch flush
+@Scheduled(fixedDelay = 5000)
+void flush() {
+    List<AuditEvent> batch = new ArrayList<>();
+    queue.drainTo(batch, 500);
+    if (!batch.isEmpty()) {
+        try { auditRepo.batchInsert(batch); }
+        catch (Exception e) { fallbackFile.writeAll(batch); }
+    }
+}
+
+// 30 分钟一次重放 fallback file
+@Scheduled(fixedDelay = 1_800_000)
+void replayFallback() {
+    fallbackFile.replay(ev -> auditRepo.insert(ev));
+}
+```
+
+### 表结构
+
+| 表 | 关键列 | 索引 |
+| :--- | :--- | :--- |
+| `purchase_order` | id, tenant_id, supplier_id, status, total_amount, created_by, created_at, updated_at | `(tenant_id, status, created_at DESC)` |
+| `purchase_order_line` | id, po_id, material_id, qty, unit_price, subtotal | `(po_id)` |
+| `purchase_order_audit` | id, po_id, actor, action, before_json, after_json, trace_id, occurred_at | `(po_id, occurred_at DESC)` |
+
+## 降级实现
+
+引用 ARCH-020 / ACC-PO-AVAIL-001：
+
+| 降级场景 | 实现 |
+| :--- | :--- |
+| 审计队列满 | 写 fallback file → 30min scheduler 重放 |
+| DB 主节点不可用 | 业务降级到只读模式（仅查询） |
+| 工作流转换异常 | 返回 409，订单状态保持原样 |
+
+## 可观测性
+
+```text
+metric: po_form_save_latency_p95_ms       (Prometheus histogram)
+metric: po_approval_list_query_p95_ms     (Prometheus histogram)
+metric: po_workflow_event_loss_ratio      (Prometheus counter)
+metric: po_audit_log_write_failures       (Prometheus counter)
+metric: po_audit_fallback_file_size_bytes (Prometheus gauge)
+
+log:    PO_OP audit_id={} actor={} action={} po_id={} trace_id={} (INFO)
+log:    PO_AUDIT_FALLBACK count={} reason={} (WARN)
+log:    PO_ILLEGAL_TRANSITION from={} to={} actor={} (WARN)
+
+alert:  详见 PD rollout.md ALERT-001/002/003
+```
+
+## 风险与回滚
+
+| 风险 | 缓解 |
+| :--- | :--- |
+| 审计 AOP 性能影响 | 异步队列上限 10k，业务路径阻塞 ≤ 100ms |
+| 状态机配置错 | 上线前 100% scenario 覆盖（spec 6 个 scenario） |
+| 数据库 schema 升级失败 | Flyway 自动回滚 + 应用层 fallback file |
+
+### 回滚步骤
+
+```bash
+# 1. 应用层回滚到上一个版本
+kubectl rollout undo deployment/purchase-order-service
+
+# 2. DB schema 回滚（Flyway）
+flyway -url=jdbc:postgresql://... undo V20260523__purchase_order.sql
+
+# 3. 验证: GET /api/v1/purchase-orders 返回 503 或 404 即正常
+curl -s -o /dev/null -w "%{http_code}" http://.../api/v1/purchase-orders
+```
+
+## AGENTS.md 自检
+
+- [x] 不调用公网 LLM / API / SaaS
+- [x] enterprise-internal-only（PostgreSQL on-prem）
+- [x] traceId 全链路（X-Trace-Id）
+- [x] AOP 审计完整率 == 1.0（ADR-002）
+- [x] 多租户 tenant_id 物理隔离
+- [x] 不破坏 AI 降级（无 AI capability）
+- [x] 性能 P95 ≤ 3s（REQ-NFR-PERF-001/002）
+- [x] 回滚步骤可执行

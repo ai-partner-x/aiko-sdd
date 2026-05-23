@@ -276,9 +276,9 @@ describe('FileSystemUtils', () => {
     it('should join POSIX-style paths', () => {
       const result = FileSystemUtils.joinPath(
         '/tmp/project',
-        '.claude/commands/openspec/proposal.md'
+        '.claude/commands/openspec/proposal.mdx'
       );
-      expect(result).toBe('/tmp/project/.claude/commands/openspec/proposal.md');
+      expect(result).toBe('/tmp/project/.claude/commands/openspec/proposal.mdx');
     });
 
     it('should join Linux home directory paths', () => {
@@ -286,13 +286,13 @@ describe('FileSystemUtils', () => {
         '/home/dev/workspace/openspec',
         '.cursor/commands/install.md'
       );
-      expect(result).toBe('/home/dev/workspace/openspec/.cursor/commands/install.md');
+      expect(result).toBe('/home/dev/workspace/openspec/.cursor/commands/install.mdx');
     });
 
     it('should join Windows drive-letter paths with backslashes', () => {
       const result = FileSystemUtils.joinPath(
         'C:\\Users\\dev\\project',
-        '.claude/commands/openspec/proposal.md'
+        '.claude/commands/openspec/proposal.mdx'
       );
       expect(result).toBe(
         'C:\\Users\\dev\\project\\.claude\\commands\\openspec\\proposal.md'

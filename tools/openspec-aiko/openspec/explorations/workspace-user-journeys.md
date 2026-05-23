@@ -1619,8 +1619,8 @@ References should appear like:
 
 ```text
 Related references:
-- github.com/Fission-AI/contracts: openspec/specs/checkout/spec.md
-- github.com/Fission-AI/web-client: openspec/specs/checkout/web/spec.md
+- github.com/Fission-AI/contracts: openspec/specs/checkout/spec.mdx
+- github.com/Fission-AI/web-client: openspec/specs/checkout/web/spec.mdx
 ```
 
 The agent can use them as navigation hints.

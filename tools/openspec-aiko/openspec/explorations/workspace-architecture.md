@@ -291,14 +291,14 @@ requirements:
 monorepo/
 ├── services/
 │   └── billing/
-│       └── openspec/specs/billing/spec.md
+│       └── openspec/specs/billing/spec.mdx
 ├── clients/
 │   ├── web/
-│   │   └── openspec/specs/checkout/spec.md
+│   │   └── openspec/specs/checkout/spec.mdx
 │   ├── ios/
-│   │   └── openspec/specs/checkout/spec.md
+│   │   └── openspec/specs/checkout/spec.mdx
 │   └── android/
-│       └── openspec/specs/checkout/spec.md
+│       └── openspec/specs/checkout/spec.mdx
 └── openspec/           # Root-level for cross-cutting
     ├── specs/
     │   └── checkout-contract/spec.md   # Shared contract
@@ -488,12 +488,12 @@ requirements:
 ### 2. Where does the "shared kernel" live?
 
 **Option A: Root level (Model B)**
-- `openspec/specs/checkout/spec.md` is the shared kernel
+- `openspec/specs/checkout/spec.mdx` is the shared kernel
 - Platform specs nest under it
 
 **Option B: Dedicated area**
-- `openspec/specs/_shared/checkout-contract/spec.md`
-- Or `openspec/specs/_contracts/checkout/spec.md`
+- `openspec/specs/_shared/checkout-contract/spec.mdx`
+- Or `openspec/specs/_contracts/checkout/spec.mdx`
 - Explicit "shared" namespace
 
 **Option C: Separate repo (Model C for multi-repo)**
@@ -640,8 +640,8 @@ In short: humans shape intent; agents produce consistent, verifiable contracts.
 
 To avoid losing this in exploration notes, codify it in:
 1. `docs/concepts.md` for human-facing framing
-2. `openspec/specs/openspec-conventions/spec.md` for normative spec conventions
-3. `openspec/specs/docs-agent-instructions/spec.md` for agent-instruction authoring rules
+2. `openspec/specs/openspec-conventions/spec.mdx` for normative spec conventions
+3. `openspec/specs/docs-agent-instructions/spec.mdx` for agent-instruction authoring rules
 
 ---
 
@@ -773,7 +773,7 @@ The registry is populated progressively: when the CLI discovers a clone (via sca
 Spec-level cross-repo references are **documentation-only pointers**:
 
 ```yaml
-# web-client/openspec/specs/checkout/spec.md frontmatter
+# web-client/openspec/specs/checkout/spec.mdx frontmatter
 references:
   - project: github.com/fission/contracts-service
     spec: checkout-contract

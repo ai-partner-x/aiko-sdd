@@ -5,9 +5,9 @@
 读者:**新成员看完应能完全照搬这套流程做自己的 change**。
 
 > 配套样板(都已 ready-to-archive,可直接打开看):
-> - s 档:[add-meeting-room-apply{-pm,,-test}/](../openspec/changes/) — **本文走通的 change**
-> - s 档第二例:[add-nlp-intent-slot{-pm,,-test}/](../openspec/changes/)
-> - m 档:[nlp-command-intake{-pm,-arch,,-test}/](../openspec/changes/)
+> - s 档:[add-meeting-room-apply{-pd,,-test}/](../openspec/changes/) — **本文走通的 change**
+> - s 档第二例:[add-nlp-intent-slot{-pd,,-test}/](../openspec/changes/)
+> - m 档:[nlp-command-intake{-pd,-arch,,-test}/](../openspec/changes/)
 
 ---
 
@@ -35,16 +35,16 @@ s 档典型 3 个 change:
 
 | change | schema | 主笔 |
 | :--- | :--- | :--- |
-| `add-meeting-room-apply-pm` | pm-driven | 产品 |
+| `add-meeting-room-apply-pd` | pd-driven | 产品 |
 | `add-meeting-room-apply` | spec-driven-s | 开发 |
 | `add-meeting-room-apply-test` | test-driven | 测试 |
 
 ## 第 3 步:建骨架(5 分钟)
 
 ```bash
-mkdir -p openspec/changes/add-meeting-room-apply-pm
-cat > openspec/changes/add-meeting-room-apply-pm/.openspec.yaml <<EOF
-schema: pm-driven
+mkdir -p openspec/changes/add-meeting-room-apply-pd
+cat > openspec/changes/add-meeting-room-apply-pd/.openspec.yaml <<EOF
+schema: pd-driven
 change-type: s
 scale: small
 summary: 给 NLP 意图识别新增会议室预订意图(meeting_room_apply)
@@ -61,9 +61,9 @@ EOF
 
 期望:**报缺必填件 ERROR**(如 `档位 s 必填制品 "requirements" 缺失`)— 这是预期信号,告诉你下一步起草什么。
 
-## 第 4 步:PM 包(产品视角)
+## 第 4 步:PD 包(产品视角)
 
-按 s 档矩阵,PM 包必填 `requirements + acceptance`,选填 `glossary`(本次跳过,无新术语)。
+按 s 档矩阵,PD 包必填 `requirements + acceptance`,选填 `glossary`(本次跳过,无新术语)。
 
 ### 4.1 起草 requirements.md
 
@@ -84,7 +84,7 @@ ai-boundary:
   fallback: 切换到既有会议室申请表单,保留用户输入  # ← AI 硬约束必填
 trace:
   upstream:
-    - openspec/changes/nlp-command-intake-pm/requirements.md#REQ-FN-NLP-001
+    - openspec/changes/nlp-command-intake-pd/requirements.mdx#REQ-FN-NLP-001
 \\`\\`\\`
 ```
 
@@ -117,7 +117,7 @@ sample-size: 200
 
 如果报 WARNING `NFR 缺 acceptance` 或 ERROR `引用 ACC 不存在`(nfr-acceptance-coverage Validator),立即修。本次因为复用上游 nfr.md 不报错,跳过。
 
-### 4.4 PM 包 review-log.md
+### 4.4 PD 包 review-log.md
 
 显式记录:
 
@@ -210,7 +210,7 @@ trace_id: trace-aiko-mr-1ab3c4
 ### 7.1 加 status: ready-to-archive
 
 ```yaml
-schema: pm-driven
+schema: pd-driven
 change-type: s
 scale: small
 status: ready-to-archive   # ← 加这一行,pre-archive Validator 自动启用
@@ -230,8 +230,8 @@ status: ready-to-archive   # ← 加这一行,pre-archive Validator 自动启用
 [aiko-validate] === validate: add-meeting-room-apply ===
 Change 'add-meeting-room-apply' is valid
 
-[aiko-validate] === validate: add-meeting-room-apply-pm ===
-Change 'add-meeting-room-apply-pm' is valid
+[aiko-validate] === validate: add-meeting-room-apply-pd ===
+Change 'add-meeting-room-apply-pd' is valid
 
 [aiko-validate] === validate: add-meeting-room-apply-test ===
 Change 'add-meeting-room-apply-test' is valid
@@ -254,7 +254,7 @@ Change 'add-meeting-room-apply-test' is valid
 
 ```bash
 git checkout -b feat/add-meeting-room-apply
-git add openspec/changes/add-meeting-room-apply{,-pm,-test}
+git add openspec/changes/add-meeting-room-apply{,-pd,-test}
 git commit -m "feat(meeting-room): 申请会议室意图 (s 档完工归档)"
 git push -u origin feat/add-meeting-room-apply
 gh pr create --title "feat(meeting-room): NLP 会议室预订意图(s 档)" --body "..."
@@ -268,7 +268,7 @@ pre-commit hook 自动跑校验,GitHub Actions CI 也会跑同一脚本。
 | :--- | :--- |
 | 1. 档位决策 | 2 min |
 | 2. 建骨架 | 5 min |
-| 3. PM 包(requirements + acceptance + review-log) | 30 min |
+| 3. PD 包(requirements + acceptance + review-log) | 30 min |
 | 4. 开发包(proposal + specs + tasks + review-log) | 45 min |
 | 5. 测试包(test-cases + review-log) | 20 min |
 | 6. 真实编码 + 跑测试(本场景模拟) | 1-2 周 |
@@ -299,7 +299,7 @@ python3 -m venv .venv
 .venv/bin/python -m benchmarks    # → accuracy 1.0,VERDICT: PASS
 ```
 
-实测结果**反向回填**到 [add-nlp-intent-slot-test/test-evidence.md](../openspec/changes/add-nlp-intent-slot-test/test-evidence.md),形成真闭环:
+实测结果**反向回填**到 [add-nlp-intent-slot-test/test-evidence.md](../openspec/changes/add-nlp-intent-slot-test/test-evidence.mdx),形成真闭环:
 
 ```text
 spec(EARS Scenario)
@@ -333,7 +333,7 @@ spec(EARS Scenario)
 
 ### 1. 起草顺序很重要
 
-PM → 开发 → 测试。**不要并行写**,因为下游引上游 ID,上游变了下游全要改。
+PD → 开发 → 测试。**不要并行写**,因为下游引上游 ID,上游变了下游全要改。
 
 ### 2. 每写完一份制品立即跑校验
 
@@ -376,7 +376,7 @@ Validator 抓的引用真实性 = 团队协作的电子契约。下游不能拍�
 2. **AI 类需求缺 fallback**:加 `ai-boundary.fallback: ...`
 3. **scenario 缺 GIVEN/WHEN/THEN**:补完 Gherkin 三段
 
-如果 Validator 误报,在 `review-log.md` 显式备注豁免理由(参 nlp-command-intake-pm/review-log.md §2)。
+如果 Validator 误报,在 `review-log.md` 显式备注豁免理由(参 nlp-command-intake-pd/review-log.md §2)。
 
 ---
 

@@ -1,8 +1,0 @@
-schema: spec-driven-s
-change-type: s
-scale: small
-status: ready-to-archive
-summary: 会议室预订意图工程实现(s 档开发包)
-references:
-  - openspec/changes/add-meeting-room-apply-pm/requirements.md
-  - openspec/changes/add-meeting-room-apply-pm/acceptance.md

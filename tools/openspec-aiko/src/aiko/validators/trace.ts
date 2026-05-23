@@ -4,7 +4,7 @@
  * @compat OpenSpec 1.3.x
  *
  * 校验范围:
- *   1. 跨制品/跨 change 的路径引用,例: openspec/changes/foo/req.md#REQ-FN-001
+ *   1. 跨制品/跨 change 的路径引用,例: openspec/changes/foo/req.mdx#REQ-FN-001
  *      - 目标文件必须存在
  *      - 锚点(`#xxx` 部分)必须在目标文件中出现(作为 ID 字段或 Markdown 标题)
  *   2. 同 change 内的裸 ID 引用,例: VISION-001 / REQ-FN-NLP-001 / ACC-NLP-FALLBACK
@@ -27,6 +27,7 @@ import * as path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import type { ValidationIssue } from '../../core/validation/types.js';
+import { isArtifactSourceFile, listArtifactSourceFiles } from '../artifact-sources.js';
 import { AIKO_MESSAGES } from '../messages.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
@@ -74,7 +75,7 @@ export const traceValidator: AikoValidator = {
     const projRoot = projectRoot ?? deriveProjectRoot(changeDir);
 
     // 1. 收集本 change 内所有 .md 文件(用于 ID 自有定义检查)
-    const mdFiles = listMarkdownFiles(changeDir);
+    const mdFiles = listArtifactSourceFiles(changeDir);
     if (mdFiles.length === 0) return issues;
 
     // 2. 收集本 change 内所有已定义 ID(供裸 ID 引用校验)
@@ -114,10 +115,10 @@ function validateRef(
   const sourceRel = path.relative(changeDir, sourceFile) || path.basename(sourceFile);
 
   // 类型 1: 路径引用(可带 #锚点)
-  if (cleaned.includes('/') || cleaned.endsWith('.md')) {
+  if (cleaned.includes('/') || cleaned.endsWith('.md') || cleaned.endsWith('.mdx')) {
     const [refPath, anchor] = splitAnchor(cleaned);
-    const absPath = resolveRefPath(refPath, projectRoot);
-    if (!fs.existsSync(absPath)) {
+    const absPath = resolveExistingRefPath(refPath, projectRoot);
+    if (!absPath) {
       issues.push({
         level: 'ERROR',
         path: sourceRel,
@@ -246,6 +247,17 @@ function resolveRefPath(refPath: string, projectRoot: string): string {
   return path.resolve(projectRoot, refPath);
 }
 
+/** 解析 trace 路径；.md 不存在时尝试同名 .mdx（PD 制品迁移兼容）。 */
+function resolveExistingRefPath(refPath: string, projectRoot: string): string | null {
+  const abs = resolveRefPath(refPath, projectRoot);
+  if (fs.existsSync(abs)) return abs;
+  if (refPath.endsWith('.md')) {
+    const mdxPath = resolveRefPath(`${refPath.slice(0, -3)}.mdx`, projectRoot);
+    if (fs.existsSync(mdxPath)) return mdxPath;
+  }
+  return null;
+}
+
 /**
  * 判断 anchor 是否在目标文件里出现。
  *
@@ -270,31 +282,8 @@ function anchorExistsInFile(filePath: string, anchor: string): boolean {
   return re.test(content);
 }
 
-function listMarkdownFiles(dir: string): string[] {
-  const out: string[] = [];
-  walk(dir, out);
-  return out;
-
-  function walk(d: string, acc: string[]): void {
-    let entries: fs.Dirent[];
-    try {
-      entries = fs.readdirSync(d, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      const full = path.join(d, entry.name);
-      if (entry.isDirectory()) {
-        walk(full, acc);
-      } else if (entry.isFile() && entry.name.endsWith('.md')) {
-        acc.push(full);
-      }
-    }
-  }
-}
-
 /**
- * 从一组 .md 文件里提取所有"已定义"的 ID(可被本地裸 ID 引用)。
+ * 从一组制品源文件中提取所有"已定义"的 ID(可被本地裸 ID 引用)。
  *
  * 来源:
  *   - YAML block 中的 `id: <ID>` 字段
@@ -330,7 +319,7 @@ function collectLocalIds(mdFiles: string[]): Set<string> {
 /**
  * 跨 change 收集项目级 ID(用作裸 ID 引用的兜底匹配)。
  *
- * 设计意图:m/l 档跨角色协作时,arch / dev / test 包会大量裸引 PM 包定义的 ID
+ * 设计意图:m/l 档跨角色协作时,arch / dev / test 包会大量裸引 PD 包定义的 ID
  * (REQ-FN-NLP-001 / ACC-NLP-LATENCY 等),这是预期行为而非错误。
  * 本函数扫 <projectRoot>/openspec/changes/<other>/ 下所有 .md,
  * 提取它们定义的 ID 作为本 change 校验的兜底集合。
@@ -358,7 +347,7 @@ function collectProjectIds(projectRoot: string, currentChangeDir: string): Set<s
     if (e.name === currentName) continue;        // 不重复扫本 change
 
     const otherDir = path.join(changesDir, e.name);
-    const otherFiles = listMarkdownFiles(otherDir);
+    const otherFiles = listArtifactSourceFiles(otherDir);
     for (const id of collectLocalIds(otherFiles)) {
       ids.add(id);
     }

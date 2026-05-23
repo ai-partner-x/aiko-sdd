@@ -1,0 +1,179 @@
+---
+id: purchase-order-arch
+schema: arch-driven
+artifact: architecture
+version: 1
+status: draft
+owner: 架构.示例
+reviewer: 产品.示例, 开发.示例, 测试.示例
+last-reviewed: 2026-05-23
+language: zh-CN
+scale: medium
+sources:
+  - openspec/changes/purchase-order-pd/requirements.mdx
+  - openspec/changes/purchase-order-pd/acceptance.mdx
+  - openspec/changes/purchase-order-pd/nfr.mdx
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/requirements.mdx
+    - openspec/changes/purchase-order-pd/nfr.mdx
+  downstream:
+    - openspec/changes/purchase-order-arch/adr.mdx
+notes: |
+  架构层 SSoT。只写跨 capability 决策；不重复 PRD；不写 capability 内部实现。
+---
+
+# 系统架构：采购订单
+
+## 索引
+
+| ID | 名称 | 类型 | 关联 |
+| :--- | :--- | :--- | :--- |
+| ARCH-001 | 系统分层 | layering | REQ-NFR-COMPAT-001 |
+| ARCH-010 | 工作流编排 | integration | REQ-FN-PO-003, REQ-FN-PO-004, REQ-FN-PO-005 |
+| ARCH-020 | 全局降级 | degradation | REQ-NFR-AVAIL-001, ACC-PO-AVAIL-001 |
+| ARCH-030 | 可观测体系 | observability | REQ-NFR-OBS-001, ACC-PO-OBS-001 |
+| ARCH-040 | 安全与审计 | security | REQ-SEC-PO-001, REQ-NFR-SEC-001 |
+
+---
+
+## ARCH-001：系统分层
+
+### 系统目标
+
+- 实现 REQ-FN-PO-001 / REQ-FN-PO-003 / REQ-FN-PO-004 / REQ-FN-PO-005 等业务能力。
+- 满足 REQ-NFR-PERF-001 / REQ-NFR-AVAIL-001 / REQ-NFR-SEC-001 等非功能约束。
+
+### 分层图
+
+```mermaid
+flowchart TB
+    subgraph FE["前端 (React 19 + TS)"]
+        ui[采购订单表单]
+        approval[审批工作台]
+    end
+    subgraph BE["后端 (Java 17 + Spring Boot 3)"]
+        api[API Gateway]
+        po[采购订单服务]
+        wf[工作流引擎]
+        audit[审计服务]
+    end
+    subgraph DATA["数据层"]
+        pg[(PostgreSQL 业务)]
+        redis[(Redis 缓存/会话)]
+    end
+
+    ui --> api
+    approval --> api
+    api --> po
+    api --> wf
+    po --> pg
+    wf --> pg
+    po --> redis
+    po --> audit
+    wf --> audit
+    audit --> pg
+```
+
+### 关键边界
+
+| 边界 | 本文定义？ | 责任方 |
+| :--- | :---: | :--- |
+| 前后端 API 协议 | ✅ | 架构 |
+| 工作流引擎选型（in-house vs Activiti vs Camunda） | ✅ ADR-001 | 架构 |
+| 审计 AOP 切面与表结构 | ❌ | 开发 design.md |
+| 采购订单内部业务规则（状态机、字段校验） | ❌ | PD requirements.md |
+
+---
+
+## ARCH-010：工作流编排
+
+### 决策摘要
+
+采购订单审批工作流（草稿 → 部门主管审批 → 财务付款确认）作为**单 capability 内部状态机**实现，
+不引入外部 BPM 引擎（见 ADR-001）。
+
+### 跨 capability 接口
+
+| 接口 | 调用方 | 提供方 | 协议 | 关联 ACC |
+| :--- | :--- | :--- | :--- | :--- |
+| 提交审批 | 采购订单服务 | 工作流引擎 | 同步 HTTP | ACC-PO-WORKFLOW-001 |
+| 审批结果回调 | 工作流引擎 | 采购订单服务 | 同步 HTTP | ACC-PO-APPROVAL-001 |
+| 状态变更事件 | 工作流引擎 | 审计服务 | 异步队列 | ACC-PO-OBS-001 |
+
+### 错误传播
+
+- 工作流引擎 5xx → 采购订单服务返回 `WF_UNAVAILABLE`（traceId 透传）。
+- 审计落盘失败 → 异步重试（最多 3 次），降级到本地日志（见 ARCH-020）。
+
+---
+
+## ARCH-020：全局降级
+
+trace: ACC-PO-AVAIL-001 / REQ-NFR-AVAIL-001。
+
+| 故障场景 | 降级策略 | 用户感知 |
+| :--- | :--- | :--- |
+| 数据库主节点不可用 | 切只读从库；草稿可缓存 redis | 提示「服务繁忙，已保存到本地」 |
+| 审计服务不可用 | 异步队列 → 本地 fallback file → 30 分钟内重放 | 无感知 |
+| 工作流引擎不可用 | 拒绝提交但保留草稿；恢复后允许补提交 | 提示「审批服务恢复中」 |
+
+**AI 守门**：本系统不含 AI 能力（非 AI 项目），故 ACC-PO-NA-INTENT / ACC-PO-NA-RECOMMEND 在 PD 已声明 not_applicable。
+
+---
+
+## ARCH-030：可观测体系
+
+trace: REQ-NFR-OBS-001 / ACC-PO-OBS-001。
+
+### traceId 传递
+
+```text
+前端 → API Gateway 注入 X-Trace-Id → 透传到 po / wf / audit 全链路
+```
+
+### Metric / 日志 / 告警
+
+| 类别 | 指标 / 字段 | 阈值（链 rollout.md ALERT-*） |
+| :--- | :--- | :--- |
+| 性能 | `po_form_save_latency_p95_ms` | > 3000 持续 5min → P2 告警 |
+| 性能 | `po_approval_list_query_p95_ms` | > 3000 持续 5min → P2 告警 |
+| 业务 | `po_workflow_event_loss_ratio` | > 0.01 → P1 告警 |
+| 审计 | `po_audit_log_write_failures` | > 0 持续 1min → P1 告警 |
+
+---
+
+## ARCH-040：安全与审计
+
+trace: REQ-SEC-PO-001 / REQ-NFR-SEC-001 / ACC-PO-SEC-001。
+
+### 权限模型
+
+- 采购员：可创建 / 修改自己的草稿订单。
+- 部门主管：可审批本部门订单。
+- 财务：可执行付款确认。
+- 数据隔离：所有查询带 `tenant_id` 过滤（多租户硬约束）。
+
+### 审计日志要求
+
+- 所有 PO 状态变更（draft → submitted → approved → paid）必须有审计条目。
+- 审计字段：actor / action / before / after / traceId / timestamp。
+- 审计日志完整率 ACC-PO-SEC-001：`po_audit_log_completeness == 1.0`。
+
+---
+
+## ADR 索引
+
+| ID | 名称 | 状态 |
+| :--- | :--- | :--- |
+| ADR-001 | 工作流引擎选型：in-house 实现 | accepted |
+| ADR-002 | 审计落盘：AOP + 异步队列 | accepted |
+
+---
+
+## AGENTS.md 硬约束自检
+
+- [x] 不调用公网 LLM / API / SaaS（本系统无 AI 能力）。
+- [x] 所有数据留在企业内网。
+- [x] AI 降级路径不适用（无 AI）。
+- [x] 性能预算引用 AGENTS.md §Performance Budgets。

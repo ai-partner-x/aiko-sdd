@@ -29,7 +29,7 @@ The command SHALL properly configure selected AI tools with OpenSpec-specific in
 
 #### Scenario: Creating new CLAUDE.md
 - **WHEN** CLAUDE.md does not exist
-- **THEN** create new file with OpenSpec content wrapped in markers including reference to `@openspec/AGENTS.md`
+- **THEN** create new file with OpenSpec content wrapped in markers including reference to `@openspec/AGENTS.mdx`
 
 ### Requirement: Success Output
 
@@ -37,4 +37,4 @@ The command SHALL provide clear, actionable next steps upon successful initializ
 
 #### Scenario: Displaying success message
 - **WHEN** initialization completes successfully
-- **THEN** include prompt: "Please explain the OpenSpec workflow from openspec/AGENTS.md and how I should work with you on this project"
+- **THEN** include prompt: "Please explain the OpenSpec workflow from openspec/AGENTS.mdx and how I should work with you on this project"

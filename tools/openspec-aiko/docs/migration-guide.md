@@ -36,7 +36,7 @@ Only OpenSpec-managed files that are being replaced:
 | What | Why |
 |------|-----|
 | Legacy slash command directories/files | Replaced by the new skills system |
-| `openspec/AGENTS.md` | Obsolete workflow trigger |
+| `openspec/AGENTS.mdx` | Obsolete workflow trigger |
 | OpenSpec markers in `CLAUDE.md`, `AGENTS.md`, etc. | No longer needed |
 
 **Legacy command locations by tool** (examples—your tool may vary):
@@ -57,7 +57,7 @@ The removal list may seem long, but these are all files that OpenSpec originally
 
 One file requires manual migration:
 
-**`openspec/project.md`** — This file isn't deleted automatically because it may contain project context you've written. You'll need to:
+**`openspec/project.mdx`** — This file isn't deleted automatically because it may contain project context you've written. You'll need to:
 
 1. Review its contents
 2. Move useful context to `openspec/config.yaml` (see guidance below)
@@ -107,7 +107,7 @@ as before.
 Files to remove
 No user content to preserve:
   • .claude/commands/openspec/
-  • openspec/AGENTS.md
+  • openspec/AGENTS.mdx
 
 Files to update
 OpenSpec markers will be removed, your content preserved:
@@ -115,7 +115,7 @@ OpenSpec markers will be removed, your content preserved:
   • AGENTS.md
 
 Needs your attention
-  • openspec/project.md
+  • openspec/project.mdx
     We won't delete this file. It may contain useful project context.
 
     The new openspec/config.yaml has a "context:" section for planning
@@ -132,7 +132,7 @@ Needs your attention
 
 1. Legacy slash command directories are removed
 2. OpenSpec markers are stripped from `CLAUDE.md`, `AGENTS.md`, etc. (your content stays)
-3. `openspec/AGENTS.md` is deleted
+3. `openspec/AGENTS.mdx` is deleted
 4. New skills are installed in `.claude/skills/`
 5. `openspec/config.yaml` is created with a default schema
 
@@ -160,7 +160,7 @@ The `--force` flag skips prompts and auto-accepts cleanup.
 
 ## Migrating project.md to config.yaml
 
-The old `openspec/project.md` was a freeform markdown file for project context. The new `openspec/config.yaml` is structured and—critically—**injected into every planning request** so your conventions are always present when the AI works.
+The old `openspec/project.mdx` was a freeform markdown file for project context. The new `openspec/config.yaml` is structured and—critically—**injected into every planning request** so your conventions are always present when the AI works.
 
 ### Before (project.md)
 
@@ -569,8 +569,8 @@ project/
 ### What's Gone
 
 - `.claude/commands/openspec/` — replaced by `.claude/skills/`
-- `openspec/AGENTS.md` — obsolete
-- `openspec/project.md` — migrate to `config.yaml`, then delete
+- `openspec/AGENTS.mdx` — obsolete
+- `openspec/project.mdx` — migrate to `config.yaml`, then delete
 - OpenSpec marker blocks in `CLAUDE.md`, `AGENTS.md`, etc.
 
 ### Command Cheatsheet

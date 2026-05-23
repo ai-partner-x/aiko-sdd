@@ -5,7 +5,7 @@
 - [x] 1.2 Generate or refresh a root-level `AGENTS.md` file using the OpenSpec markers when that option is selected, sourcing content from the canonical template.
 
 ## 2. Enhance Update Command
-- [x] 2.1 Ensure `openspec update` writes the root `AGENTS.md` from the latest template (creating it if missing) alongside `openspec/AGENTS.md`.
+- [x] 2.1 Ensure `openspec update` writes the root `AGENTS.md` from the latest template (creating it if missing) alongside `openspec/AGENTS.mdx`.
 - [x] 2.2 Update success messaging and logging to reflect creation vs refresh of the AGENTS standard file.
 
 ## 3. Shared Template Handling

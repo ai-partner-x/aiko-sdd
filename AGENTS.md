@@ -15,7 +15,7 @@
 
 ### 决策规则(必须按顺序自检)
 
-1. 改动是否影响外部行为? **否** → `tech`(工程主导,跳过 PM 包)
+1. 改动是否影响外部行为? **否** → `tech`(工程主导,跳过 PD 包)
 2. 是否跨多业务线 / 战略级? **是** → `l`
 3. 是否跨子模块 / 调 NFR 数字 / 引入新能力? **是** → `m`
 4. 是否能在 1 天内完成且不改 spec? **是** → `xs`
@@ -26,14 +26,14 @@
 ### `.openspec.yaml` 必填字段
 
 ```yaml
-schema: spec-driven-<档位>     # spec-driven-xs/s/tech/m/l 之一
+schema: spec-driven            # 开发层统一(旧 spec-driven-<档位> alias 仅供存量兼容)
 change-type: <xs|s|tech|m|l>   # 必须与 schema 后缀一致
 scale: <small|medium|large>    # 字段级填充程度
 ```
 
-### change-type 与 PM/架构/测试 schema 的关系
+### change-type 与 PD/架构/测试 schema 的关系
 
-PM(10)、架构(3)、测试(2)三个 schema 不分档,但**每个制品的 instruction 内置 change-type 矩阵**,AI 起草时按 `.openspec.yaml` 的 `change-type` 决定:
+PD(10)、架构(3)、测试(2)三个 schema 不分档,但**每个制品的 instruction 内置 change-type 矩阵**,AI 起草时按 `.openspec.yaml` 的 `change-type` 决定:
 
 - 必填(●): 直接起草
 - 触发条件式(⚡): 询问触发条件,成立才起草,不成立留 `SKIPPED-CONDITIONAL`
@@ -68,9 +68,9 @@ PM(10)、架构(3)、测试(2)三个 schema 不分档,但**每个制品的 instr
 ### 必须用中文
 
 - 全部 OpenSpec 制品: `openspec/changes/**/*.md` 与 `openspec/specs/**/*.md`,含:
-  - PM 10 制品: vision / stories / requirements / nfr / acceptance / product-design / risks / rollout / glossary / ai-spec
+  - PD 10 制品: vision / stories / requirements / nfr / acceptance / product-design / risks / rollout / glossary / ai-spec
   - 架构 3 制品: architecture / adr / quality-attributes
-  - 开发 4 制品: proposal / specs / design / tasks(spec-driven-* 5 档变体共享 ID 空间)
+  - 开发 4 制品: proposal / specs / design / tasks(统一 spec-driven schema,档位由 change-type 决定哪几件启用)
   - 测试 2 制品: test-cases / test-evidence
   - 通用: review-log
 - 全部 schema 与模板: `openspec/schemas/**/*.yaml` 的 `description` / `instruction` / `notes`,以及 `openspec/schemas/**/templates/*.md` 的正文与说明性注释。

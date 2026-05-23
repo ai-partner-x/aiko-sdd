@@ -32,6 +32,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import type { ValidationIssue } from '../../core/validation/types.js';
+import { resolveNamedArtifactFile } from '../artifact-sources.js';
 import { AIKO_MESSAGES } from '../messages.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
@@ -76,7 +77,7 @@ export const preArchiveValidator: AikoValidator = {
 
     // B. test-evidence.md
     //    仅对 test-driven schema 启用(test-evidence 是测试包的主笔件)。
-    //    pm-driven / arch-driven / spec-driven-* 本身不承载 test-evidence,
+    //    pd-driven / arch-driven / spec-driven-* 本身不承载 test-evidence,
     //    跨 change 协作时 test-evidence 落在配套的 test-driven change 里。
     if (schema === 'test-driven') {
       issues.push(...checkTestEvidence(changeDir, changeType));
@@ -94,12 +95,12 @@ export const preArchiveValidator: AikoValidator = {
 // ── 单项检查 ──────────────────────────────────────────────────────
 
 function checkTasksCompleted(changeDir: string): ValidationIssue[] {
-  const tasksPath = path.join(changeDir, 'tasks.md');
-  if (!fs.existsSync(tasksPath)) return [];
+  const tasks = resolveNamedArtifactFile(changeDir, 'tasks');
+  if (!tasks) return [];
 
   let content: string;
   try {
-    content = fs.readFileSync(tasksPath, 'utf-8');
+    content = fs.readFileSync(tasks.absPath, 'utf-8');
   } catch {
     return [];
   }
@@ -113,8 +114,8 @@ function checkTasksCompleted(changeDir: string): ValidationIssue[] {
   return [
     {
       level: 'WARNING',
-      path: 'tasks.md',
-      message: AIKO_MESSAGES.PRE_ARCHIVE_TASKS_INCOMPLETE('tasks.md', matches.length),
+      path: tasks.relPath,
+      message: AIKO_MESSAGES.PRE_ARCHIVE_TASKS_INCOMPLETE(tasks.relPath, matches.length),
     },
   ];
 }
@@ -122,8 +123,8 @@ function checkTasksCompleted(changeDir: string): ValidationIssue[] {
 function checkTestEvidence(changeDir: string, changeType: string): ValidationIssue[] {
   if (changeType === 'xs') return []; // xs 档不要求
 
-  const evidencePath = path.join(changeDir, 'test-evidence.md');
-  const exists = fs.existsSync(evidencePath);
+  const evidence = resolveNamedArtifactFile(changeDir, 'test-evidence');
+  const exists = !!evidence;
   const isMandatory = changeType === 'm' || changeType === 'l';
 
   if (!exists) {
@@ -143,7 +144,7 @@ function checkTestEvidence(changeDir: string, changeType: string): ValidationIss
   // 存在则检查是否为空
   let content = '';
   try {
-    content = fs.readFileSync(evidencePath, 'utf-8');
+    content = fs.readFileSync(evidence!.absPath, 'utf-8');
   } catch {
     return [];
   }
@@ -153,8 +154,8 @@ function checkTestEvidence(changeDir: string, changeType: string): ValidationIss
     return [
       {
         level: isMandatory ? 'ERROR' : 'WARNING',
-        path: 'test-evidence.md',
-        message: AIKO_MESSAGES.PRE_ARCHIVE_TEST_EVIDENCE_EMPTY('test-evidence.md'),
+        path: evidence!.relPath,
+        message: AIKO_MESSAGES.PRE_ARCHIVE_TEST_EVIDENCE_EMPTY(evidence!.relPath),
       },
     ];
   }
@@ -163,13 +164,12 @@ function checkTestEvidence(changeDir: string, changeType: string): ValidationIss
 }
 
 function checkReviewLog(changeDir: string, changeType: string): ValidationIssue[] {
-  const logPath = path.join(changeDir, 'review-log.md');
-  if (fs.existsSync(logPath)) return [];
+  if (resolveNamedArtifactFile(changeDir, 'review-log')) return [];
 
   return [
     {
       level: 'WARNING',
-      path: 'review-log.md',
+      path: 'review-log.mdx',
       message: AIKO_MESSAGES.PRE_ARCHIVE_REVIEW_LOG_MISSING(changeType),
     },
   ];

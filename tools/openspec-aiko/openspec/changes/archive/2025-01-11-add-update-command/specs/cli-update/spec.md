@@ -12,7 +12,7 @@ The update command SHALL update OpenSpec instruction files to the latest templat
 
 WHEN a user runs `openspec update` THEN the command SHALL:
 - Check if the `openspec` directory exists
-- Replace `openspec/README.md` with the latest template (complete replacement)
+- Replace `openspec/README.mdx` with the latest template (complete replacement)
 - Update the OpenSpec-managed block in `CLAUDE.md` using markers
   - Preserve user content outside markers
   - Create `CLAUDE.md` if missing
@@ -30,7 +30,7 @@ IF the `openspec` directory does not exist THEN:
 ### File Handling
 
 The update command SHALL:
-- Completely replace `openspec/README.md` with the latest template
+- Completely replace `openspec/README.mdx` with the latest template
 - Update only the OpenSpec-managed block in `CLAUDE.md` using markers
 - Use the default directory name `openspec`
 - Be idempotent (repeated runs have no additional effect)

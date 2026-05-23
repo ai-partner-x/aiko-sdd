@@ -27,8 +27,8 @@ Symptoms observed:
 
 1) Test-local fixture root
 - Each suite that touches filesystem discovery creates a temporary directory:
-  - `openspec/changes/sample-change/proposal.md`
-  - `openspec/changes/sample-change/specs/sample/spec.md`
+  - `openspec/changes/sample-change/proposal.mdx`
+  - `openspec/changes/sample-change/specs/sample/spec.mdx`
 - `beforeAll`: `process.chdir(tmpRoot)`; `afterAll`: restore original cwd.
 - Use a constant `changeName = 'sample-change'`; remove reliance on
   `readdir` order.

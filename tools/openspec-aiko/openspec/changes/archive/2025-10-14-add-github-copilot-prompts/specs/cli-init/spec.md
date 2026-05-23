@@ -5,7 +5,7 @@ The init command SHALL generate slash command files for supported editors using 
 
 #### Scenario: Generating slash commands for Claude Code
 - **WHEN** the user selects Claude Code during initialization
-- **THEN** create `.claude/commands/openspec/proposal.md`, `.claude/commands/openspec/apply.md`, and `.claude/commands/openspec/archive.md`
+- **THEN** create `.claude/commands/openspec/proposal.mdx`, `.claude/commands/openspec/apply.mdx`, and `.claude/commands/openspec/archive.mdx`
 - **AND** populate each file from shared templates so command text matches other tools
 - **AND** each template includes instructions for the relevant OpenSpec workflow stage
 

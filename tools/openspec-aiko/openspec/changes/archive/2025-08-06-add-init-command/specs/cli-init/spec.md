@@ -58,7 +58,7 @@ This document provides instructions for AI coding assistants on how to use OpenS
 
 This project uses OpenSpec for spec-driven development. Specifications are the source of truth.
 
-See @openspec/README.md for detailed conventions and guidelines.
+See @openspec/README.mdx for detailed conventions and guidelines.
 <!-- OPENSPEC:END -->
 ```
 
@@ -114,7 +114,7 @@ Next steps - Copy these prompts to Claude:
 
 ────────────────────────────────────────────────────────────
 1. Populate your project context:
-   "Please read openspec/project.md and help me fill it out
+   "Please read openspec/project.mdx and help me fill it out
     with details about my project, tech stack, and conventions"
 
 2. Create your first change proposal:
@@ -122,7 +122,7 @@ Next steps - Copy these prompts to Claude:
     OpenSpec change proposal for this feature"
 
 3. Learn the OpenSpec workflow:
-   "Please explain the OpenSpec workflow from openspec/README.md
+   "Please explain the OpenSpec workflow from openspec/README.mdx
     and how I should work with you on this project"
 ────────────────────────────────────────────────────────────
 ```

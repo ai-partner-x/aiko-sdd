@@ -4,7 +4,7 @@ The update command SHALL refresh OpenSpec-managed files in a predictable manner 
 
 #### Scenario: Updating files
 - **WHEN** updating files
-- **THEN** completely replace `openspec/AGENTS.md` with the latest template
+- **THEN** completely replace `openspec/AGENTS.mdx` with the latest template
 - **AND** create or refresh the root-level `AGENTS.md` stub using the managed marker block, even if the file was previously absent
 - **AND** update only the OpenSpec-managed sections inside existing AI tool files, leaving user-authored content untouched
 - **AND** avoid creating new native-tool configuration files (slash commands, CLAUDE.md, etc.) unless they already exist

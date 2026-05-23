@@ -220,7 +220,7 @@ During implementation, if you discover the design needs adjustment, just update 
 You: /opsx:archive
 
 AI:  Archiving add-dark-mode...
-     ✓ Merged specs into openspec/specs/ui/spec.md
+     ✓ Merged specs into openspec/specs/ui/spec.mdx
      ✓ Moved to openspec/changes/archive/2025-01-24-add-dark-mode/
      Done! Ready for the next feature.
 ```

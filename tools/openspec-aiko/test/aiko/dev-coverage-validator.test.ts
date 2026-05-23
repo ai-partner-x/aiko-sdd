@@ -2,12 +2,12 @@
  * dev-coverage Validator 单元测试。
  *
  * 覆盖:
- *   - enabled() 钩子:仅 spec-driven-* 启用,aiko.pm-package=none 时关闭
- *   - PM 包不存在 → INFO,不阻塞
- *   - PM REQ-FN-* 覆盖检查(specs/ trace.upstream)
- *   - PM ACC-* 覆盖检查(tasks/specs/proposal)
+ *   - enabled() 钩子:仅 spec-driven-* 启用,aiko.pd-package=none 时关闭
+ *   - PD 包不存在 → INFO,不阻塞
+ *   - PD REQ-FN-* 覆盖检查(specs/ trace.upstream)
+ *   - PD ACC-* 覆盖检查(tasks/specs/proposal)
  *   - AI fallback 守门(WARNING)
- *   - 边界:PM 包空 / 开发包空 / 多 REQ 多 ACC 组合
+ *   - 边界:PD 包空 / 开发包空 / 多 REQ 多 ACC 组合
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { promises as fs } from 'node:fs';
@@ -36,15 +36,15 @@ function makeMeta(overrides: Partial<AikoChangeMetadata> & Record<string, unknow
   } as AikoChangeMetadata;
 }
 
-/** 在 projectRoot/openspec/changes/<name>-pm 下建一个 PM 包 */
+/** 在 projectRoot/openspec/changes/<name>-pd 下建一个 PD 包 */
 async function createPmPackage(
   projectRoot: string,
   featureName: string,
   reqs: Array<{ id: string; fallback?: string }>,
   accs: string[]
 ): Promise<string> {
-  const pmDir = path.join(projectRoot, 'openspec', 'changes', `${featureName}-pm`);
-  await fs.mkdir(pmDir, { recursive: true });
+  const pdDir = path.join(projectRoot, 'openspec', 'changes', `${featureName}-pd`);
+  await fs.mkdir(pdDir, { recursive: true });
 
   // requirements.md
   const reqYaml = reqs
@@ -56,7 +56,7 @@ async function createPmPackage(
     })
     .join('\n\n');
   await fs.writeFile(
-    path.join(pmDir, 'requirements.md'),
+    path.join(pdDir, 'requirements.md'),
     `# req\n\n${reqYaml}\n`,
     'utf-8'
   );
@@ -67,18 +67,18 @@ async function createPmPackage(
       .map((id) => `\`\`\`yaml\nid: ${id}\ntype: functional\n\`\`\``)
       .join('\n\n');
     await fs.writeFile(
-      path.join(pmDir, 'acceptance.md'),
+      path.join(pdDir, 'acceptance.md'),
       `# acc\n\n${accYaml}\n`,
       'utf-8'
     );
   }
-  return pmDir;
+  return pdDir;
 }
 
 describe('devCoverageValidator', () => {
   it('exposes stable id and chinese description', () => {
     expect(devCoverageValidator.id).toBe('dev-coverage');
-    expect(devCoverageValidator.description).toMatch(/PM|REQ-FN|覆盖/);
+    expect(devCoverageValidator.description).toMatch(/PD|REQ-FN|覆盖/);
   });
 
   describe('enabled() 钩子', () => {
@@ -94,14 +94,14 @@ describe('devCoverageValidator', () => {
       ).toBe(true);
     });
 
-    it('disabled for pm-driven', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+    it('disabled for pd-driven', async () => {
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       expect(
         devCoverageValidator.enabled?.({
           changeDir: tc.changeDir,
           projectRoot: tc.projectRoot,
-          metadata: makeMeta({ schema: 'pm-driven' }),
+          metadata: makeMeta({ schema: 'pd-driven' }),
         })
       ).toBe(false);
     });
@@ -118,7 +118,7 @@ describe('devCoverageValidator', () => {
       ).toBe(false);
     });
 
-    it('disabled when aiko.pm-package=none(独立工程改动)', async () => {
+    it('disabled when aiko.pd-package=none(独立工程改动)', async () => {
       const tc = await createTestChange({ schema: 'spec-driven-tech', changeType: 'tech' });
       cleanups.push(tc);
       expect(
@@ -127,15 +127,15 @@ describe('devCoverageValidator', () => {
           projectRoot: tc.projectRoot,
           metadata: makeMeta({
             schema: 'spec-driven-tech',
-            aiko: { 'pm-package': 'none' },
+            aiko: { 'pd-package': 'none' },
           } as Record<string, unknown>),
         })
       ).toBe(false);
     });
   });
 
-  describe('PM 包不存在', () => {
-    it('emits INFO when PM package missing', async () => {
+  describe('PD 包不存在', () => {
+    it('emits INFO when PD package missing', async () => {
       const tc = await createTestChange({
         schema: 'spec-driven-s',
         changeType: 's',
@@ -151,12 +151,12 @@ describe('devCoverageValidator', () => {
       const counts = countByLevel(issues);
       expect(counts.INFO).toBe(1);
       expect(counts.ERROR).toBe(0);
-      expect(issues[0].message).toMatch(/orphan-feature-pm/);
+      expect(issues[0].message).toMatch(/orphan-feature-pd/);
     });
   });
 
-  describe('A. PM REQ-FN-* 覆盖', () => {
-    it('passes when dev specs reference all PM REQ-FN-* IDs', async () => {
+  describe('A. PD REQ-FN-* 覆盖', () => {
+    it('passes when dev specs reference all PD REQ-FN-* IDs', async () => {
       const featureName = 'feature-a';
       const tc = await createTestChange({
         schema: 'spec-driven-s',
@@ -248,11 +248,11 @@ describe('devCoverageValidator', () => {
         changeName: featureName,
       });
       cleanups.push(tc);
-      // PM 包只放一个 REQ-NFR-*(不是 REQ-FN-*)
-      const pmDir = path.join(tc.projectRoot, 'openspec', 'changes', `${featureName}-pm`);
-      await fs.mkdir(pmDir, { recursive: true });
+      // PD 包只放一个 REQ-NFR-*(不是 REQ-FN-*)
+      const pdDir = path.join(tc.projectRoot, 'openspec', 'changes', `${featureName}-pd`);
+      await fs.mkdir(pdDir, { recursive: true });
       await fs.writeFile(
-        path.join(pmDir, 'requirements.md'),
+        path.join(pdDir, 'requirements.md'),
         '```yaml\nid: REQ-NFR-PERF-001\n```\n',
         'utf-8'
       );
@@ -270,7 +270,7 @@ describe('devCoverageValidator', () => {
     });
   });
 
-  describe('B. PM ACC-* 覆盖', () => {
+  describe('B. PD ACC-* 覆盖', () => {
     it('passes when dev tasks reference all ACC IDs', async () => {
       const featureName = 'feature-e';
       const tc = await createTestChange({
@@ -368,7 +368,7 @@ describe('devCoverageValidator', () => {
   });
 
   describe('C. AI fallback 守门(WARNING)', () => {
-    it('emits WARNING when PM REQ has fallback but dev has no fallback token', async () => {
+    it('emits WARNING when PD REQ has fallback but dev has no fallback token', async () => {
       const featureName = 'feature-h';
       const tc = await createTestChange({
         schema: 'spec-driven-s',
@@ -461,7 +461,7 @@ describe('devCoverageValidator', () => {
   });
 
   describe('集成场景', () => {
-    it('完美开发包:覆盖全部 PM REQ + ACC + fallback', async () => {
+    it('完美开发包:覆盖全部 PD REQ + ACC + fallback', async () => {
       const featureName = 'feature-perfect';
       const tc = await createTestChange({
         schema: 'spec-driven-s',

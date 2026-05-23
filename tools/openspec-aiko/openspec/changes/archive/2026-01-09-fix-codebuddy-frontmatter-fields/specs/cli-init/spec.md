@@ -12,13 +12,13 @@ The init command SHALL generate slash command files for supported editors using 
 
 #### Scenario: Generating slash commands for Claude Code
 - **WHEN** the user selects Claude Code during initialization
-- **THEN** create `.claude/commands/openspec/proposal.md`, `.claude/commands/openspec/apply.md`, and `.claude/commands/openspec/archive.md`
+- **THEN** create `.claude/commands/openspec/proposal.mdx`, `.claude/commands/openspec/apply.mdx`, and `.claude/commands/openspec/archive.mdx`
 - **AND** populate each file from shared templates so command text matches other tools
 - **AND** each template includes instructions for the relevant OpenSpec workflow stage
 
 #### Scenario: Generating slash commands for CodeBuddy Code
 - **WHEN** the user selects CodeBuddy Code during initialization
-- **THEN** create `.codebuddy/commands/openspec/proposal.md`, `.codebuddy/commands/openspec/apply.md`, and `.codebuddy/commands/openspec/archive.md`
+- **THEN** create `.codebuddy/commands/openspec/proposal.mdx`, `.codebuddy/commands/openspec/apply.mdx`, and `.codebuddy/commands/openspec/archive.mdx`
 - **AND** populate each file from shared templates that include CodeBuddy-compatible YAML frontmatter for the `description` and `argument-hint` fields
 - **AND** use square bracket format for `argument-hint` parameters (e.g., `[change-id]`)
 - **AND** each template includes instructions for the relevant OpenSpec workflow stage
@@ -32,7 +32,7 @@ The init command SHALL generate slash command files for supported editors using 
 
 #### Scenario: Generating slash commands for Crush
 - **WHEN** the user selects Crush during initialization
-- **THEN** create `.crush/commands/openspec/proposal.md`, `.crush/commands/openspec/apply.md`, and `.crush/commands/openspec/archive.md`
+- **THEN** create `.crush/commands/openspec/proposal.mdx`, `.crush/commands/openspec/apply.mdx`, and `.crush/commands/openspec/archive.mdx`
 - **AND** populate each file from shared templates so command text matches other tools
 - **AND** include Crush-specific frontmatter with OpenSpec category and tags
 - **AND** each template includes instructions for the relevant OpenSpec workflow stage

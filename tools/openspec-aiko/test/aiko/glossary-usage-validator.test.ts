@@ -2,7 +2,7 @@
  * glossary-usage Validator 单元测试。
  *
  * 覆盖:
- *   - enabled() 钩子:仅 m / l 档 + pm-driven 启用
+ *   - enabled() 钩子:仅 m / l 档 + pd-driven 启用
  *   - GLOSS-* 在 yaml block 与 markdown 标题两种定义方式
  *   - 跨制品引用统计(stories / requirements / acceptance / ai-spec 等)
  *   - 未引用报 INFO
@@ -26,7 +26,7 @@ afterEach(async () => {
 
 function makeMeta(overrides: Partial<AikoChangeMetadata> = {}): AikoChangeMetadata {
   return {
-    schema: 'pm-driven',
+    schema: 'pd-driven',
     'change-type': 'm',
     scale: 'medium',
     ...overrides,
@@ -52,8 +52,8 @@ describe('glossaryUsageValidator', () => {
   });
 
   describe('enabled() 钩子', () => {
-    it('enabled for pm-driven + m', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+    it('enabled for pd-driven + m', async () => {
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       expect(
         glossaryUsageValidator.enabled?.({
@@ -64,8 +64,8 @@ describe('glossaryUsageValidator', () => {
       ).toBe(true);
     });
 
-    it('enabled for pm-driven + l', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'l' });
+    it('enabled for pd-driven + l', async () => {
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'l' });
       cleanups.push(tc);
       expect(
         glossaryUsageValidator.enabled?.({
@@ -76,8 +76,8 @@ describe('glossaryUsageValidator', () => {
       ).toBe(true);
     });
 
-    it('disabled for pm-driven + s', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 's' });
+    it('disabled for pd-driven + s', async () => {
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 's' });
       cleanups.push(tc);
       expect(
         glossaryUsageValidator.enabled?.({
@@ -103,7 +103,7 @@ describe('glossaryUsageValidator', () => {
 
   describe('引用扫描', () => {
     it('passes when all GLOSS-* are referenced', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('glossary.md', GLOSSARY_TWO);
       await tc.writeFile(
@@ -120,7 +120,7 @@ describe('glossaryUsageValidator', () => {
     });
 
     it('reports INFO for unused GLOSS-*', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('glossary.md', GLOSSARY_TWO);
       // 仅引用 GLOSS-001
@@ -137,7 +137,7 @@ describe('glossaryUsageValidator', () => {
     });
 
     it('reports INFO for both unused', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('glossary.md', GLOSSARY_TWO);
       await tc.writeFile('requirements.md', '本需求与术语无关');
@@ -152,7 +152,7 @@ describe('glossaryUsageValidator', () => {
     });
 
     it('does not count glossary.md self-mention as reference', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       // glossary.md 内部互引(GLOSS-002 别名引用 GLOSS-001)不算外部引用
       await tc.writeFile(
@@ -179,7 +179,7 @@ related: GLOSS-001
     });
 
     it('recognizes GLOSS-* defined via markdown heading', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       // 标题形式定义,无 yaml id
       await tc.writeFile(
@@ -197,7 +197,7 @@ related: GLOSS-001
     });
 
     it('counts reference in any md file (e.g. ai-spec, stories)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('glossary.md', GLOSSARY_TWO);
       await tc.writeFile('stories.md', 'STORY-001 关联 GLOSS-001');
@@ -214,7 +214,7 @@ related: GLOSS-001
 
   describe('边界', () => {
     it('passes when glossary.md absent', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('requirements.md', '# req\n');
 
@@ -227,7 +227,7 @@ related: GLOSS-001
     });
 
     it('passes when glossary.md has no GLOSS-*', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('glossary.md', '# 空 glossary\n');
 
@@ -240,7 +240,7 @@ related: GLOSS-001
     });
 
     it('handles change with only glossary.md present', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('glossary.md', GLOSSARY_TWO);
       // 没其他 md → 全部未引用 → 全报 INFO

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>采购订单创建 — 带变更标注</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.5; }
+
+  /* ══════ Change Toolbar ══════ */
+  .change-toolbar {
+    position: sticky; top: 0; z-index: 100;
+    background: #1e293b; color: #f1f5f9;
+    padding: 10px 24px; display: flex; align-items: center; gap: 16px;
+    font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .change-toolbar .toggle-btn {
+    background: #4f46e5; color: #fff; border: none; padding: 6px 14px;
+    border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: 500;
+  }
+  .change-toolbar .toggle-btn:hover { background: #4338ca; }
+  .change-toolbar .stats { display: flex; gap: 12px; }
+  .change-toolbar .stat { display: flex; align-items: center; gap: 4px; }
+  .stat-added { color: #4ade80; }
+  .stat-modified { color: #fbbf24; }
+  .stat-deleted { color: #f87171; }
+
+  /* ══════ Change Annotations (visible when highlight on) ══════ */
+  body.show-changes [data-change="added"] {
+    outline: 2px solid #22c55e;
+    outline-offset: 2px;
+    background: rgba(34, 197, 94, 0.05);
+    position: relative;
+  }
+  body.show-changes [data-change="added"]::before {
+    content: '＋新增';
+    position: absolute; top: -10px; right: 4px;
+    background: #22c55e; color: #fff;
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px;
+    z-index: 10;
+  }
+
+  body.show-changes [data-change="modified"] {
+    outline: 2px solid #f59e0b;
+    outline-offset: 2px;
+    background: rgba(245, 158, 11, 0.05);
+    position: relative;
+  }
+  body.show-changes [data-change="modified"]::before {
+    content: '✏修改';
+    position: absolute; top: -10px; right: 4px;
+    background: #f59e0b; color: #fff;
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px;
+    z-index: 10;
+  }
+  body.show-changes [data-change="modified"] [data-change-detail]::after {
+    content: ' ← ' attr(data-change-detail);
+    font-size: 11px; color: #b45309; font-style: italic;
+  }
+
+  body.show-changes [data-change="deleted"] {
+    outline: 2px solid #ef4444;
+    outline-offset: 2px;
+    background: rgba(239, 68, 68, 0.06);
+    position: relative;
+    opacity: 0.6;
+    text-decoration: line-through;
+  }
+  body.show-changes [data-change="deleted"]::before {
+    content: '✕删除';
+    position: absolute; top: -10px; right: 4px;
+    background: #ef4444; color: #fff;
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px;
+    z-index: 10;
+  }
+
+  /* ══════ Page Layout ══════ */
+  .page { max-width: 720px; margin: 32px auto; padding: 0 24px; }
+  .page-title { font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+
+  /* ══════ Form ══════ */
+  .form-card {
+    background: #fff; border: 1px solid #e2e8f0;
+    border-radius: 10px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; position: relative; padding: 8px; border-radius: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 13px; font-weight: 500; color: #374151; }
+  .form-group label .req { color: #ef4444; margin-left: 2px; }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px;
+    font-size: 14px; background: #fff; transition: border-color .15s;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    outline: none; border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79,70,229,0.08);
+  }
+  .form-group textarea { resize: vertical; min-height: 64px; }
+  .form-group .hint { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+  .form-divider { grid-column: 1 / -1; border: none; border-top: 1px solid #f1f5f9; margin: 4px 0; }
+
+  .form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+  .btn { padding: 9px 20px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; font-weight: 500; }
+  .btn-primary { background: #4f46e5; color: #fff; }
+  .btn-secondary { background: #f1f5f9; color: #374151; }
+
+  /* ══════ Table ══════ */
+  .items-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .items-table th { text-align: left; font-size: 12px; color: #64748b; font-weight: 500; padding: 8px 6px; border-bottom: 1px solid #e2e8f0; }
+  .items-table td { padding: 8px 6px; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
+  .items-table input { width: 100%; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body class="show-changes">
+
+<!-- ══════ TOOLBAR ══════ -->
+<div class="change-toolbar">
+  <button class="toggle-btn" onclick="document.body.classList.toggle('show-changes'); this.textContent = document.body.classList.contains('show-changes') ? '隐藏变更标注' : '显示变更标注'">隐藏变更标注</button>
+  <div class="stats">
+    <span class="stat stat-added">● 新增 2</span>
+    <span class="stat stat-modified">● 修改 1</span>
+    <span class="stat stat-deleted">● 删除 1</span>
+  </div>
+  <span style="margin-left:auto; opacity:0.6;">change: add-delivery-fields | trace: REQ-FN-PO-012</span>
+</div>
+
+<!-- ══════ PAGE ══════ -->
+<div class="page">
+  <h1 class="page-title">新建采购订单</h1>
+
+  <div class="form-card">
+    <div class="form-grid">
+
+      <!-- ── 供应商 (未变更) ── -->
+      <div class="form-group full">
+        <label>供应商名称 <span class="req">*</span></label>
+        <input type="text" placeholder="输入或搜索供应商" value="北京物料科技有限公司" />
+      </div>
+
+      <!-- ── 物料明细 (未变更) ── -->
+      <div class="form-group full">
+        <label>物料明细 <span class="req">*</span></label>
+        <table class="items-table">
+          <thead><tr><th>物料名称</th><th>规格型号</th><th>数量</th><th>单价(元)</th><th>小计</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><input value="工业传感器" /></td>
+              <td><input value="PT100-A" /></td>
+              <td><input type="number" value="50" style="width:70px" /></td>
+              <td><input type="number" value="380" style="width:90px" /></td>
+              <td style="font-weight:600">¥19,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="form-divider" />
+
+      <!-- ── 紧急程度: 修改 (原来是文本输入，改为下拉选择) ── -->
+      <div class="form-group" data-change="modified">
+        <label>紧急程度 <span class="req">*</span></label>
+        <!-- 原来: <input type="text" /> → 现在: 改为下拉 -->
+        <select data-change-detail="原为文本输入，改为下拉选择">
+          <option value="normal">普通</option>
+          <option value="urgent">紧急</option>
+          <option value="critical" selected>特急</option>
+        </select>
+        <span class="hint">影响审批流程优先级</span>
+      </div>
+
+      <!-- ── 传真号: 删除 ── -->
+      <div class="form-group" data-change="deleted">
+        <label>传真号</label>
+        <input type="text" value="010-88886666" disabled />
+        <span class="hint">已废弃，不再使用</span>
+      </div>
+
+      <hr class="form-divider" />
+
+      <!-- ── 交货日期: 新增 ── -->
+      <div class="form-group" data-change="added">
+        <label>交货日期 <span class="req">*</span></label>
+        <input type="date" value="2026-06-15" min="2026-05-20" />
+        <span class="hint">不早于今天，格式 YYYY-MM-DD</span>
+      </div>
+
+      <!-- ── 备注: 新增 ── -->
+      <div class="form-group full" data-change="added">
+        <label>备注</label>
+        <textarea placeholder="采购说明、特殊要求等" maxlength="200">请确保包装防静电处理</textarea>
+        <span class="hint">选填，最多 200 字</span>
+      </div>
+
+      <hr class="form-divider" />
+
+      <!-- ── 操作按钮 (未变更) ── -->
+      <div class="form-actions">
+        <button class="btn btn-secondary">取消</button>
+        <button class="btn btn-primary">保存为草稿</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

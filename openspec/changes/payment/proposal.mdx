@@ -1,0 +1,39 @@
+---
+id: payment
+schema: spec-driven
+artifact: proposal
+version: 1
+status: draft
+owner: 开发.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/payment-pd/requirements.mdx
+    - openspec/changes/payment-pd/acceptance.mdx
+  downstream:
+    - openspec/changes/payment/specs/payment/spec.mdx
+    - openspec/changes/payment/tasks.mdx
+---
+
+# Proposal：在线支付 capability
+
+## Why
+
+实现 REQ-FN-PAY-001 / REQ-FN-PAY-002，满足 ACC-PAY-CREATE-001 / ACC-PAY-FLOW-001（产品 E2E 由 payment-test 执行）。
+
+## What Changes
+
+- 新增 `payment` capability
+- REST: POST `/api/payments`、POST `/api/payments/callback`
+
+## Impact
+
+- 模块: `payment-service`
+- 表: `payment_order`
+- 不调公网 LLM
+
+## AGENTS.md 硬约束自检
+
+- [x] 企业内网部署
+- [x] 关键操作可审计

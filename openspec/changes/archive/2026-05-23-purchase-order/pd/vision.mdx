@@ -1,0 +1,561 @@
+---
+id: purchase-order-pd
+schema: pd-driven
+artifact: vision
+version: 2
+status: draft
+owner: 产品.示例
+reviewers:
+  - 架构.示例
+  - 开发.示例
+  - 测试.示例
+last-reviewed: 2026-05-20
+language: zh-CN
+scale: medium
+changelog:
+  - version: 1
+    date: 2026-05-20
+    author: 产品.示例
+    change: 初稿
+  - version: 2
+    date: 2026-05-22
+    author: 产品.示例
+    change: 扩展问题陈述、补充失败标准与反 persona、丰富目标与里程碑细节
+trace:
+  upstream:
+    - examples/purchase-order-demo/prototype/product-design.mdx
+  downstream:
+    - openspec/changes/purchase-order-pd/stories.mdx
+    - openspec/changes/purchase-order-pd/requirements.mdx
+---
+# 产品愿景：采购订单管理
+
+将分散在 Excel / 邮件中的采购申请统一到线上流程，缩短从「提需求」到「财务付款」的周期，并为后续与库存、供应商主数据联动打基础。  
+aaaaaasdf
+
+## 索引
+
+---
+
+## 1. VISION-* 问题陈述（Why）
+
+
+### VISION-001：采购申请流程分散低效
+
+```yaml
+id: VISION-001
+status: draft
+current-state: |
+  采购员通过 Excel 模板填写采购申请后，以邮件附件形式发送给直属主管审批；
+  主管打印签字或邮件回复"同意"后，采购员再将扫描件转发财务确认付款。
+  全流程无状态追踪，任何一环卡住只能靠人工催促。
+  字段口径高度不统一——紧急程度为自由文本（有人写"加急"、有人写"最急"、有人写"P0"），
+  交货日期非必填，导致到货计划与生产排期严重脱节。
+  同一笔订单经多次修改后，邮件往来中堆积 3–5 个版本，最终版确认依赖人工比对。
+pain-points:
+  - 表单保留传真号等废弃字段，新入职采购员不确定是否填写，平均每月因此退回 12–15 次
+  - 紧急程度表述混乱（"加急"/"特急"/"P0"/"URGENT"混用），审批人无法按优先级系统排序，
+    真正紧急的单被淹没在普通件中
+  - 交货日期非必填，85% 的订单未注明交货日期，仓库无法提前排收货计划，
+    到货高峰集中在周五下午，导致仓库排队等待平均 2.3 小时
+  - 邮件附件版本失控：平均一笔订单产生 3.2 个版本，最终版确认靠最后一封邮件的附件，
+    出现过"财务按旧版付款、实际已修改供应商"的事故 2 起
+  - 退回修改无结构化意见：主管在邮件正文中写"价格偏高，请再比价"，
+    采购员不知道具体要比几家、目标价位是多少，来回沟通平均 1.8 轮
+  - 无审批状态可见性：提交后只能"等"，采购员平均每天花 45 分钟逐一邮件询问审批进度
+  - 跨部门协作断裂：采购、审批、财务、仓库各用不同载体（Excel / 邮件 / 纸质 / 口头），
+    信息无法自动流转，每经过一个环节就有 10–15% 的信息损耗
+scenarios:
+  - name: 常规采购
+    description: |
+      采购员 A 创建一笔办公用品采购（金额 ¥3,200），走标准三级审批；
+      主管 B 在出差期间未查看邮件，3 天后才发现，审批已超 SLA；
+      最终端到端耗时 8.5 天，远超 4 天目标。
+  - name: 紧急采购
+    description: |
+      生产线设备突发故障，需紧急采购备件（金额 ¥48,000）；
+      采购员在邮件标题加"[加急]"，但主管收件箱中有 180+ 封未读邮件，
+      该邮件 6 小时后才被打开，产线停机等待损失 ¥12 万。
+  - name: 修改后版本混乱
+    description: |
+      采购员修改供应商后重新发送邮件，财务在付款时引用了旧版附件中的供应商，
+      导致 ¥25,000 付款到了错误账户，追回耗时 3 周。
+evidence:
+  - source: 采购部运营统计 2026 Q1
+    value: 平均端到端周期 6.2 天（中位数 5.1 天，P90 为 11.3 天），其中等待审批 3.1 天
+    date: 2026-04-01
+    sample-size: Q1 共 1,247 笔采购订单
+  - source: 表单字段使用率分析
+    value: 传真号字段填写率 < 1%；交货日期填写率仅 15%；紧急程度字段自由文本覆盖率达 93%
+    date: 2026-03-15
+    sample-size: 抽样 500 份已提交表单
+  - source: 采购部退回修改跟踪表
+    value: 1.8 轮平均退回修改（中位数 1 轮，P90 为 4 轮），最高 5 轮（紧急程度表述歧义）
+    date: 2026-04-10
+    sample-size: Q1 退回记录 682 条
+  - source: IT 部邮件服务器日志
+    value: 采购相关邮件日均 230 封，含附件重复率 42%，平均单线程 5.7 封回复
+    date: 2026-03-20
+    sample-size: 2026-01-01 ~ 2026-03-20 邮件日志
+  - source: 仓库收货排队统计
+    value: 周五下午到货集中占比 62%，平均排队等待 2.3 小时
+    date: 2026-04-18
+    sample-size: 3 月收货时间戳分析
+  - source: 财务付款差错月报
+    value: Q1 发生 2 笔因版本混乱导致的付款错误，合计 ¥25,000
+    date: 2026-04-30
+impact-scope:
+  affected-users: 采购部 45 人 + 审批主管约 120 人 + 财务 8 人 + 仓库 20 人
+  business-value: |
+    缩短采购周期（端到端从 6.2 天降至 4 天以内）、降低合规风险（审批链 100% 可追溯）、
+    消除版本混乱导致的付款差错、为后续与库存 / 供应商主数据联动打基础。
+  frequency: |
+    日均 15–20 笔采购订单创建，周均 85–110 笔，月均约 400 笔。
+    高峰期（月末集中采购）可达日均 30+ 笔。
+timing: |
+  Q2（4–6 月）完成主数据治理与审批引擎升级，此窗口期内必须同步改造订单表单。
+  Q3 合规审计要求完整的电子审批链证据，若 Q2 未上线，审计不通过将影响全年采购权限。
+cost-of-inaction: |
+  - 合规风险：Q3 合规审计无法出具完整审批链证据，集团采购权限可能被降级或冻结，
+    影响全年生产计划与供应商合同续签。
+  - 直接经济损失：供应商合同到期续签延误累计已达 12 次，直接经济损失约 ¥180 万；
+    付款差错 Q1 已发生 ¥25,000。
+  - 隐性成本：采购员日均 45 分钟用于进度追踪（45 人 × 45 min × 22 天 ≈ 742 人时/月）；
+    财务每单平均 0.5 小时追溯审批链（8 人 × 0.5 h × 400 单 ≈ 160 人时/月）。
+  - 机会成本：产线紧急采购响应慢导致停机损失 Q1 累计 ¥48 万。
+owner: 产品.示例
+trace:
+  upstream: []
+```
+
+### VISION-002：审批链条断裂无追溯
+
+```yaml
+id: VISION-002
+status: draft
+current-state: |
+  主管审批通过邮件回复"同意"或签字后扫描回传，无统一审批记录系统；
+  财务确认付款仅凭签字扫描件，无法追踪审批时间节点与审批人意见。
+pain-points:
+  - 扫描件模糊导致财务反复确认，平均每单额外沟通 1.2 次
+  - 审批时间无记录，SLA 违约无法量化追责
+  - 多级审批时中间环节脱漏，财务无法确认是否已完成全部审批
+  - 紧急订单无法加速审批，走完流程最快也要 2.5 天
+evidence:
+  - source: 财务部付款确认工时统计
+    value: 每单平均确认耗时 0.8 小时，其中 0.5 小时为追溯审批链
+    date: 2026-04-05
+  - source: 内部合规审计预检报告
+    value: 2025 Q4 有 7 笔采购无法提供完整三级审批证据
+    date: 2026-03-28
+  - source: 主管审批时效抽样
+    value: 42% 的审批响应超过 24 小时，15% 超过 72 小时
+    date: 2026-04-15
+impact-scope:
+  affected-users: 120 位审批主管 + 8 位财务专员
+  business-value: 合规审计通过率提升、审批时效可量化管理
+timing: Q3 合规审计要求完整电子审批链证据，必须在 Q2 建立线上审批流。
+cost-of-inaction: Q3 审计不通过将导致集团采购权限受限，影响全年生产计划。
+owner: 产品.示例
+trace:
+  upstream:
+    - VISION-001
+```
+
+### VISION-003：供应商与物料数据割裂
+
+```yaml
+id: VISION-003
+status: draft
+current-state: |
+  供应商信息分散在 3 个 Excel 表（合同表、报价表、资质表）中，
+  物料编码与 ERP 主数据不一致，采购员手动对照耗时约每单 10 分钟。
+pain-points:
+  - 供应商报价过期后无提醒，采购员可能使用旧价下单
+  - 物料编码不一致导致仓库收货匹配失败率约 8%
+  - 供应商资质到期未续，合规风险高
+  - 采购员每次下单需手动查 3 个表确认供应商状态
+evidence:
+  - source: 仓库收货差错月报
+    value: 物料编码不匹配导致收货差错率 8%，月均 12 次退货重发
+    date: 2026-04-20
+  - source: 采购部下单耗时分析
+    value: 每单平均 10 分钟用于供应商与物料数据核对
+    date: 2026-03-25
+  - source: 合规部供应商资质审查
+    value: 15% 活跃供应商资质过期未续
+    date: 2026-04-12
+impact-scope:
+  affected-users: 采购部 45 人 + 仓库 20 人 + 供应商管理 5 人
+  business-value: 降低收货差错率、保障供应商合规、减少下单耗时
+timing: 一期需统一供应商查询入口，二期对接 ERP 主数据。
+cost-of-inaction: |
+  收货差错率维持 8% 将导致月均 ¥50 万库存损耗；
+  供应商资质过期已触发 2 次合规预警，第三次将冻结采购权限。
+owner: 产品.示例
+trace:
+  upstream:
+    - VISION-001
+```
+---
+
+## 2. GOAL-* 目标与成功指标
+
+
+### GOAL-001：北极星指标
+
+```yaml
+id: GOAL-001
+status: draft
+type: north-star
+metric: po_end_to_end_cycle_days
+data-source: 采购后台 po.lifecycle.completed
+baseline: 6.2
+target: "<= 4.0"
+window: 90d
+owner: 产品.示例
+trace:
+  upstream:
+    - VISION-001
+    - VISION-002
+```
+
+### GOAL-002：表单一次提交成功率
+
+```yaml
+id: GOAL-002
+status: draft
+type: kpi
+metric: po_form_first_submit_success_rate
+data-source: 前端埋点 po.form.submit
+baseline: 0.71
+target: ">= 0.90"
+window: 30d
+owner: 产品.示例
+trace:
+  upstream:
+    - VISION-001
+```
+
+### GOAL-003：审批超时工单 Guardrail
+
+```yaml
+id: GOAL-003
+status: draft
+type: guardrail
+metric: po_approval_sla_breach_count_weekly
+data-source: 工单系统
+baseline: 38
+target: "<= 15"
+window: 7d
+description: 审批超时（>24h）工单数量不能恶化，否则说明线上审批流未真正提速。
+owner: 产品.示例
+trace:
+  upstream:
+    - VISION-002
+```
+
+### GOAL-004：采购员平均操作时长
+
+```yaml
+id: GOAL-004
+status: draft
+type: kpi
+metric: po_creation_avg_duration_minutes
+data-source: 前端埋点 po.form.start → po.form.submit
+baseline: 18
+target: "<= 8"
+window: 30d
+owner: 产品.示例
+trace:
+  upstream:
+    - VISION-001
+    - VISION-003
+```
+
+### GOAL-099：失败标准
+
+```yaml
+id: GOAL-099
+status: draft
+type: failure
+description: |
+  如果上线后以下任一条件持续 2 个评估窗口仍未改善，则判定项目失败并启动回滚：
+  - 端到端周期未缩短至 <= 5 天（距 baseline 改善 < 20%）
+  - 表单一次提交成功率 < 0.75（距 baseline 无改善）
+  - 审批超时工单量 > 40（比 baseline 更差）
+threshold:
+  - metric: po_end_to_end_cycle_days
+    value: "> 5.0 持续 2 个 90d 窗口"
+  - metric: po_form_first_submit_success_rate
+    value: "< 0.75 持续 2 个 30d 窗口"
+  - metric: po_approval_sla_breach_count_weekly
+    value: "> 40 持续 2 个 7d 窗口"
+owner: 产品.示例
+trace:
+  upstream:
+    - GOAL-001
+    - GOAL-002
+    - GOAL-003
+```
+---
+
+## 3. PERSONA-* 目标用户
+
+
+### PERSONA-001：采购员
+
+```yaml
+id: PERSONA-001
+status: draft
+type: primary
+role: 采购员
+scale: 45 人（占采购相关岗位 60%）
+typical-work: 每日创建 3–8 笔采购订单，核对供应商报价与物料编码，跟踪审批进度催办
+pain-points:
+  - 表单废弃字段困惑，退回修改平均 1.8 轮
+  - 需手动查 3 个 Excel 确认供应商状态，每单耗时 10 分钟
+  - 邮件版本混乱，无法确定订单最终版
+  - 紧急订单无加速通道
+goals:
+  - 快速创建订单并跟踪审批状态
+  - 减少因字段错误被退回
+  - 一站式查看供应商与物料信息
+tech-level: 中等（熟练使用 Excel 和邮件，对线上系统适应期约 1 周）
+device: PC（Windows）为主，偶尔用手机查看审批状态
+frequency: 每日 3–8 单
+research-source: 采购部 5 人深度访谈 + 3 个月行为日志分析
+trace:
+  upstream:
+    - VISION-001
+    - VISION-003
+```
+
+### PERSONA-002：部门主管
+
+```yaml
+id: PERSONA-002
+status: draft
+type: secondary
+role: 部门主管
+scale: 约 120 人（各部门审批负责人）
+typical-work: 每周审批 10–20 笔采购订单，偶尔出差时通过手机处理紧急审批
+pain-points:
+  - 邮件审批无时间记录，SLA 违约无法追责
+  - 出差时审批响应延迟，紧急订单无法加速
+  - 无法按紧急程度排序待办，需要逐封邮件翻找
+goals:
+  - 移动端可审批，按紧急程度排序待办
+  - 审批记录可追溯，SLA 可量化
+tech-level: 中等偏低（邮件审批习惯深，对新系统接受需引导）
+device: PC + 手机（iOS/Android），出差场景纯手机
+frequency: 每周 10–20 单
+research-source: 3 位主管访谈 + 审批时效抽样分析
+trace:
+  upstream:
+    - VISION-002
+```
+
+### PERSONA-003：财务专员
+
+```yaml
+id: PERSONA-003
+status: draft
+type: secondary
+role: 财务专员
+scale: 8 人（财务部付款确认岗）
+typical-work: 每日确认 15–30 笔采购订单付款，核对审批链完整性与金额准确性
+pain-points:
+  - 扫描件模糊需反复确认，每单额外沟通 1.2 次
+  - 多级审批中间环节脱漏，无法确认审批完整性
+  - 无统一付款确认入口，需跨邮件与纸质文件核对
+goals:
+  - 审批通过后一键进入付款确认，留痕完整
+  - 审批链自动校验，无需手动追溯
+tech-level: 中等（熟悉 ERP 财务模块，对新采购流程需培训）
+device: PC（Windows）
+frequency: 每日 15–30 单
+research-source: 2 位财务专员访谈
+trace:
+  upstream:
+    - VISION-002
+```
+
+### PERSONA-004：仓库管理员
+
+```yaml
+id: PERSONA-004
+status: draft
+type: secondary
+role: 仓库管理员
+scale: 20 人（收货与入库岗）
+typical-work: 每日接收 10–25 笔采购到货，核对物料编码与订单匹配
+pain-points:
+  - 物料编码与 ERP 不一致，收货匹配失败率 8%
+  - 采购订单信息无法提前获知，到货时才发现编码不匹配
+  - 退货重发流程无线上记录，需手动跟踪
+goals:
+  - 到货前可预览订单物料明细，提前核对编码
+  - 退货重发流程线上化，可跟踪处理状态
+tech-level: 低（主要操作 ERP 入库模块，对新系统需专门培训）
+device: PC（Windows）+ 扫码枪
+frequency: 每日 10–25 笔到货
+research-source: 仓库差错月报分析 + 2 位管理员访谈
+trace:
+  upstream:
+    - VISION-003
+```
+
+### PERSONA-099：反 persona
+
+```yaml
+id: PERSONA-099
+status: draft
+type: anti
+description: |
+  1. 供应商外部人员——一期不面向供应商开放系统，供应商报价与资质仍由采购员维护。
+  2. 纯数据分析角色——采购 BI 分析师需要的是报表与数据导出，不是订单操作界面，
+     其需求由 BI 平台独立满足，不在本期采购订单系统范围内。
+  3. 不经审批直接下单的紧急采购——一期不支持绕过审批流的紧急通道，
+     此类场景走线下应急流程 +事后补录。
+owner: 产品.示例
+```
+---
+
+## 4. SCOPE-* 范围与非范围
+
+
+### SCOPE-001：一期范围
+
+```yaml
+id: SCOPE-001
+status: draft
+version: v1.0
+in-scope:
+  - 新建采购订单（供应商、物料明细、交货日期、紧急程度、备注）
+  - 三级审批流：采购员提交 → 部门主管 → 财务付款确认
+  - 表单字段扩展与废弃字段清理（移除传真号）
+  - 审批时效记录与 SLA 超时提醒
+  - 供应商统一查询入口（只读，数据来源为现有 3 个 Excel 的合并视图）
+  - 物料编码对照表（只读，映射采购编码 → ERP 编码）
+  - 仓库到货预览（订单提交后仓库可查看物料明细，提前核对）
+  - 退回修改意见自动关联（审批退回时必须填写原因，采购员可查看）
+out-of-scope:
+  - 供应商主数据新建与维护（沿用既有主数据，二期开放供应商自助注册）
+  - 与 ERP 库存自动对账（二期）
+  - 采购 BI 报表与数据导出（由独立 BI 平台覆盖）
+  - 多公司多租户（三期）
+  - 采购预测与智能补货（三期）
+  - 紧急采购绕过审批通道（线下应急流程 + 事后补录）
+wont-do:
+  - item: 不做采购预测与智能补货
+    reason: 需要历史订单数据积累与 ML 模型，一期数据基础不足
+  - item: 不做供应商自助注册与报价提交
+    reason: 供应商管理系统独立规划，一期仅做内部查询入口
+  - item: 不做移动端独立 App
+    reason: 一期用响应式 Web 适配手机审批场景，独立 App 投入产出不成比例
+boundaries:
+  vs-previous-version: |
+    一期替换现有 Excel + 邮件流程，但不改变审批层级与供应商管理职责划分。
+    已有的 ERP 财务模块不受影响，仅新增付款确认入口。
+  vs-next-version: |
+    二期将对接 ERP 库存模块实现自动对账，开放供应商自助注册；
+    三期将引入多租户与采购预测，届时需要重新评估审批层级设计。
+owner: 产品.示例
+trace:
+  upstream:
+    - VISION-001
+    - VISION-002
+    - VISION-003
+```
+---
+
+## 5. MILE-* 业务里程碑
+
+
+### MILE-001：试点部门上线
+
+```yaml
+id: MILE-001
+status: draft
+phase: 试点验证
+date: 2026-07-15
+scope: 制造一部 + 采购部
+deliverable: |
+  采购订单创建 + 三级审批流 + 退回意见关联 + 供应商查询入口，
+  试点部门全量切换线上流程，邮件审批全面停用。
+exit-criteria:
+  - GOAL-002 达成 >= 0.85 持续 2 周
+  - 审批超时工单量 <= 20 持续 1 周
+  - 试点部门零邮件审批残留（抽查 50 单）
+owner: 产品.示例
+review-gate: 试点上线评审会（产品 + 架构 + 开发 + 试点部门代表）
+risk-buffer: 2 周缓冲（如 GOAL-002 未达 0.85，延长试点观察期）
+trace:
+  upstream:
+    - SCOPE-001
+```
+
+### MILE-002：全公司推广
+
+```yaml
+id: MILE-002
+status: draft
+phase: 全量推广
+date: 2026-09-01
+scope: 全集团采购相关岗位（采购部 + 各部门主管 + 财务部 + 仓库）
+deliverable: |
+  全公司采购订单线上化，新增仓库到货预览 + 物料编码对照表，
+  全量培训完成（线上培训视频 + 2 场线下答疑会）。
+exit-criteria:
+  - GOAL-001 达成 <= 4.5 天
+  - GOAL-003 达成 <= 15 持续 2 周
+  - 全公司培训覆盖率 >= 95%
+  - 邮件审批全面停用（零残留）
+owner: 产品.示例
+review-gate: 全量推广评审会（产品 + 架构 + HR 培训 + 合规审计）
+external-dependency: IT 部邮件审批规则停用配合 + 合规审计 Q3 检查
+risk-buffer: 3 周缓冲（部分部门切换需分期推进）
+trace:
+  upstream:
+    - MILE-001
+```
+
+### MILE-003：供应链联动
+
+```yaml
+id: MILE-003
+status: draft
+phase: 二期启动
+date: 2026-12-01
+scope: 采购系统 + ERP 库存模块 + 供应商管理
+deliverable: |
+  ERP 库存自动对账上线，供应商自助注册开放，
+  采购订单 → 收货入库 → 付款确认全链路自动化。
+exit-criteria:
+  - 收货差错率 <= 2%（从 8% 降低）
+  - 供应商报价过期自动提醒覆盖率 >= 90%
+  - 采购员下单平均操作时长 <= 5 分钟
+owner: 产品.示例
+review-gate: 二期规划评审会（产品 + 架构 + ERP 团队 + 供应商管理）
+external-dependency: ERP 库存模块 API 就绪 + 供应商管理系统接口对接
+risk-buffer: 4 周缓冲（ERP 接口对接周期不确定）
+trace:
+  upstream:
+    - MILE-002
+```
+---
+
+## 关联调研与原型
+
+- 用户调研报告: 采购部 5 人深度访谈 + 3 位主管访谈 + 2 位财务专员访谈 + 2 位仓库管理员访谈（2026-04）
+- 竞品分析: SAP Ariba / 甄云科技 / 用友采购云功能对比（2026-03）
+- 高保真原型: examples/purchase-order-demo/prototype/product-design.mdx
+
+## 禁止
+
+- 不写功能能力（那是 `requirements.mdx`）。
+- 不写非功能数字（那是 `nfr.mdx`）。
+- 不写 AI 模型方案（那是 `ai-spec.mdx`）。
+- 不把指标写成形容词（"提升体验"），必须有 metric / baseline / target / window。
+

@@ -4,20 +4,20 @@
 
 ### Simplicity First
 - No version tracking - always update when commanded
-- Full replacement for OpenSpec-managed files only (e.g., `openspec/README.md`)
+- Full replacement for OpenSpec-managed files only (e.g., `openspec/README.mdx`)
 - Marker-based updates for user-owned files (e.g., `CLAUDE.md`)
 - Templates bundled with package - no network required
 - Minimal error handling - only check prerequisites
 
 ### Template Strategy
 - Use existing template utilities
-  - `readmeTemplate` from `src/core/templates/readme-template.ts` for `openspec/README.md`
+  - `readmeTemplate` from `src/core/templates/readme-template.ts` for `openspec/README.mdx`
   - `TemplateManager.getClaudeTemplate()` for `CLAUDE.md`
 - Directory name is fixed to `openspec` (from `OPENSPEC_DIR_NAME`)
 
 ### File Operations
 - Use async utilities for consistency
-  - `FileSystemUtils.writeFile` for `openspec/README.md`
+  - `FileSystemUtils.writeFile` for `openspec/README.mdx`
   - `FileSystemUtils.updateFileWithMarkers` for `CLAUDE.md`
 - No atomic operations needed - users have git
 - Check directory existence before proceeding
@@ -81,6 +81,6 @@ Manual smoke tests are sufficient initially:
 1. Run `openspec init` in a test project
 2. Modify both files (including custom content around markers in `CLAUDE.md`)
 3. Run `openspec update`
-4. Verify `openspec/README.md` fully replaced; `CLAUDE.md` OpenSpec block updated without altering user content outside markers
+4. Verify `openspec/README.mdx` fully replaced; `CLAUDE.md` OpenSpec block updated without altering user content outside markers
 5. Run the command twice to verify idempotency and no duplicate markers
 6. Test with missing `openspec` directory (expect failure)

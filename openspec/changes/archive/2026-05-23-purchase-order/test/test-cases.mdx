@@ -1,0 +1,198 @@
+---
+id: purchase-order-test
+schema: test-driven
+artifact: test-cases
+version: 1
+status: draft
+owner: 测试.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/acceptance.mdx
+    - openspec/changes/purchase-order/specs/purchase-order/spec.mdx
+  downstream:
+    - openspec/changes/purchase-order-test/test-evidence.mdx
+---
+# 测试用例：采购订单
+## 索引
+| ID | 类型 | trace ACC / Scenario | 优先级 |
+| :--- | :--- | :--- | :--- |
+| TC-PO-001 | unit | ACC-PO-FORM-001 / Scenario「保存草稿」 | P0 |
+| TC-PO-002 | unit | Scenario「必填字段缺失」 | P0 |
+| TC-PO-003 | unit | ACC-PO-LINE-001 / Scenario「增删行 + 合计同步」 | P0 |
+| TC-PO-004 | unit | Scenario「删除最后一行」 | P0 |
+| TC-PO-005 | integration | ACC-PO-WORKFLOW-001 / Scenario「提交审批」 | P0 |
+| TC-PO-006 | integration | ACC-PO-APPROVAL-001 / Scenario「部门主管批准」 | P0 |
+| TC-PO-007 | integration | Scenario「非法状态转换」 | P0 |
+| TC-PO-008 | security | ACC-PO-SEC-001 / Scenario「跨部门审批被拒」 | P0 |
+| TC-PO-009 | fallback | Scenario「异步队列失败时降级」 | P0 |
+| TC-PO-010 | fallback | Scenario「进程崩溃后重启」 | P0 |
+| TC-PO-011 | performance | ACC-PO-SAVE-001 / Scenario「保存性能」 | P0 |
+| TC-PO-012 | performance | ACC-PO-APPROVAL-001（性能侧） | P0 |
+| TC-PO-013 | e2e | 完整审批链路 draft → paid | P0 |
+| TC-PO-014 | accuracy | ACC-PO-SEC-001（审计完整率） | P0 |
+| TC-PO-015 | integration | ACC-PO-PAYMENT-001 / 财务付款确认 | P1 |
+---
+## TC-PO-001：保存草稿
+```yaml
+id: TC-PO-001
+type: unit
+priority: P0
+trace:
+  acceptance: ACC-PO-FORM-001
+inputs:
+  - supplier_id: "SUP-001"
+  - line_items:
+      - { material_id: "MAT-001", qty: 3, unit_price: 100 }
+  - delivery_date: "2026-06-01"
+  - urgency: "normal"
+expected:
+  status_code: 201
+  body: { id: "<uuid>", status: "draft", total_amount: 300 }
+  side_effects:
+    - "purchase_order 表新增 1 行"
+    - "purchase_order_audit 表新增 1 行 (action=create)"
+verification: PurchaseOrderControllerIT.shouldCreateDraft()
+script: server/purchase-order/src/test/java/.../PurchaseOrderControllerIT.java
+```
+## TC-PO-002：必填字段缺失
+```yaml
+id: TC-PO-002
+type: unit
+priority: P0
+trace:
+inputs:
+  - line_items: [ { material_id: "MAT-001", qty: 1, unit_price: 50 } ]
+  # 故意缺 supplier_id
+expected:
+  status_code: 400
+  body: { error_code: "INVALID_REQUEST", field: "supplier_id", message: "required" }
+  side_effects: "无入库"
+verification: PurchaseOrderControllerIT.shouldRejectMissingSupplier()
+```
+## TC-PO-005：提交审批
+```yaml
+id: TC-PO-005
+type: integration
+priority: P0
+trace:
+  acceptance: ACC-PO-WORKFLOW-001
+preconditions:
+  - 存在状态为 draft 的订单 PO-100
+inputs:
+  - "POST /api/v1/purchase-orders/PO-100/submit"
+expected:
+  status_code: 200
+  side_effects:
+    - "purchase_order.status = submitted"
+    - "异步队列消息 manager.notify(po_id=PO-100)"
+    - "purchase_order_audit 新增 (action=submit, actor=PURCHASER-A)"
+verification: PurchaseOrderWorkflowIT.shouldSubmit()
+```
+## TC-PO-008：跨部门审批被拒（安全）
+```yaml
+id: TC-PO-008
+type: security
+priority: P0
+trace:
+  acceptance: ACC-PO-SEC-001
+  requirement: REQ-SEC-PO-001
+preconditions:
+  - 订单 PO-200 属于部门 B，状态 submitted
+  - 用户 manager-A 属于部门 A
+inputs:
+  - "POST /api/v1/purchase-orders/PO-200/approve as manager-A"
+expected:
+  status_code: 403
+  body: { error_code: "FORBIDDEN" }
+  side_effects:
+    - "purchase_order.status 仍 submitted"
+    - "审计记录 (action=reject_approval, reason=cross_tenant)"
+verification: PurchaseOrderTenantIsolationIT.shouldRejectCrossTenant()
+```
+## TC-PO-009：异步队列失败时降级（fallback）
+```yaml
+id: TC-PO-009
+type: fallback
+priority: P0
+trace:
+preconditions:
+  - 内存队列已满（注入 mock：queue.offer() 返回 false）
+inputs:
+  - "执行任意 @Auditable 业务操作（如创建订单）"
+expected:
+  side_effects:
+    - "本地文件 /var/log/po-audit-fallback.jsonl 新增 1 行"
+    - "业务路径完成，未阻塞 > 100ms"
+verification: PurchaseOrderAuditAspectIT.shouldFallbackOnQueueFull()
+```
+## TC-PO-010：进程崩溃后重启（失败模式）
+```yaml
+id: TC-PO-010
+type: fallback
+priority: P0
+trace:
+preconditions:
+  - fallback file 含 5 行未落盘审计
+  - 进程被 kill -9 后重启
+inputs:
+  - "等待 scheduler 触发 (30min) 或手动 trigger /admin/audit/replay"
+expected:
+  side_effects:
+    - "purchase_order_audit 表多 5 行（与 fallback file 一致）"
+    - "fallback file 已清空"
+    - "po_audit_log_completeness == 1.0"
+verification: PurchaseOrderAuditRecoveryIT.shouldReplayOnRestart()
+```
+## TC-PO-011：保存性能
+```yaml
+id: TC-PO-011
+type: performance
+priority: P0
+trace:
+  acceptance: ACC-PO-SAVE-001
+dataset: po-form-save-500-samples
+inputs:
+  - benchmark command: ./scripts/bench-po-save.sh --samples=500
+expected:
+  metric: po_form_save_latency_p95_ms
+  target: "<= 3000"
+verification: tasks.mdx §4.1
+```
+## TC-PO-014：审计完整率
+```yaml
+id: TC-PO-014
+type: accuracy
+priority: P0
+trace:
+  acceptance: ACC-PO-SEC-001
+  requirement: REQ-NFR-SEC-001
+preconditions:
+  - 执行 1000 次混合操作（create / submit / approve / reject / pay）
+inputs:
+  - "SELECT count(*) FROM purchase_order_audit"
+expected:
+  metric: po_audit_log_completeness = count(audit) / count(expected_operations)
+  target: "== 1.0"
+verification: PurchaseOrderAuditCompletenessTest
+```
+## TC-PO-013：完整审批链路 E2E
+```yaml
+id: TC-PO-013
+type: e2e
+priority: P0
+trace:
+  acceptance: ACC-PO-WORKFLOW-001, ACC-PO-APPROVAL-001, ACC-PO-PAYMENT-001
+preconditions:
+  - 采购员 / 部门主管 / 财务 三个测试用户
+inputs:
+  step 1: "采购员创建草稿 → 提交审批"
+  step 2: "部门主管 → 批准"
+  step 3: "财务 → 付款确认"
+expected:
+  end_state: "purchase_order.status = paid"
+  audit_count: 4  # create + submit + approve + pay
+  total_duration: "< 30s（自动化场景）"
+verification: PurchaseOrderE2ETest
+```

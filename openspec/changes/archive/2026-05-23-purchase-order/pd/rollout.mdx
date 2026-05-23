@@ -1,0 +1,160 @@
+---
+id: purchase-order-pd
+schema: pd-driven
+artifact: rollout
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/acceptance.mdx
+  downstream: []
+---
+
+# 上线与运营：采购订单
+
+## 索引
+
+| ID | 类型 | 标题 |
+| :--- | :--- | :--- |
+| ROLL-001 | rollout | 两阶段灰度 |
+| METRIC-001 | business | 业务埋点 |
+| METRIC-002 | technical | 性能与健康 |
+| ALERT-001 | alert | 保存延迟告警 |
+| ALERT-002 | alert | 审批 SLA 告警 |
+| SOP-001 | rollback | 回滚 SOP |
+| SOP-002 | customer-support | 客服话术 |
+
+---
+
+## ROLL-001：两阶段灰度
+
+```yaml
+id: ROLL-001
+status: draft
+strategy: by-department
+stages:
+  - stage: 1
+    name: 制造一部试点
+    scope: 制造一部 + 采购部
+    duration: 2026-07-01 → 2026-07-22
+    gates:
+      - ACC-PO-SAVE-001
+      - ACC-PO-FORM-001
+      - ACC-PO-WORKFLOW-001
+  - stage: 2
+    name: 全公司推广
+    scope: 全集团
+    duration: 2026-09-01 起
+    gates:
+      - GOAL-001
+      - GOAL-002
+trace:
+  upstream:
+    - MILE-001
+    - MILE-002
+```
+
+---
+
+## METRIC-001：业务埋点
+
+```yaml
+id: METRIC-001
+status: draft
+events:
+  - po.form.submit
+  - po.approval.approve
+  - po.approval.reject
+  - po.payment.confirm
+dashboard: 采购运营看板 / 审批 SLA
+trace:
+  upstream:
+    - ACC-PO-OBS-001
+```
+
+---
+
+## METRIC-002：技术健康
+
+```yaml
+id: METRIC-002
+status: draft
+metrics:
+  - po_form_save_latency_p95_ms
+  - po_approval_list_query_p95_ms
+  - po_service_availability
+trace:
+  upstream:
+    - REQ-NFR-PERF-001
+    - REQ-NFR-PERF-002
+```
+
+---
+
+## ALERT-001：保存延迟告警
+
+```yaml
+id: ALERT-001
+status: draft
+condition: po_form_save_latency_p95_ms > 3000 持续 15 分钟
+severity: P2
+receiver: 采购系统 on-call
+trace:
+  upstream:
+    - ACC-PO-SAVE-001
+```
+
+---
+
+## ALERT-002：审批 SLA 告警
+
+```yaml
+id: ALERT-002
+status: draft
+condition: po_approval_sla_breach_count_weekly > 15
+severity: P3
+receiver: 采购运营 + 部门主管群
+trace:
+  upstream:
+    - GOAL-003
+```
+
+---
+
+## SOP-001：回滚 SOP
+
+```yaml
+id: SOP-001
+status: draft
+trigger: ACC-PO-SAVE-001 或 ACC-PO-WORKFLOW-001 连续 2 小时不达标
+steps:
+  - 1. 关闭「新建订单」入口，保留只读列表
+  - 2. 通知采购员临时使用 Excel 模板（链接见内部 wiki）
+  - 3. 研发排查并 hotfix；验证通过后按 ROLL-001 阶段 1 重新放量
+  - 4. 在 review-log 记录 incident 与 root cause
+owner: 运维.示例
+trace:
+  upstream:
+    - ROLL-001
+```
+
+---
+
+## SOP-002：客服话术
+
+```yaml
+id: SOP-002
+status: draft
+topics:
+  - 交货日期选不了过去日期的原因
+  - 特急与普通审批 SLA 差异
+  - 驳回后如何修改重提
+owner: 客服.示例
+trace:
+  upstream:
+    - STORY-002
+    - STORY-004
+```

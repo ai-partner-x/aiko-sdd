@@ -6,7 +6,7 @@
  *   - Markdown 标题 ID 重复
  *   - YAML + 标题混合(同 ID 出现在两种形式中)
  *   - 跨文件重复
- *   - specs/ 目录下不计入(允许 spec 中重复出现 PM 层 ID)
+ *   - specs/ 目录下不计入(允许 spec 中重复出现 PD 层 ID)
  *   - 边界:无 ID / 单次定义 / 非匹配 ID 形式
  *   - 代码块内的标题不算定义
  */
@@ -28,7 +28,7 @@ afterEach(async () => {
 
 function makeMeta(overrides: Partial<AikoChangeMetadata> = {}): AikoChangeMetadata {
   return {
-    schema: 'pm-driven',
+    schema: 'pd-driven',
     'change-type': 'm',
     scale: 'medium',
     ...overrides,
@@ -43,7 +43,7 @@ describe('idUniquenessValidator', () => {
 
   describe('单文件内重复', () => {
     it('reports ERROR when same id appears twice in yaml blocks', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -70,7 +70,7 @@ priority: P1
     });
 
     it('reports ERROR when same yaml id field appears twice in different yaml blocks', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -99,7 +99,7 @@ id: REQ-FN-NLP-001
     it('does NOT flag heading + same yaml id (self-describing pattern)', async () => {
       // 项目内约定:"### ID:标题" + 紧跟 yaml block 含同 ID 是常见自描述写法,
       // 不应被视为重复定义。仅 yaml block 内的 id: 字段是权威定义。
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -122,7 +122,7 @@ priority: P0
     });
 
     it('passes when id appears only once', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -143,7 +143,7 @@ id: REQ-FN-NLP-001
 
   describe('跨文件重复', () => {
     it('reports ERROR with both file:line locations', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -176,8 +176,8 @@ id: ACC-NLP-LATENCY
     it('does not flag duplicate id when one is in specs/', async () => {
       const tc = await createTestChange({ schema: 'spec-driven-m', changeType: 'm' });
       cleanups.push(tc);
-      // 注:跨 change 的 PM 层 ID 在 specs 中"再次出现"是预期(spec 实现该 PM 需求);
-      // 同 change 内 specs/ 与其他 .md 中重复也豁免(允许 spec 引上游 PM ID)
+      // 注:跨 change 的 PD 层 ID 在 specs 中"再次出现"是预期(spec 实现该 PD 需求);
+      // 同 change 内 specs/ 与其他 .md 中重复也豁免(允许 spec 引上游 PD ID)
       await tc.writeFile(
         'requirements.md',
         `\`\`\`yaml
@@ -209,7 +209,7 @@ id: REQ-FN-NLP-001
 
   describe('边界', () => {
     it('passes when no md files', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
 
       const issues = idUniquenessValidator.run({
@@ -221,7 +221,7 @@ id: REQ-FN-NLP-001
     });
 
     it('does not treat code-fenced ## REQ-* as definition', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -245,7 +245,7 @@ id: REQ-FN-NLP-001
     });
 
     it('does not match non-prefix IDs (e.g. CUSTOM-001)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'requirements.md',
@@ -269,7 +269,7 @@ id: CUSTOM-001
     });
 
     it('does not match deeply-nested yaml id (only top-level / 1-level indented)', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       // 嵌套 4+ 空格的子条目 id 不算定义(避免 acceptance 数组下子项被误判)
       await tc.writeFile(

@@ -9,8 +9,8 @@ The update command SHALL update OpenSpec instruction files to the latest templat
 
 #### Scenario: Running update command
 - **WHEN** a user runs `openspec update`
-- **THEN** replace `openspec/AGENTS.md` with the latest template
-- **AND** if a root-level stub (`AGENTS.md`/`CLAUDE.md`) exists, refresh it so it points to `@/openspec/AGENTS.md`
+- **THEN** replace `openspec/AGENTS.mdx` with the latest template
+- **AND** if a root-level stub (`AGENTS.md`/`CLAUDE.md`) exists, refresh it so it points to `@/openspec/AGENTS.mdx`
 
 ### Requirement: Prerequisites
 
@@ -28,15 +28,15 @@ The update command SHALL handle file updates in a predictable and safe manner.
 
 #### Scenario: Updating files
 - **WHEN** updating files
-- **THEN** completely replace `openspec/AGENTS.md` with the latest template
-- **AND** if a root-level stub exists, update the managed block content so it keeps directing teammates to `@/openspec/AGENTS.md`
+- **THEN** completely replace `openspec/AGENTS.mdx` with the latest template
+- **AND** if a root-level stub exists, update the managed block content so it keeps directing teammates to `@/openspec/AGENTS.mdx`
 
 ### Requirement: Tool-Agnostic Updates
 The update command SHALL refresh OpenSpec-managed files in a predictable manner while respecting each team's chosen tooling.
 
 #### Scenario: Updating files
 - **WHEN** updating files
-- **THEN** completely replace `openspec/AGENTS.md` with the latest template
+- **THEN** completely replace `openspec/AGENTS.mdx` with the latest template
 - **AND** create or refresh the root-level `AGENTS.md` stub using the managed marker block, even if the file was previously absent
 - **AND** update only the OpenSpec-managed sections inside existing AI tool files, leaving user-authored content untouched
 - **AND** avoid creating new native-tool configuration files (slash commands, CLAUDE.md, etc.) unless they already exist
@@ -46,8 +46,8 @@ The update command SHALL always update the core OpenSpec files and display an AS
 
 #### Scenario: Successful update
 - **WHEN** the update completes successfully
-- **THEN** replace `openspec/AGENTS.md` with the latest template
-- **AND** if a root-level stub exists, refresh it so it still directs contributors to `@/openspec/AGENTS.md`
+- **THEN** replace `openspec/AGENTS.mdx` with the latest template
+- **AND** if a root-level stub exists, refresh it so it still directs contributors to `@/openspec/AGENTS.mdx`
 
 ### Requirement: Slash Command Updates
 
@@ -81,7 +81,7 @@ The update command SHALL refresh existing slash command files for configured too
 - **AND** ensure templates include instructions for the relevant workflow stage
 
 #### Scenario: Updating slash commands for Crush
-- **WHEN** `.crush/commands/` contains `openspec/proposal.md`, `openspec/apply.md`, and `openspec/archive.md`
+- **WHEN** `.crush/commands/` contains `openspec/proposal.mdx`, `openspec/apply.mdx`, and `openspec/archive.mdx`
 - **THEN** refresh each file using shared templates
 - **AND** include Crush-specific frontmatter with OpenSpec category and tags
 - **AND** ensure templates include instructions for the relevant workflow stage

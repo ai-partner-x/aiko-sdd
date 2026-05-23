@@ -2,7 +2,7 @@
  * nfr-acceptance-coverage Validator 单元测试。
  *
  * 覆盖:
- *   - enabled() 钩子:仅 pm-driven 启用
+ *   - enabled() 钩子:仅 pd-driven 启用
  *   - A. 每个 NFR 必有 acceptance 关联(WARNING)
  *   - B. NFR 引用的 ACC 必须存在(ERROR)
  *   - C. 每个 ACC 必有 requirements 关联(WARNING)
@@ -27,7 +27,7 @@ afterEach(async () => {
 
 function makeMeta(overrides: Partial<AikoChangeMetadata> = {}): AikoChangeMetadata {
   return {
-    schema: 'pm-driven',
+    schema: 'pd-driven',
     'change-type': 'm',
     scale: 'medium',
     ...overrides,
@@ -80,8 +80,8 @@ describe('nfrAcceptanceCoverageValidator', () => {
   });
 
   describe('enabled() 钩子', () => {
-    it('enabled for pm-driven', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+    it('enabled for pd-driven', async () => {
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       expect(
         nfrAcceptanceCoverageValidator.enabled?.({
@@ -131,7 +131,7 @@ describe('nfrAcceptanceCoverageValidator', () => {
 
   describe('A. NFR 必有 acceptance 关联', () => {
     it('passes when NFR has acceptance link and ACC exists', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('nfr.md', NFR_WITH_ACC);
       await tc.writeFile('acceptance.md', ACC_WITH_REQ);
@@ -146,7 +146,7 @@ describe('nfrAcceptanceCoverageValidator', () => {
     });
 
     it('reports WARNING when NFR has no acceptance field', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('nfr.md', NFR_NO_ACC);
       await tc.writeFile('acceptance.md', ACC_WITH_REQ);
@@ -163,7 +163,7 @@ describe('nfrAcceptanceCoverageValidator', () => {
     });
 
     it('reports WARNING for each NFR independently', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       // 两个 NFR,一个有 ACC,一个无
       await tc.writeFile('nfr.md', `${NFR_WITH_ACC}\n\n${NFR_NO_ACC}`);
@@ -182,7 +182,7 @@ describe('nfrAcceptanceCoverageValidator', () => {
 
   describe('B. NFR 引用 ACC 必须存在', () => {
     it('reports ERROR when NFR refs an ACC not in acceptance.md', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       // NFR 引 ACC-MISSING-001,不存在
       await tc.writeFile(
@@ -208,7 +208,7 @@ acceptance:
     });
 
     it('passes when all referenced ACCs exist', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('nfr.md', NFR_WITH_ACC);
       await tc.writeFile('acceptance.md', ACC_WITH_REQ);
@@ -222,7 +222,7 @@ acceptance:
     });
 
     it('skips ACC-existence check when acceptance.md is missing', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       // 仅 nfr.md,没 acceptance.md
       await tc.writeFile('nfr.md', NFR_WITH_ACC);
@@ -237,7 +237,7 @@ acceptance:
     });
 
     it('reports all missing ACC ids in one message', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile(
         'nfr.md',
@@ -268,7 +268,7 @@ acceptance:
 
   describe('C. ACC 必有 requirements 关联', () => {
     it('reports WARNING when ACC has no requirements field', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('nfr.md', NFR_WITH_ACC);
       await tc.writeFile('acceptance.md', `${ACC_WITH_REQ}\n\n${ACC_NO_REQ}`);
@@ -285,7 +285,7 @@ acceptance:
     });
 
     it('passes when all ACC have requirements', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('nfr.md', NFR_WITH_ACC);
       await tc.writeFile('acceptance.md', ACC_WITH_REQ);
@@ -299,8 +299,8 @@ acceptance:
     });
 
     it('accepts trace.requirement path-anchor form', async () => {
-      // 现实样板里常见:trace.requirement: [openspec/changes/.../requirements.md#REQ-FN-NLP-010]
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      // 现实样板里常见:trace.requirement: [openspec/changes/.../requirements.mdx#REQ-FN-NLP-010]
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('nfr.md', NFR_WITH_ACC);
       await tc.writeFile(
@@ -310,8 +310,8 @@ id: ACC-NLP-LATENCY
 type: performance
 trace:
   requirement:
-    - openspec/changes/sibling/requirements.md#REQ-FN-NLP-010
-    - openspec/changes/sibling/nfr.md#REQ-NFR-PERF-001
+    - openspec/changes/sibling/requirements.mdx#REQ-FN-NLP-010
+    - openspec/changes/sibling/nfr.mdx#REQ-NFR-PERF-001
 \`\`\``
       );
 
@@ -327,7 +327,7 @@ trace:
 
   describe('边界', () => {
     it('passes when both nfr.md and acceptance.md absent', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       await tc.writeFile('vision.md', '# vision\n');
 
@@ -340,10 +340,10 @@ trace:
     });
 
     it('handles nfr.md with no NFR-id yaml block', async () => {
-      const tc = await createTestChange({ schema: 'pm-driven', changeType: 'm' });
+      const tc = await createTestChange({ schema: 'pd-driven', changeType: 'm' });
       cleanups.push(tc);
       // 只有 front-matter 没 yaml block
-      await tc.writeFile('nfr.md', '---\nid: nlp-pm\n---\n# nfr\n');
+      await tc.writeFile('nfr.md', '---\nid: nlp-pd\n---\n# nfr\n');
 
       const issues = nfrAcceptanceCoverageValidator.run({
         changeDir: tc.changeDir,

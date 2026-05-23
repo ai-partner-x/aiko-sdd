@@ -989,7 +989,7 @@ ${OPENSPEC_MARKERS.end}
       consoleSpy.mockRestore();
     });
 
-    it('should cleanup legacy openspec/AGENTS.md with --force', async () => {
+    it('should cleanup legacy openspec/AGENTS.mdx with --force', async () => {
       // Set up a configured tool
       const skillsDir = path.join(testDir, '.claude', 'skills');
       await fs.mkdir(path.join(skillsDir, 'openspec-explore'), {
@@ -1000,7 +1000,7 @@ ${OPENSPEC_MARKERS.end}
         'old'
       );
 
-      // Create legacy openspec/AGENTS.md
+      // Create legacy openspec/AGENTS.mdx
       await fs.writeFile(
         path.join(testDir, 'openspec', 'AGENTS.md'),
         '# Old AGENTS.md content'
@@ -1014,7 +1014,7 @@ ${OPENSPEC_MARKERS.end}
 
       // Should show cleanup message
       expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Removed openspec/AGENTS.md')
+        expect.stringContaining('Removed openspec/AGENTS.mdx')
       );
 
       // Legacy file should be deleted

@@ -1,0 +1,134 @@
+---
+id: purchase-order-pd
+schema: pd-driven
+artifact: risks
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+scale: medium
+trace:
+  upstream:
+    - openspec/changes/purchase-order-pd/vision.mdx
+  downstream: []
+---
+
+# 风险与假设：采购订单
+
+## 索引
+
+| ID | 类型 | 标题 |
+| :--- | :--- | :--- |
+| ASSUM-001 | assumption | 供应商主数据已就绪 |
+| DEP-001 | dependency | 审批引擎 v2 |
+| RISK-001 | value | 用户拒绝新表单 |
+| RISK-002 | usability | 移动端审批体验不足 |
+| RISK-003 | feasibility | 历史订单迁移 |
+| RISK-004 | viability | 财务关账期上线冲突 |
+
+---
+
+## ASSUM-001：供应商主数据已就绪
+
+```yaml
+id: ASSUM-001
+status: draft
+statement: 试点部门使用的供应商均已在主数据中维护且 searchable
+validation: 2026-06-30 前采购部确认覆盖率 >= 95%
+owner: 采购.张经理
+trace:
+  upstream:
+    - SCOPE-001
+```
+
+---
+
+## DEP-001：审批引擎 v2
+
+```yaml
+id: DEP-001
+status: draft
+dependency: 平台审批引擎 v2（支持三级链 + 移动待办）
+owner: 架构.示例
+due-date: 2026-07-01
+fallback: 若延期，一期仅开放「保存草稿 + 邮件通知」人工审批
+trace:
+  upstream:
+    - REQ-FN-PO-003
+```
+
+---
+
+## RISK-001：用户拒绝新表单（价值）
+
+```yaml
+id: RISK-001
+status: draft
+category: value
+description: 采购员习惯 Excel，可能抵制在线表单
+likelihood: medium
+impact: high
+mitigation: 试点前 2 场培训 + 并行运行 2 周 + 收集 GOAL-002 数据
+owner: 产品.示例
+due-date: 2026-07-01
+trace:
+  upstream:
+    - GOAL-002
+```
+
+---
+
+## RISK-002：移动端审批体验不足（可用性）
+
+```yaml
+id: RISK-002
+status: draft
+category: usability
+description: 主管出差时 H5 审批列表性能或布局不达标
+likelihood: medium
+impact: medium
+mitigation: ACC-PO-APPROVAL-001 纳入移动 UA 测试；P95 不达标则 blocking 上线
+owner: 测试.示例
+due-date: 2026-07-10
+trace:
+  upstream:
+    - STORY-003
+```
+
+---
+
+## RISK-003：历史订单迁移（可行性）
+
+```yaml
+id: RISK-003
+status: draft
+category: feasibility
+description: Excel 历史单字段口径不一致，无法自动导入
+likelihood: high
+impact: low
+mitigation: 一期不迁移，历史单只读查询旧系统；新单全走新流程
+owner: 开发.示例
+due-date: 2026-06-15
+trace:
+  upstream:
+    - SCOPE-001
+```
+
+---
+
+## RISK-004：财务关账期上线冲突（商业可行性）
+
+```yaml
+id: RISK-004
+status: draft
+category: viability
+description: 若全量推广撞上 Q3 关账，财务拒绝切换
+likelihood: low
+impact: high
+mitigation: MILE-002 避开 8/25–9/5 关账窗；ROLL-001 分阶段灰度
+owner: 产品.示例
+due-date: 2026-08-01
+trace:
+  upstream:
+    - MILE-002
+```

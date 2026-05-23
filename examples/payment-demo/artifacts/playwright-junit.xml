@@ -1,0 +1,24 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="1.322301">
+<testsuite name="test_checkout_pending.spec.ts" timestamp="2026-05-23T06:25:42.420Z" hostname="" tests="1" failures="0" skipped="0" time="0.349" errors="0">
+<testcase name="checkout to pending page shows paymentId" classname="test_checkout_pending.spec.ts" time="0.349">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|playwright-test-results/test_checkout_pending-chec-c36ce-ending-page-shows-paymentId/attachments/evidence-screenshot-14305c7e198adb54b7d22332429adb9d1ed62f68.png]]
+
+[[ATTACHMENT|playwright-test-results/test_checkout_pending-chec-c36ce-ending-page-shows-paymentId/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="test_payment_success.spec.ts" timestamp="2026-05-23T06:25:42.420Z" hostname="" tests="1" failures="0" skipped="0" time="0.414" errors="0">
+<testcase name="simulate payment success and order detail shows paid" classname="test_payment_success.spec.ts" time="0.414">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|playwright-test-results/test_payment_success-simul-29c53-and-order-detail-shows-paid/attachments/evidence-screenshot-743816835ff7599000368acf85fe1dc21a760718.png]]
+
+[[ATTACHMENT|playwright-test-results/test_payment_success-simul-29c53-and-order-detail-shows-paid/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

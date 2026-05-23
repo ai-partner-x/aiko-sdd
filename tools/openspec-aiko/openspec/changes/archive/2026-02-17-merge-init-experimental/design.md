@@ -53,12 +53,12 @@ The skill-based workflow (experimental) is the direction we're going, so we're m
 - **Config files with mixed content**: Remove only `<!-- OPENSPEC:START -->` to `<!-- OPENSPEC:END -->` block
 - **Config files that are 100% OpenSpec**: Delete file entirely (check if content outside markers is empty/whitespace)
 - **Old slash command directories** (`.claude/commands/openspec/`): Delete entire directory (ours)
-- **`openspec/AGENTS.md`**: Delete (ours)
+- **`openspec/AGENTS.mdx`**: Delete (ours)
 - **Root `AGENTS.md`**: Only remove OpenSpec marker block, preserve rest
 
 ### Decision 6: Preserve project.md with migration hint
 
-**Choice**: Do NOT auto-delete `openspec/project.md`. Preserve it and show a message directing users to manually migrate content to `config.yaml`'s `context:` field.
+**Choice**: Do NOT auto-delete `openspec/project.mdx`. Preserve it and show a message directing users to manually migrate content to `config.yaml`'s `context:` field.
 
 **Rationale**:
 - `project.md` may contain valuable user-written project documentation
@@ -67,8 +67,8 @@ The skill-based workflow (experimental) is the direction we're going, so we're m
 - Users can migrate manually or use `/opsx:explore` to get AI assistance
 
 **Migration path**:
-1. During legacy cleanup, detect `openspec/project.md` but do not delete
-2. Show in output: "openspec/project.md still exists - migrate content to config.yaml's context: field, then delete"
+1. During legacy cleanup, detect `openspec/project.mdx` but do not delete
+2. Show in output: "openspec/project.mdx still exists - migrate content to config.yaml's context: field, then delete"
 3. User migrates manually or asks Claude in explore mode: "help me migrate project.md to config.yaml"
 4. User deletes project.md when ready
 
@@ -136,8 +136,8 @@ openspec/
 ### What init no longer creates
 
 - `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, etc. (config files)
-- `openspec/AGENTS.md`
-- `openspec/project.md`
+- `openspec/AGENTS.mdx`
+- `openspec/project.mdx`
 - Root `AGENTS.md` stub
 - `.claude/commands/openspec/` (old slash commands)
 
@@ -147,8 +147,8 @@ openspec/
 |--------------|------------------|----------------|
 | Config files (CLAUDE.md, etc.) | File exists AND contains OpenSpec markers | Remove marker block; delete file if empty after |
 | Old slash command dirs | Directory exists at `.<tool>/commands/openspec/` | Delete entire directory |
-| openspec/AGENTS.md | File exists at `openspec/AGENTS.md` | Delete file |
-| openspec/project.md | File exists at `openspec/project.md` | **Preserve** - show migration hint only |
+| openspec/AGENTS.mdx | File exists at `openspec/AGENTS.mdx` | Delete file |
+| openspec/project.mdx | File exists at `openspec/project.mdx` | **Preserve** - show migration hint only |
 | Root AGENTS.md | File exists at `AGENTS.md` AND contains OpenSpec markers | Remove marker block; delete file if empty after |
 
 ### Code to remove
@@ -177,7 +177,7 @@ openspec/
 
 1. **What happens to `openspec update`?** - RESOLVED
 
-   **Current behavior**: Updates `openspec/AGENTS.md`, config files (`CLAUDE.md`, etc.) via `ToolRegistry`, and old slash commands (`/openspec:*`) via `SlashCommandRegistry`.
+   **Current behavior**: Updates `openspec/AGENTS.mdx`, config files (`CLAUDE.md`, etc.) via `ToolRegistry`, and old slash commands (`/openspec:*`) via `SlashCommandRegistry`.
 
    **New behavior**: Rewrite to refresh skills and opsx commands instead:
    - Detect which tools have skills installed (check for `.claude/skills/openspec-*/`, etc.)

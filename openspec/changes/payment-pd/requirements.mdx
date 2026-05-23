@@ -1,0 +1,67 @@
+---
+id: payment-pd
+schema: pd-driven
+artifact: requirements
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+scale: small
+trace:
+  downstream:
+    - openspec/changes/payment-pd/acceptance.mdx
+---
+
+# 功能需求：在线支付
+
+## 索引
+
+| ID | 名称 | 优先级 | 关联验收 |
+| :--- | :--- | :--- | :--- |
+| REQ-FN-PAY-001 | 创建支付单 | P0 | ACC-PAY-CREATE-001 |
+| REQ-FN-PAY-002 | 支付回调确认 | P0 | ACC-PAY-FLOW-001 |
+
+---
+
+## REQ-FN-PAY-001：创建支付单
+
+```yaml
+id: REQ-FN-PAY-001
+category: functional
+priority: P0
+status: draft
+description: 业务方提交 orderId、amount、payerId 后，系统创建 status=pending 的支付单并返回 paymentId。
+input:
+  - orderId: 业务订单号（必填）
+  - amount: 金额（必填，> 0）
+  - payerId: 付款方 ID（必填）
+output:
+  - paymentId: 支付单号
+  - status: pending
+non-goals:
+  - 不定义具体支付渠道 SDK
+acceptance:
+  - ACC-PAY-CREATE-001
+```
+
+---
+
+## REQ-FN-PAY-002：支付回调确认
+
+```yaml
+id: REQ-FN-PAY-002
+category: functional
+priority: P0
+status: draft
+description: 收到渠道成功回调且签名校验通过后，将支付单更新为 paid。
+input:
+  - paymentId: 支付单号
+  - channelTxnId: 渠道流水号
+output:
+  - status: paid
+acceptance:
+  - ACC-PAY-FLOW-001
+trace:
+  upstream:
+    - REQ-FN-PAY-001
+```
