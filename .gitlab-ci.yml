@@ -28,6 +28,7 @@ aiko-payment-ci:
   script:
     - node --version
     - python3 --version
+    - npm install -g pnpm@9
     - chmod +x scripts/bootstrap-openspec.sh scripts/aiko-validate.sh scripts/ci/payment-demo-e2e.sh
     - ./scripts/bootstrap-openspec.sh
     - ./scripts/aiko-validate.sh
