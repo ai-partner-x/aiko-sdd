@@ -2,8 +2,8 @@
 id: shop-checkout
 schema: spec-driven
 artifact: tasks
-version: 1
-status: draft
+version: 2
+status: ready-to-archive
 owner: 开发.示例
 language: zh-CN
 scale: small
@@ -16,47 +16,41 @@ trace:
 
 # Tasks：商城选品下单支付
 
-<!--
-aiko-apply-dev:
-  阶段 A: §1 + §2
-  阶段 B: §3（须 §1+§2 全 [x]）
-  阶段 C: §4 + §5
-代码仓: examples/shop-checkout-demo/
--->
+代码仓: `examples/shop-checkout-demo/`
 
 ## 1. 实现（capability）
 
-- [ ] 1.1 迁移 product / shop_order / payment_order → `shop_checkout_service/migrations/`
-- [ ] 1.2 GET `/api/products`、POST `/api/orders`（从 productId）→ `app.py`
-- [ ] 1.3 支付 API + 回调 + 商品页/结算页 UI → `app.py` + `web/`
+- [x] 1.1 迁移 product / shop_order / payment_order
+- [x] 1.2 GET `/api/products`、POST `/api/orders`（从 productId）
+- [x] 1.3 支付 API + 回调 + 商品页/结算页 UI
 
 ## 2. 能力验证（TDD）
 
-- [ ] 2.1 未知商品下单 → `tests/test_shop_checkout_service.py::TestUnknownProduct`
-- [ ] 2.2 支付金额不匹配 → `tests/test_shop_checkout_service.py::TestAmountMismatch`
-- [ ] 2.3 重复回调幂等 → `tests/test_shop_checkout_service.py::TestCallbackIdempotency`
+- [x] 2.1 未知商品 → `TestUnknownProduct`
+- [x] 2.2 支付金额不匹配 → `TestAmountMismatch`
+- [x] 2.3 重复回调幂等 → `TestCallbackIdempotency`
 
 ## 3. 产品验收测试脚本（PD 级）
 
-- [ ] 3.1 API E2E ← TC-SC-API-E2E-001 → `tests/e2e/api/test_shop_to_pending.py`
-- [ ] 3.2 API E2E ← TC-SC-API-E2E-002 → `tests/e2e/api/test_shop_full_flow.py`
-- [ ] 3.3 Browser ← TC-SC-UI-E2E-001 → `tests/e2e/browser/test_shop_to_pending.spec.ts`
-- [ ] 3.4 Browser ← TC-SC-UI-E2E-002 → `tests/e2e/browser/test_shop_payment_success.spec.ts`
+- [x] 3.1 API ← TC-SC-API-E2E-001
+- [x] 3.2 API ← TC-SC-API-E2E-002
+- [x] 3.3 Browser ← TC-SC-UI-E2E-001
+- [x] 3.4 Browser ← TC-SC-UI-E2E-002
 
 ## 4. 执行验收 E2E
 
-- [ ] 4.1 `pytest tests/e2e/api/` 全绿 → ACC-SC-FLOW-*
-- [ ] 4.2 `npm run test:e2e:shop` 全绿 → ACC-SC-FLOW-*
+- [x] 4.1 pytest e2e/api 全绿 — 2 passed
+- [x] 4.2 playwright 全绿 — 2 passed
 
 ## 5. 回填证据
 
-- [ ] 5.1 更新 `shop-checkout-test/test-evidence.mdx`
-- [ ] 5.2 review-log 记录验收命令
-- [ ] 5.3 ready-to-archive
+- [x] 5.1 更新 `shop-checkout-test/test-evidence.mdx`（release 正式 pass）
+- [x] 5.2 review-log 记录验收命令
+- [x] 5.3 ready-to-archive
 
 ## ACC / TC 对照
 
-| ACC | test-cases TC | 代码脚本 |
+| ACC | TC | 脚本 |
 | :--- | :--- | :--- |
 | ACC-SC-FLOW-001 | TC-SC-API/ UI-E2E-001 | §3.1 + §3.3 |
 | ACC-SC-FLOW-002 | TC-SC-API/ UI-E2E-002 | §3.2 + §3.4 |

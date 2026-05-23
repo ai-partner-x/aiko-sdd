@@ -1,0 +1,10 @@
+{
+  "name": "aiko-shop-checkout-demo-e2e",
+  "private": true,
+  "scripts": {
+    "test:e2e:shop": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0"
+  }
+}
