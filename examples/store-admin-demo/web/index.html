@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>店铺管理</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>店铺管理系统</h1>
+    <section id="create-store">
+      <h2>创建店铺</h2>
+      <label>名称 <input id="store-name" value="徐汇体验店" /></label>
+      <label>地址 <input id="store-address" value="上海市徐汇区" /></label>
+      <button id="btn-create-store">创建店铺</button>
+      <p id="store-result" class="msg"></p>
+    </section>
+    <section id="add-product" hidden>
+      <h2>上架商品</h2>
+      <p>当前店铺：<span id="current-store-id"></span></p>
+      <label>商品名 <input id="product-name" value="手工香皂" /></label>
+      <label>单价 <input id="product-price" type="number" value="29.9" /></label>
+      <label>库存 <input id="product-stock" type="number" value="50" /></label>
+      <button id="btn-add-product">上架</button>
+      <p id="product-result" class="msg"></p>
+    </section>
+    <section id="product-list" hidden>
+      <h2>商品列表</h2>
+      <ul id="products-ul"></ul>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

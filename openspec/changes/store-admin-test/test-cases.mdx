@@ -1,0 +1,68 @@
+---
+id: store-admin-test
+schema: test-driven
+artifact: test-cases
+version: 1
+status: draft
+owner: 测试.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/store-admin-pd/acceptance.mdx
+---
+
+# 测试用例：店铺管理系统
+
+## 索引
+
+| ID | automation | type | ACC | 流程摘要 | 优先级 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TC-SA-API-E2E-001 | api | e2e | ACC-SA-FLOW-001 | 建店 → 上架 → 列表 | P0 |
+| TC-SA-UI-E2E-001 | browser | e2e | ACC-SA-FLOW-001 | 管理页建店上架 | P0 |
+| TC-SA-API-E2E-002 | api | e2e | ACC-SA-FLOW-002 | 停用 → 上架 403 | P0 |
+
+---
+
+## TC-SA-API-E2E-001
+
+```yaml
+id: TC-SA-API-E2E-001
+type: e2e
+automation: api
+priority: P0
+trace:
+  - openspec/changes/store-admin-pd/acceptance.mdx#ACC-SA-FLOW-001
+flow: POST 店铺 → POST 商品 → GET 列表含商品
+verification: tests/e2e/api/test_store_onboard.py::test_create_store_and_product
+```
+
+---
+
+## TC-SA-UI-E2E-001
+
+```yaml
+id: TC-SA-UI-E2E-001
+type: e2e
+automation: browser
+priority: P0
+trace:
+  - openspec/changes/store-admin-pd/acceptance.mdx#ACC-SA-FLOW-001
+flow: /admin 填表建店 → 上架 → 列表可见
+verification: tests/e2e/browser/test_store_onboard.spec.ts
+```
+
+---
+
+## TC-SA-API-E2E-002
+
+```yaml
+id: TC-SA-API-E2E-002
+type: e2e
+automation: api
+priority: P0
+trace:
+  - openspec/changes/store-admin-pd/acceptance.mdx#ACC-SA-FLOW-002
+flow: 建店 → PATCH inactive → POST 商品 403
+verification: tests/e2e/api/test_inactive_store_block.py::test_inactive_blocks_product
+```

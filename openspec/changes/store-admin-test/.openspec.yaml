@@ -1,0 +1,11 @@
+schema: test-driven
+created: 2026-05-23
+change-type: s
+scale: small
+summary: 店铺管理系统 — 验收 E2E 用例
+references:
+  - type: pd
+    change: store-admin-pd
+status: draft
+status-source: local
+group: store-admin

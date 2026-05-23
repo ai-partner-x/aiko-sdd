@@ -1,0 +1,10 @@
+{
+  "name": "store-admin-demo",
+  "private": true,
+  "scripts": {
+    "test:e2e:store": "playwright test --reporter=line,junit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0"
+  }
+}

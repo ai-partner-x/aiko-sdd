@@ -1,0 +1,76 @@
+---
+id: store-admin-pd
+schema: pd-driven
+artifact: requirements
+version: 1
+status: draft
+owner: 产品.示例
+language: zh-CN
+scale: small
+trace:
+  downstream:
+    - openspec/changes/store-admin-pd/acceptance.mdx
+---
+
+# 功能需求：店铺管理系统
+
+## 索引
+
+| ID | 标题 | 优先级 |
+| :--- | :--- | :--- |
+| REQ-FN-SA-001 | 创建与查询店铺 | P0 |
+| REQ-FN-SA-002 | 店铺状态管理 | P0 |
+| REQ-FN-SA-003 | 店铺内商品上架 | P0 |
+
+---
+
+## REQ-FN-SA-001：创建与查询店铺
+
+```yaml
+id: REQ-FN-SA-001
+status: draft
+priority: P0
+owner: 产品.示例
+acceptance:
+  - ACC-SA-FLOW-001
+Non-Goals:
+  - 多租户 SaaS 计费
+  - 复杂权限 RBAC
+```
+
+运营人员可创建店铺（名称、地址），并查询店铺列表与详情。
+
+---
+
+## REQ-FN-SA-002：店铺状态管理
+
+```yaml
+id: REQ-FN-SA-002
+status: draft
+priority: P0
+owner: 产品.示例
+acceptance:
+  - ACC-SA-FLOW-002
+Non-Goals:
+  - 软删除历史订单联动
+```
+
+运营人员可将店铺设为 **停用（inactive）**；停用后不可再上架新商品。
+
+---
+
+## REQ-FN-SA-003：店铺内商品上架
+
+```yaml
+id: REQ-FN-SA-003
+status: draft
+priority: P0
+owner: 产品.示例
+acceptance:
+  - ACC-SA-FLOW-001
+Non-Goals:
+  - SKU 多规格
+  - 库存预占与出库
+```
+
+运营人员可在**营业中**的店铺内上架商品（名称、单价、库存），并查询该店商品列表。

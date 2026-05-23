@@ -150,7 +150,13 @@ What would you like to do?
 
 **Aiko 项目（spec-driven 开发包）**
 
-当仓库启用 Aiko 且 change 属于某 `group`（存在 sibling `<feature>-pd` + `<feature>-test`）时，**叠加** [aiko-apply-dev](../aiko-apply-dev/SKILL.md)：
+当仓库启用 Aiko 且 change 属于某 `group`（存在 sibling `<feature>-pd` + `<feature>-test`）时：
+
+1. **先读** [aiko-dev-pipeline](../aiko-dev-pipeline/SKILL.md) 确认 `aiko.pipeline.node`
+2. **叠加** [aiko-apply-dev](../aiko-apply-dev/SKILL.md) 做 §1–§5 语义
+3. 每完成一个流程节点，**必须**调用 `scripts/pipeline/advance-node.sh`（禁止手改 pipeline）
+
+阶段对应：
 
 1. 阶段 A：仅实施 `tasks.md` **§1–§2**（capability + 可选 TDD）
 2. 阶段 B：§1+§2 全 `[x]` 后，读 test 包 `test-cases.mdx`，生成 PD 级 E2E 脚本（§3）

@@ -51,6 +51,43 @@ export const AikoReference = z.object({
   change: z.string().min(1),
 });
 export type AikoReferenceValue = z.infer<typeof AikoReference>;
+
+/** 执行流水线节点（dev 包 aiko.pipeline.node）。详见 docs/pipeline-state.md */
+export const AikoPipelineNode = z.enum([
+  'dor',
+  'impl',
+  'tdd',
+  'e2e_gen',
+  'e2e_run',
+  'evidence',
+  'ready',
+]);
+export type AikoPipelineNodeValue = z.infer<typeof AikoPipelineNode>;
+
+export const AikoPipelineHistoryEntry = z.object({
+  node: AikoPipelineNode,
+  at: z.string().min(1),
+  by: z.string().min(1),
+  gate: z.string().optional(),
+  exit: z.number().int().optional(),
+});
+
+export const AikoPipelineConfig = z.object({
+  node: AikoPipelineNode.default('dor'),
+  history: z.array(AikoPipelineHistoryEntry).default([]),
+  demo: z.string().min(1).optional(),
+  'e2e-gate': z.string().min(1).optional(),
+});
+
+export const AikoExtensionConfig = z
+  .object({
+    'pd-package': z.literal('none').optional(),
+    pipeline: AikoPipelineConfig.optional(),
+  })
+  .passthrough();
+
+export type AikoExtensionConfigValue = z.infer<typeof AikoExtensionConfig>;
+
 /**
  * 扩展后的 ChangeMetadata schema。
  *
@@ -94,6 +131,7 @@ export const AikoChangeMetadataSchema = z
     'status-endpoint': z.string().url().nullable().optional(),
     'last-synced': z.string().optional(),
     group: z.string().min(1).optional(),  // 统一归档组 ID
+    aiko: AikoExtensionConfig.optional(),
   })
   .superRefine((data, ctx) => {
     // 跨字段约束: tech 档为工程主导,不应配 pd-driven

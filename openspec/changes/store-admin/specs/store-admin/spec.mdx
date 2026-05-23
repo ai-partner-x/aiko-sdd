@@ -1,0 +1,65 @@
+---
+id: store-admin
+schema: spec-driven
+artifact: specs
+version: 1
+status: draft
+owner: 开发.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/store-admin-pd/requirements.mdx#REQ-FN-SA-001
+    - openspec/changes/store-admin-pd/requirements.mdx#REQ-FN-SA-002
+    - openspec/changes/store-admin-pd/requirements.mdx#REQ-FN-SA-003
+---
+
+# store-admin Specification
+
+## ADDED Requirements
+
+### Requirement: 店铺创建与查询
+
+The system SHALL allow operators to create stores and list store details. (trace: REQ-FN-SA-001, ACC-SA-FLOW-001)
+
+#### Scenario: 创建店铺成功
+
+- **GIVEN** 运营已登录且持有有效 API Key
+- **WHEN** POST `/api/stores` 提交 name 与 address
+- **THEN** 返回 201 且 status=active
+
+#### Scenario: 查询店铺列表
+
+- **GIVEN** 已存在至少一家店铺
+- **WHEN** GET `/api/stores`
+- **THEN** 返回 items 含 storeId 与 name
+
+---
+
+### Requirement: 店铺停用
+
+The system SHALL deactivate stores and block new product onboarding on inactive stores. (trace: REQ-FN-SA-002, ACC-SA-FLOW-002)
+
+#### Scenario: 停用后拒绝上架
+
+- **GIVEN** 店铺 status=inactive
+- **WHEN** POST `/api/stores/{id}/products`
+- **THEN** 返回 403 且 code=STORE_INACTIVE
+
+#### Scenario: fallback 未知店铺
+
+- **GIVEN** storeId 不存在
+- **WHEN** POST `/api/stores/{id}/products`
+- **THEN** 返回 404 STORE_NOT_FOUND
+
+---
+
+### Requirement: 商品上架
+
+The system SHALL add products to active stores and list them by store. (trace: REQ-FN-SA-003, ACC-SA-FLOW-001)
+
+#### Scenario: 营业店铺上架商品
+
+- **GIVEN** 店铺 status=active
+- **WHEN** POST 商品 name、price、stock
+- **THEN** 返回 201 且 GET 列表可见

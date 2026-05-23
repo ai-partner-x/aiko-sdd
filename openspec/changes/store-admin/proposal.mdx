@@ -1,0 +1,43 @@
+---
+id: store-admin
+schema: spec-driven
+artifact: proposal
+version: 1
+status: draft
+owner: 开发.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/store-admin-pd/requirements.mdx
+    - openspec/changes/store-admin-pd/acceptance.mdx
+    - openspec/changes/store-admin-arch/adr.mdx
+---
+
+# Proposal：店铺管理系统
+
+## Why
+
+实现 REQ-FN-SA-001..003，满足 ACC-SA-FLOW-001/002（产品 E2E 由 store-admin-test 执行）。
+
+## What Changes
+
+- 店铺 CRUD API + 状态切换
+- 店铺内商品上架 API
+- 简易管理页 `/admin`
+
+## Impact
+
+- 代码仓：`examples/store-admin-demo/`
+- 表：`store`、`store_product`
+- 架构：ADR-SA-001（FastAPI + SQLite）
+
+## ACC 覆盖
+
+- ACC-SA-FLOW-001 → tasks §3 TC-SA-API/UI-E2E-001
+- ACC-SA-FLOW-002 → tasks §3 TC-SA-API-E2E-002
+
+## AGENTS.md 硬约束自检
+
+- [x] 企业内网部署
+- [x] 不调公网 LLM

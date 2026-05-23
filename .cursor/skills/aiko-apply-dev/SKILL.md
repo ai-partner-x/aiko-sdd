@@ -101,7 +101,13 @@ m/l 档在 §2 后仍可保留性能/降级/灰度章节；**§3–§5 顺序不
 | all_done → 建议 archive | all_done **且** §4 E2E 绿 → 才建议 archive |
 | 不读 test 包 | 阶段 B/C **必须**读 test 包 |
 
-Aiko 项目：`openspec-apply-change` 跑开发包时 **默认叠加本 skill**。
+Aiko 项目：`openspec-apply-change` 跑开发包时 **默认叠加** [aiko-apply-dev](SKILL.md) 与 [aiko-dev-pipeline](../aiko-dev-pipeline/SKILL.md)（流程状态 gate）。
+
+## 流程状态（aiko.pipeline）
+
+- 初始化：`./scripts/pipeline/init-pipeline.sh --change <feature> --demo <demo>`
+- 推进：**仅** `./scripts/pipeline/advance-node.sh --change <feature> --to <node>`
+- 禁止手改 `aiko.pipeline.node` / `history`（见 `pipeline-gate` Validator）
 
 ## 输出模板（阶段 C 完成后）
 
@@ -125,6 +131,7 @@ test-evidence: 已回填 ACC-*
 
 ## 相关 skill
 
+- `aiko-dev-pipeline` — 流程编排与 advance gate
 - `openspec-apply-change` — 原生 task 循环
 - `aiko-pd-to-dev` / `aiko-pd-to-test` / `aiko-pd-package`
 - `aiko-validate-and-fix`

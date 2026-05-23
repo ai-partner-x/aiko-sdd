@@ -1,0 +1,54 @@
+---
+id: store-admin
+schema: spec-driven
+artifact: tasks
+version: 1
+status: ready-to-archive
+owner: 开发.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/store-admin/specs/store-admin/spec.mdx
+    - openspec/changes/store-admin-pd/acceptance.mdx
+    - openspec/changes/store-admin-test/test-cases.mdx
+---
+
+# Tasks：店铺管理系统
+
+代码仓: `examples/store-admin-demo/`
+
+## 1. 实现（capability）
+
+- [x] 1.1 迁移 store / store_product 表
+- [x] 1.2 店铺 API：POST/GET/PATCH status
+- [x] 1.3 商品 API + `/admin` 管理页
+
+## 2. 能力验证（TDD）
+
+- [x] 2.1 未知店铺 → `TestUnknownStoreProduct`
+- [x] 2.2 停用店铺拒绝上架 → `TestInactiveStoreBlocksProduct`
+
+## 3. 产品验收测试脚本（PD 级）
+
+- [x] 3.1 API ← TC-SA-API-E2E-001
+- [x] 3.2 Browser ← TC-SA-UI-E2E-001
+- [x] 3.3 API ← TC-SA-API-E2E-002
+
+## 4. 执行验收 E2E
+
+- [x] 4.1 pytest e2e/api 全绿 — 4 passed
+- [x] 4.2 playwright 全绿 — 1 passed
+
+## 5. 回填证据
+
+- [x] 5.1 更新 store-admin-test/test-evidence.mdx
+- [x] 5.2 review-log 记录验收命令
+- [x] 5.3 ready-to-archive
+
+## ACC / TC 对照
+
+| ACC | TC | 脚本 |
+| :--- | :--- | :--- |
+| ACC-SA-FLOW-001 | TC-SA-API/UI-E2E-001 | §3.1 + §3.2 |
+| ACC-SA-FLOW-002 | TC-SA-API-E2E-002 | §3.3 |

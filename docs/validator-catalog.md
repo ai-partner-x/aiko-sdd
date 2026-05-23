@@ -20,6 +20,7 @@
 10. [id-uniqueness](#10-id-uniqueness)
 11. [dev-coverage](#11-dev-coverage)
 12. [pre-archive](#12-pre-archive)
+13. [pipeline-gate](#13-pipeline-gate)
 
 ## 全局开关
 
@@ -548,6 +549,31 @@ AIKO_PRE_ARCHIVE=1 ./scripts/aiko-validate.sh
 - 任务未完成:勾完所有 `- [x]`,或在 review-log 备注 SKIPPED-CONDITIONAL
 - test-evidence 缺:补充测试用例 ID、运行日志、覆盖率等实际执行结果
 - review-log 缺:起草 review-log.md(参考 [nlp-command-intake-pd/review-log.md](../openspec/changes/nlp-command-intake-pd/review-log.mdx))
+
+---
+
+## 13. pipeline-gate
+
+**ID**:`pipeline-gate`
+**职责**:校验 dev 包 `aiko.pipeline` 流程状态与 `tasks.md` §1–§5 勾选一致,防止跳过 validate/TDD/E2E 直接勾 task。
+**代码**:`src/aiko/validators/pipeline-gate.ts` + `src/aiko/pipeline-state.ts`
+**测试**:`test/aiko/pipeline-gate-validator.test.ts`
+**enabled**:仅 `spec-driven` 且 `.openspec.yaml` 含 `aiko.pipeline` 时启用。
+
+### 规则
+
+- §N 已有 `[x]` 但 `pipeline.node` 低于该节最低节点 → **ERROR**
+- §N 全部 `[x]` 但 `pipeline.node` 低于该节完成后最低节点 → **ERROR**
+- §4 全 `[x]` 但 `history` 无 `e2e_run` 成功 gate → **ERROR**
+- `node` 与 `history` 最后一条不一致 → **WARNING**
+
+流程状态**只允许** [`scripts/pipeline/advance-node.sh`](../scripts/pipeline/advance-node.sh) 写入。详见 [docs/pipeline-state.md](pipeline-state.md)。
+
+### 典型修复
+
+- 虚勾 task:撤销 `[x]`,按节点跑完 gate 后再勾
+- 缺 e2e gate: `./scripts/pipeline/advance-node.sh --change <feature> --to e2e_run`
+- 未 init: `./scripts/pipeline/init-pipeline.sh --change <feature> --demo <demo>`
 
 ---
 

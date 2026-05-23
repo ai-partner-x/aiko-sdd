@@ -295,6 +295,8 @@ openspec bundle resolve payment               # group 成员齐全 + 引用合�
 
 **aiko-apply-dev 前置条件**（见 [`.cursor/skills/aiko-apply-dev/`](../.cursor/skills/aiko-apply-dev/SKILL.md)）：
 
+**流程状态**（防 AI 绕过）：dev 包启用 `aiko.pipeline` 后，仅 [`scripts/pipeline/advance-node.sh`](../scripts/pipeline/advance-node.sh) 可推进节点；编排见 [`.cursor/skills/aiko-dev-pipeline/`](../.cursor/skills/aiko-dev-pipeline/SKILL.md) 与 [docs/pipeline-state.md](pipeline-state.md)。
+
 ```text
 ✓ aiko-pd-package      → <feature>-pd   validate 通过
 ✓ aiko-pd-to-test      → <feature>-test validate 通过

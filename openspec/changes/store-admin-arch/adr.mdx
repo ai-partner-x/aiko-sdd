@@ -1,0 +1,44 @@
+---
+id: store-admin-arch
+schema: arch-driven
+artifact: adr
+version: 1
+status: draft
+owner: 架构.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/store-admin-pd/requirements.mdx
+---
+
+# ADR-SA-001：店铺管理 Demo 采用 FastAPI + SQLite 单体
+
+```yaml
+id: ADR-SA-001
+status: accepted
+context: |
+  store-admin 为 aiko-sdd 端到端示例，需与 payment-demo / shop-checkout-demo 同构，
+  便于 CI 与 pipeline 复用。
+decision: |
+  采用 FastAPI 单进程 + SQLite 文件库；REST API + 静态管理页；端口 8767。
+consequences: |
+  - 优点：与现有 examples 一致，E2E 启动快
+  - 缺点：非生产级多租户与 HA
+supersedes: null
+```
+
+## Context
+
+<!-- trace.upstream: openspec/changes/store-admin-pd/requirements.mdx#REQ-FN-SA-001 -->
+
+店铺 CRUD 与商品上架为单 capability，无跨服务编排。
+
+## Decision
+
+选用 FastAPI + SQLite，与 shop-checkout-demo 相同分层（app / repository / migrations）。
+
+## Consequences
+
+- _positive_: CI 可复用 Playwright 镜像与 pytest 模式
+- _negative_: 生产需替换为 PostgreSQL 与鉴权中间件

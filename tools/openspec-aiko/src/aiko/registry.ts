@@ -28,6 +28,7 @@ import { idUniquenessValidator } from './validators/id-uniqueness.js';
 import { devCoverageValidator } from './validators/dev-coverage.js';
 import { preArchiveValidator } from './validators/pre-archive.js';
 import { bundleReferencesValidator } from './validators/bundle-references.js';
+import { pipelineGateValidator } from './validators/pipeline-gate.js';
 // 后续新增 Validator 在这里 import 并加入 VALIDATORS 数组。
 
 /**
@@ -53,5 +54,6 @@ export const VALIDATORS: readonly AikoValidator[] = [
   idUniquenessValidator,
   devCoverageValidator,
   bundleReferencesValidator,
+  pipelineGateValidator,
   preArchiveValidator,
 ];

@@ -1,0 +1,24 @@
+---
+id: store-admin-test
+schema: test-driven
+artifact: test-evidence
+version: 1
+status: draft
+owner: 测试.示例
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/store-admin-pd/acceptance.mdx
+    - openspec/changes/store-admin-test/test-cases.mdx
+---
+
+# 测试证据：店铺管理系统
+
+| ACC | TC | 状态 | 实测 | 证据 |
+| :--- | :--- | :--- | :--- | :--- |
+| ACC-SA-FLOW-001 | TC-SA-API-E2E-001 | pass | API 建店上架列表 1/1 | examples/store-admin-demo/artifacts/pytest-result.txt |
+| ACC-SA-FLOW-001 | TC-SA-UI-E2E-001 | pass | Browser 管理页 1/1 | examples/store-admin-demo/artifacts/screenshots/TC-SA-UI-E2E-001-product-listed.png |
+| ACC-SA-FLOW-002 | TC-SA-API-E2E-002 | pass | inactive 403 1/1 | examples/store-admin-demo/artifacts/pytest-result.txt |
+
+跑测命令：`./scripts/ci/store-admin-e2e.sh` · 日期 2026-05-23 · feature/store-admin Pipeline

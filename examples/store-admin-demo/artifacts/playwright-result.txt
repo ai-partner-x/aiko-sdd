@@ -1,0 +1,29 @@
+
+> test:e2e:store
+> playwright test --reporter=line,junit
+
+[1A[2K[WebServer] INFO:     Started server process [89489]
+[WebServer] INFO:     Waiting for application startup.
+
+[1A[2K[WebServer] INFO:     Application startup complete.
+
+[1A[2K[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8767 (Press CTRL+C to quit)
+
+
+Running 1 test using 1 worker
+
+[1A[2K[1/1] tests/e2e/browser/test_store_onboard.spec.ts:8:5 › admin create store and list product
+[1A[2K  1 passed (1.3s)
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="1.271479">
+<testsuite name="test_store_onboard.spec.ts" timestamp="2026-05-23T11:29:47.924Z" hostname="" tests="1" failures="0" skipped="0" time="0.373" errors="0">
+<testcase name="admin create store and list product" classname="test_store_onboard.spec.ts" time="0.373">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artifacts/playwright-test-results/test_store_onboard-admin-create-store-and-list-product/attachments/evidence-screenshot-cd60da86946411cff865d778cd1eea0de07b82ac.png]]
+
+[[ATTACHMENT|artifacts/playwright-test-results/test_store_onboard-admin-create-store-and-list-product/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

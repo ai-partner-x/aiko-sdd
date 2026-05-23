@@ -145,6 +145,20 @@ export const AIKO_MESSAGES = {
   BUNDLE_UPSTREAM_MISSING: (change: string, type: string) =>
     `references 指向上游包 "${change}"(${type}) 但 openspec/changes/${change}/ 不存在。请先创建上游包或修正 group/references。`,
 
+  // 执行流水线 pipeline-gate
+  PIPELINE_TASKS_MISSING:
+    '已启用 aiko.pipeline 但找不到 tasks 制品。请补齐 tasks.mdx 后再推进流程状态。',
+  PIPELINE_SECTION_AHEAD: (node: string, section: number, minNode: string) =>
+    `tasks §${section} 已有勾选，但 pipeline.node="${node}" 低于所需节点 "${minNode}"。禁止跳过流程直接勾 task；请运行 scripts/pipeline/advance-node.sh 按顺序推进。`,
+  PIPELINE_SECTION_COMPLETE_BEHIND: (node: string, section: number, minNode: string) =>
+    `tasks §${section} 已全部勾选，但 pipeline.node="${node}" 尚未到达 "${minNode}"。请通过 gate 脚本推进流程状态，不要手改 .openspec.yaml。`,
+  PIPELINE_E2E_GATE_MISSING:
+    'tasks §4 已完成，但 pipeline.history 缺少 e2e_run 成功 gate 记录。请运行 scripts/pipeline/advance-node.sh --to e2e_run --gate 执行 E2E 脚本。',
+  PIPELINE_READY_WITHOUT_HISTORY:
+    'pipeline.node=ready 但 history 未记录 ready 节点。请仅通过 scripts/pipeline/advance-node.sh 推进到 ready。',
+  PIPELINE_NODE_HISTORY_MISMATCH: (node: string, historyNode: string) =>
+    `pipeline.node="${node}" 与 history 最后一条 node="${historyNode}" 不一致。请用 advance-node.sh 修复，勿手改 YAML。`,
+
   // 通用提示
   GUIDE_AGILE_TIERS:
     '更多档位规则、决策树与 19 制品 × 5 档矩阵详见 docs/agile-tiers.md。',
