@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Post PD E2E summary + inline screenshots to GitLab Merge Request (MR) comment.
+# Runs in after_script so it executes even when tests fail.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+DEMO="$ROOT/examples/payment-demo"
+ART="$DEMO/artifacts"
+SCREENSHOTS="$ART/screenshots"
+MARKER="<!-- aiko-e2e-report:v1 -->"
+
+if [[ -z "${CI:-}" || -z "${GITLAB_CI:-}" ]]; then
+  echo "[mr-e2e-report] skip: not GitLab CI"
+  exit 0
+fi
+
+if [[ -z "${CI_MERGE_REQUEST_IID:-}" ]]; then
+  echo "[mr-e2e-report] skip: not a merge request pipeline"
+  exit 0
+fi
+
+if [[ ! -d "$SCREENSHOTS" ]]; then
+  echo "[mr-e2e-report] skip: no screenshots dir"
+  exit 0
+fi
+
+API="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}"
+AUTH_HEADER=()
+if [[ -n "${AIKO_GITLAB_TOKEN:-}" ]]; then
+  AUTH_HEADER=(--header "PRIVATE-TOKEN: ${AIKO_GITLAB_TOKEN}")
+else
+  AUTH_HEADER=(--header "JOB-TOKEN: ${CI_JOB_TOKEN}")
+fi
+
+upload_image() {
+  local file="$1"
+  local resp
+  resp="$(curl -sS "${AUTH_HEADER[@]}" --form "file=@${file}" "${API}/uploads")"
+  python3 - <<'PY' "$resp"
+import json, sys
+data = json.loads(sys.argv[1])
+print(data["url"])
+PY
+}
+
+parse_junit_summary() {
+  local file="$1"
+  python3 - <<'PY' "$file"
+import sys, xml.etree.ElementTree as ET
+path = sys.argv[1]
+try:
+    root = ET.parse(path).getroot()
+except FileNotFoundError:
+    print("n/a")
+    raise SystemExit(0)
+if root.tag == "testsuites":
+    suites = root.findall("testsuite")
+elif root.tag == "testsuite":
+    suites = [root]
+else:
+    suites = []
+tests = failures = errors = 0
+for s in suites:
+    tests += int(s.attrib.get("tests", 0))
+    failures += int(s.attrib.get("failures", 0))
+    errors += int(s.attrib.get("errors", 0))
+passed = tests - failures - errors
+print(f"{passed}/{tests} passed")
+PY
+}
+
+PYTEST_SUMMARY="$(parse_junit_summary "$ART/pytest-junit.xml" 2>/dev/null || echo "n/a")"
+PW_SUMMARY="$(parse_junit_summary "$ART/playwright-junit.xml" 2>/dev/null || echo "n/a")"
+
+PIPELINE_URL="${CI_PIPELINE_URL:-${CI_SERVER_URL}/${CI_PROJECT_PATH}/-/pipelines/${CI_PIPELINE_ID}}"
+JOB_URL="${CI_SERVER_URL}/${CI_PROJECT_PATH}/-/jobs/${CI_JOB_ID}"
+
+BODY="${MARKER}
+## PD 验收 E2E 报告
+
+| 项 | 值 |
+| :--- | :--- |
+| Pipeline | [#${CI_PIPELINE_ID}](${PIPELINE_URL}) |
+| Job | [#${CI_JOB_ID}](${JOB_URL}) |
+| API E2E (pytest) | ${PYTEST_SUMMARY} |
+| Browser E2E (Playwright) | ${PW_SUMMARY} |
+| Job 状态 | ${CI_JOB_STATUS:-unknown} |
+
+### 浏览器验收截图
+"
+
+shopt -s nullglob
+for png in "$SCREENSHOTS"/*.png; do
+  base="$(basename "$png" .png)"
+  echo "[mr-e2e-report] upload $base"
+  rel_url="$(upload_image "$png")"
+  full_url="${CI_SERVER_URL}${rel_url}"
+  BODY="${BODY}
+**${base}**
+
+![${base}](${full_url})
+"
+done
+
+BODY="${BODY}
+
+> 完整日志与 HTML 报告见 Job **Artifacts**（`examples/payment-demo/artifacts/`）。
+"
+
+echo "[mr-e2e-report] posting MR !${CI_MERGE_REQUEST_IID} note"
+curl -sS "${AUTH_HEADER[@]}" \
+  --data-urlencode "body=${BODY}" \
+  "${API}/merge_requests/${CI_MERGE_REQUEST_IID}/notes" >/dev/null
+
+echo "[mr-e2e-report] done"

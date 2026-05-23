@@ -1,7 +1,8 @@
 # GitLab CI — aiko-sdd
 #
 # 使用 Playwright 官方镜像（mcr.microsoft.com），避免 docker.io node 镜像被 mirror 403。
-# 单 job 串行：OpenSpec validate → payment-demo PD 验收 E2E → 上传 artifacts。
+# 单 job：OpenSpec validate → payment-demo E2E → artifacts
+# MR Pipeline 额外 after_script：上传截图到 MR 评论（见 examples/ci-mr-e2e-report/）
 
 stages:
   - ci
@@ -34,6 +35,9 @@ aiko-payment-ci:
     - ./scripts/bootstrap-openspec.sh
     - ./scripts/aiko-validate.sh
     - ./scripts/ci/payment-demo-e2e.sh
+  after_script:
+    - chmod +x scripts/ci/post-mr-e2e-report.sh
+    - ./scripts/ci/post-mr-e2e-report.sh || true
   artifacts:
     when: always
     expire_in: 14 days
