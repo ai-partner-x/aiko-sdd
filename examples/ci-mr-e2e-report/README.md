@@ -50,7 +50,7 @@ MR 页面会直接渲染图片，Review 时不用先下 Artifacts zip。
 
 - Pipeline / Job 链接
 - pytest / Playwright JUnit 汇总（如 `6/6 passed`、`2/2 passed`）
-- 每条 TC 截图 inline 显示
+- 每条 TC 截图 inline 显示（使用 GitLab Upload API 返回的**相对路径** `markdown` 字段，勿用绝对 URL）
 
 ## 本地无法模拟
 

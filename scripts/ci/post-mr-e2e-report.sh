@@ -37,7 +37,7 @@ else
   AUTH_HEADER=(--header "JOB-TOKEN: ${CI_JOB_TOKEN}")
 fi
 
-upload_image() {
+upload_image_markdown() {
   local file="$1"
   local resp http_code body
   resp="$(curl -sS -w $'\n%{http_code}' "${AUTH_HEADER[@]}" --form "file=@${file}" "${API}/uploads")"
@@ -51,10 +51,14 @@ try:
 except json.JSONDecodeError:
     print(f"[mr-e2e-report] upload failed ({code}) non-JSON for {path}: {body[:200]}", file=sys.stderr)
     raise SystemExit(1)
-if "url" not in data:
+# GitLab MR 评论必须用 upload API 返回的相对路径 markdown，绝对 URL 会裂图
+if "markdown" in data:
+    print(data["markdown"])
+elif "url" in data:
+    print(f"![{path.split('/')[-1]}]({data['url']})")
+else:
     print(f"[mr-e2e-report] upload failed ({code}) for {path}: {data}", file=sys.stderr)
     raise SystemExit(1)
-print(data["url"])
 PY
 }
 
@@ -108,12 +112,11 @@ shopt -s nullglob
 for png in "$SCREENSHOTS"/*.png; do
   base="$(basename "$png" .png)"
   echo "[mr-e2e-report] upload $base"
-  rel_url="$(upload_image "$png")"
-  full_url="${CI_SERVER_URL}${rel_url}"
+  img_md="$(upload_image_markdown "$png")"
   BODY="${BODY}
 **${base}**
 
-![${base}](${full_url})
+${img_md}
 "
 done
 
