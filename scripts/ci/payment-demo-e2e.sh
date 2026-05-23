@@ -9,15 +9,24 @@ DEMO="$ROOT/examples/payment-demo"
 cd "$DEMO"
 mkdir -p artifacts/screenshots
 
-echo "[payment-demo-e2e] Python deps"
-python3 -m venv .venv
-.venv/bin/pip install -q -r requirements-dev.txt
-
 export PYTHONPATH="$DEMO"
-# GitLab / GitHub Actions 会自动注入 CI=true；本地勿强制，以便 reuseExistingServer
+
+if [[ -n "${GITLAB_CI:-}${GITHUB_ACTIONS:-}" ]]; then
+  echo "[payment-demo-e2e] Python deps (CI system python)"
+  export PAYMENT_DEMO_PYTHON="python3"
+  python3 -m pip install -q -r requirements-dev.txt --break-system-packages 2>/dev/null \
+    || python3 -m pip install -q -r requirements-dev.txt
+  PY="python3"
+else
+  echo "[payment-demo-e2e] Python deps (local venv)"
+  python3 -m venv .venv
+  .venv/bin/pip install -q -r requirements-dev.txt
+  PY=".venv/bin/python3"
+  export PAYMENT_DEMO_PYTHON="$DEMO/.venv/bin/python3"
+fi
 
 echo "[payment-demo-e2e] §2 capability + §4.1 API E2E"
-.venv/bin/pytest tests/test_payment_service.py tests/e2e/api/ \
+"$PY" -m pytest tests/test_payment_service.py tests/e2e/api/ \
   --junitxml=artifacts/pytest-junit.xml \
   2>&1 | tee artifacts/pytest-result.txt
 
