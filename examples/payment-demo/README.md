@@ -45,7 +45,9 @@ open artifacts/screenshots/TC-PAY-UI-E2E-002-order-paid-final.png
 open artifacts/playwright-report/index.html
 ```
 
-## GitLab CI
+## MR 内嵌截图（第二个 example）
+
+见 [examples/ci-mr-e2e-report/](../ci-mr-e2e-report/README.md)：开 Merge Request 时 CI 会自动在 MR 评论里贴 pytest/Playwright 摘要 + 浏览器验收截图（不只 Artifacts 下载）。
 
 仓库根目录已配置 [`.gitlab-ci.yml`](../../.gitlab-ci.yml)，MR / 默认分支在 `examples/payment-demo/` 变更时会跑：
 
@@ -57,7 +59,8 @@ open artifacts/playwright-report/index.html
 
 | 位置 | 内容 |
 | :--- | :--- |
-| Pipeline → Job `payment-demo-e2e` → **Job artifacts** | 下载 `screenshots/`、`playwright-report/`、日志 txt |
+| **MR → Discussion** | 自动评论：摘要 + 内嵌截图（仅 MR Pipeline） |
+| Pipeline → Job `aiko-payment-ci` → **Job artifacts** | 下载 `screenshots/`、`playwright-report/`、日志 txt |
 | Pipeline → **Tests** 页签 | JUnit 汇总（pytest + Playwright） |
 | Job 日志 | 终端输出（同本地 `pytest` / `playwright test`） |
 
