@@ -1,0 +1,15 @@
+
+> test:e2e:mall
+> playwright test
+
+[WebServer] INFO:     Started server process [62463]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 2 tests using 2 workers
+
+  ✓  1 tests/e2e/browser/test_login_session.spec.ts:9:5 › login establishes session visible in shop header (436ms)
+  ✓  2 tests/e2e/browser/test_order_paid_flow.spec.ts:9:5 › order paid flow shows paid on order detail (613ms)
+
+  2 passed (3.1s)

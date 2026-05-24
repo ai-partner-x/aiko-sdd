@@ -1,0 +1,24 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="3.1140299999999996">
+<testsuite name="test_login_session.spec.ts" timestamp="2026-05-24T05:39:03.009Z" hostname="" tests="1" failures="0" skipped="0" time="0.436" errors="0">
+<testcase name="login establishes session visible in shop header" classname="test_login_session.spec.ts" time="0.436">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|playwright-test-results/test_login_session-login-e-e813b-sion-visible-in-shop-header/attachments/evidence-screenshot-6923c1e40d8a55287253c0992df6c777dc17e441.png]]
+
+[[ATTACHMENT|playwright-test-results/test_login_session-login-e-e813b-sion-visible-in-shop-header/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="test_order_paid_flow.spec.ts" timestamp="2026-05-24T05:39:03.009Z" hostname="" tests="1" failures="0" skipped="0" time="0.613" errors="0">
+<testcase name="order paid flow shows paid on order detail" classname="test_order_paid_flow.spec.ts" time="0.613">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|playwright-test-results/test_order_paid_flow-order-12066--shows-paid-on-order-detail/attachments/evidence-screenshot-0c68c235b2fadfd1554f6221b208d4f8beaabb8c.png]]
+
+[[ATTACHMENT|playwright-test-results/test_order_paid_flow-order-12066--shows-paid-on-order-detail/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

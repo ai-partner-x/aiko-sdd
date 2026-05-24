@@ -1,0 +1,10 @@
+{
+  "name": "aiko-e2e-mall-flow-demo-e2e",
+  "private": true,
+  "scripts": {
+    "test:e2e:mall": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0"
+  }
+}

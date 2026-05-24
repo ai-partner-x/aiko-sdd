@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>结算</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="card">
+    <h1>确认订单</h1>
+    <p id="login-status">未登录</p>
+    <p id="product-summary">加载中…</p>
+    <form id="checkout-form">
+      <input type="hidden" id="product-id" />
+      <input type="hidden" id="amount" />
+      <label>付款方 <input id="payer-id" value="USER-01" readonly /></label>
+      <button type="button" id="login-btn">登录 USER-01</button>
+      <button type="submit" id="pay-btn" disabled>确认并支付</button>
+    </form>
+    <p><a href="/shop">返回商品列表</a></p>
+    <p id="error" class="error" hidden></p>
+  </main>
+  <script src="/static/checkout.js"></script>
+</body>
+</html>
