@@ -284,11 +284,9 @@ Tag 流水线**不跑** `aiko-workflow-gates`（仅 MR）；CD 前会跑 `aiko-o
 
 GitLab tag CD 完成后 `post-gitlab-release.sh` 会把 `dist/release/*.tgz` 挂到同名 Release。
 
-**Runner 镜像**：GitLab 统一用 `AIKO_CI_IMAGE`（默认 `mcr.microsoft.com/playwright:v1.60.0-jammy`，内含 Node 20）。若 docker.io 镜像源 403，在 Runner 宿主机执行：
+**Runner 镜像**：GitLab 统一用 `AIKO_CI_IMAGE`（默认 `mcr.microsoft.com/playwright:v1.60.0-jammy`）。宿主机预拉：`./scripts/ci/gitlab-runner-prepull.sh`。
 
-```bash
-./scripts/ci/gitlab-runner-prepull.sh
-```
+**Runner 无 GitHub**：`.gitlab-ci.yml` 设 `AIKO_CI_LIGHT=1`，validate 走内联 shellcheck/yaml 检查，完整 pre-commit + gitleaks 仍由 GitHub Actions 承担。
 
 **执行内容**（`scripts/ci/run-release-cd.mjs`）：
 

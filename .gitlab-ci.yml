@@ -28,6 +28,8 @@ variables:
   AIKO_DRY_RUN_ARCHIVE: "1"
   AIKO_CD_ARCHIVE: "0"
   AIKO_CD_NPM_PUBLISH: "0"
+  # Runner 无法访问 github.com 时不 clone pre-commit hooks（见 run-precommit-checks.sh）
+  AIKO_CI_LIGHT: "1"
 
 default:
   image:
@@ -64,7 +66,7 @@ aiko-openspec-validate:
     - if: $CI_COMMIT_TAG =~ /^v/
     - when: manual
   before_script:
-    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv git curl
+    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv python3-yaml git curl shellcheck
     - pip3 install -q -r requirements-dev.txt
   script:
     - chmod +x scripts/ci/run-precommit-checks.sh scripts/bootstrap-openspec.sh scripts/aiko-validate.sh
