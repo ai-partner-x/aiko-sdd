@@ -20,6 +20,7 @@ import {
   readArchiveConfig,
   type GroupedChange,
 } from './group-archive.js';
+import { buildWorkflowMetadataFields } from './workflow-profile-infer.js';
 import { readChangeMetadata, writeChangeMetadata } from '../utils/change-metadata.js';
 
 export type PackageRole = 'pd' | 'arch' | 'dev' | 'test';
@@ -94,6 +95,11 @@ const PROFILE_ROLES: Record<AikoChangeTypeValue, PackageRole[]> = {
   m: ['pd', 'arch', 'dev', 'test'],
   l: ['pd', 'arch', 'dev', 'test'],
 };
+
+/** Tier → package roles SSoT (feature bundle + workflow profile packages 校验共用). */
+export const PROFILE_ROLES_BY_TIER: Readonly<
+  Record<AikoChangeTypeValue, readonly PackageRole[]>
+> = PROFILE_ROLES;
 
 export function slugForRole(groupId: string, role: PackageRole): string {
   switch (role) {
@@ -255,6 +261,11 @@ export async function applyPackageMetadata(
     ...existing,
     group: bundle.groupId,
     references,
+    ...buildWorkflowMetadataFields(
+      projectRoot,
+      existing.schema ?? 'unknown',
+      profile
+    ),
   };
 
   writeChangeMetadata(changeDir, next as typeof existing, projectRoot);

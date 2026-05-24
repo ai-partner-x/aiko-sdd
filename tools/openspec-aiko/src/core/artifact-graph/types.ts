@@ -6,6 +6,8 @@ export const ArtifactSchema = z.object({
   generates: z.string().min(1, { error: 'generates field is required' }),
   description: z.string(),
   template: z.string().min(1, { error: 'template field is required' }),
+  /** 相对 schema 包根目录的 entity 字段定义（如 entities/acceptance.yaml） */
+  entitySchema: z.string().min(1).optional(),
   instruction: z.string().optional(),
   requires: z.array(z.string()).default([]),
 });

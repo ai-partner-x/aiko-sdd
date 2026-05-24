@@ -159,6 +159,53 @@ export const AIKO_MESSAGES = {
   PIPELINE_NODE_HISTORY_MISMATCH: (node: string, historyNode: string) =>
     `pipeline.node="${node}" 与 history 最后一条 node="${historyNode}" 不一致。请用 advance-node.sh 修复，勿手改 YAML。`,
 
+  // entity schema 校验
+  ENTITY_SCHEMA_LOAD_FAILED: (artifact: string, detail: string) =>
+    `制品 "${artifact}" 的 entitySchema 加载失败: ${detail}`,
+  ENTITY_FIELD_INVALID: (entityId: string, field: string | undefined, detail: string) =>
+    field
+      ? `实体 ${entityId} 字段 "${field}": ${detail}`
+      : `实体 ${entityId}: ${detail}`,
+
+  TEMPLATE_ENTITY_SCHEMA_MISSING: (artifact: string, template: string) =>
+    `制品 "${artifact}" 的 template "${template}" 不存在，无法做 entity schema 对齐检查。`,
+  TEMPLATE_ENTITY_SCHEMA_NO_BLOCKS: (artifact: string) =>
+    `template 中尚无 ## ID + yaml 示例块（${artifact}）。迁移完成后应至少含一条实体样例。`,
+  TEMPLATE_ENTITY_FIELD_INVALID: (entityId: string, field: string | undefined, detail: string) =>
+    field
+      ? `template 实体 ${entityId} 字段 "${field}": ${detail}`
+      : `template 实体 ${entityId}: ${detail}`,
+
+  // workflow profile / gitPath
+  WORKFLOW_PROFILE_REQUIRED:
+    'workflowProfile 必填。请在 .openspec.yaml 声明 workflowProfile（对应 openspec/config.yaml#aiko.workflowProfiles 的键名）。',
+  WORKFLOW_PROFILE_UNKNOWN: (name: string, known: string[]) =>
+    `workflowProfile "${name}" 不在 openspec/config.yaml#aiko.workflowProfiles 中。` +
+    `合法值: ${known.length ? known.join(', ') : '(无)'}`,
+  WORKFLOW_GIT_PATH_REQUIRED:
+    'gitPath 缺失且 config 未设 aiko.project.defaultGitPath。请在 .openspec.yaml 声明 gitPath 或在 config 设 defaultGitPath。',
+  WORKFLOW_GIT_PATH_UNKNOWN: (name: string, known: string[]) =>
+    `gitPath "${name}" 不在 openspec/config.yaml#aiko.gitPaths 中。` +
+    `合法值: ${known.length ? known.join(', ') : '(无)'}`,
+  WORKFLOW_TIER_MISMATCH: (profile: string, expected: string, actual: string) =>
+    `workflowProfile "${profile}" 要求 change-type="${expected}"，当前为 "${actual}"。`,
+  WORKFLOW_ROLE_NOT_IN_PROFILE: (role: string, profile: string, packages: string[]) =>
+    `本包角色 "${role}" 不在 workflowProfile "${profile}" 的 packages [${packages.join(', ')}] 中。`,
+  WORKFLOW_GROUP_PROFILE_MISMATCH: (
+    group: string,
+    selfProfile: string,
+    sibling: string,
+    siblingProfile: string
+  ) =>
+    `group "${group}" 内 workflowProfile 不一致: 本包 "${selfProfile}" vs ${sibling} "${siblingProfile}"。同组应使用同一 workflowProfile。`,
+  WORKFLOW_GROUP_GIT_PATH_MISMATCH: (
+    group: string,
+    selfPath: string,
+    sibling: string,
+    siblingPath: string
+  ) =>
+    `group "${group}" 内 gitPath 不一致: 本包 "${selfPath}" vs ${sibling} "${siblingPath}"。同组应使用同一 gitPath。`,
+
   // 通用提示
   GUIDE_AGILE_TIERS:
     '更多档位规则、决策树与 19 制品 × 5 档矩阵详见 docs/agile-tiers.md。',

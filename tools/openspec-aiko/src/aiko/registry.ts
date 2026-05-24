@@ -29,6 +29,8 @@ import { devCoverageValidator } from './validators/dev-coverage.js';
 import { preArchiveValidator } from './validators/pre-archive.js';
 import { bundleReferencesValidator } from './validators/bundle-references.js';
 import { pipelineGateValidator } from './validators/pipeline-gate.js';
+import { entitySchemaValidator } from './validators/entity-schema.js';
+import { workflowProfileValidator } from './validators/workflow-profile.js';
 // 后续新增 Validator 在这里 import 并加入 VALIDATORS 数组。
 
 /**
@@ -42,6 +44,7 @@ import { pipelineGateValidator } from './validators/pipeline-gate.js';
  *   - "条件式"放最后(默认关闭,opt-in):pre-archive
  */
 export const VALIDATORS: readonly AikoValidator[] = [
+  workflowProfileValidator,
   matrixValidator,
   traceValidator,
   aiConstraintsValidator,
@@ -52,6 +55,7 @@ export const VALIDATORS: readonly AikoValidator[] = [
   glossaryUsageValidator,
   scenarioQualityValidator,
   idUniquenessValidator,
+  entitySchemaValidator,
   devCoverageValidator,
   bundleReferencesValidator,
   pipelineGateValidator,

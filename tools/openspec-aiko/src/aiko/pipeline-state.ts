@@ -71,16 +71,22 @@ export function minNodeForSection(section: number): PipelineNode | null {
   }
 }
 
-export function minNodeWhenSectionComplete(section: number): PipelineNode | null {
+export function minNodeWhenSectionComplete(
+  section: number,
+  activeSections: readonly number[] = [1, 2, 3, 4, 5]
+): PipelineNode | null {
+  const has = (n: number) => activeSections.includes(n);
   switch (section) {
     case 1:
       return 'tdd';
     case 2:
-      return 'e2e_gen';
+      if (has(3)) return 'e2e_gen';
+      if (has(5)) return 'evidence';
+      return 'ready';
     case 3:
-      return 'e2e_run';
+      return has(4) ? 'e2e_run' : has(5) ? 'evidence' : 'ready';
     case 4:
-      return 'evidence';
+      return has(5) ? 'evidence' : 'ready';
     case 5:
       return 'ready';
     default:
@@ -182,16 +188,33 @@ export function hasE2eRunGateSuccess(history: PipelineHistoryEntry[]): boolean {
   );
 }
 
+export function nextPipelineNode(
+  from: PipelineNode,
+  activeSections: readonly number[] = [1, 2, 3, 4, 5]
+): PipelineNode | null {
+  const has = (n: number) => activeSections.includes(n);
+  const hasE2e = has(3) || has(4);
+  const hasEvidence = has(5);
+  const order: PipelineNode[] = ['dor', 'impl', 'tdd'];
+  if (hasE2e) order.push('e2e_gen', 'e2e_run');
+  if (hasEvidence) order.push('evidence');
+  order.push('ready');
+  const idx = order.indexOf(from);
+  if (idx < 0 || idx >= order.length - 1) return null;
+  return order[idx + 1]!;
+}
+
 export function assertAdvanceAllowed(
   from: PipelineNode,
-  to: PipelineNode
+  to: PipelineNode,
+  activeSections: readonly number[] = [1, 2, 3, 4, 5]
 ): string | null {
-  const fromIdx = nodeIndex(from);
-  const toIdx = nodeIndex(to);
-  if (toIdx < 0 || fromIdx < 0) return `非法 pipeline 节点`;
-  if (toIdx === fromIdx) return null;
-  if (toIdx !== fromIdx + 1) {
-    return `不允许从 "${from}" 跳到 "${to}"，只能顺序前进一个节点`;
+  if (to === from) return null;
+  const next = nextPipelineNode(from, activeSections);
+  if (next !== to) {
+    return next
+      ? `不允许从 "${from}" 跳到 "${to}"，只能顺序前进到 "${next}"`
+      : `不允许从 "${from}" 跳到 "${to}"`;
   }
   return null;
 }
@@ -199,8 +222,10 @@ export function assertAdvanceAllowed(
 export function prerequisitesForAdvance(
   to: PipelineNode,
   sections: Map<number, TaskSectionStats>,
-  history: PipelineHistoryEntry[]
+  history: PipelineHistoryEntry[],
+  activeSections: readonly number[] = [1, 2, 3, 4, 5]
 ): string | null {
+  const has = (n: number) => activeSections.includes(n);
   switch (to) {
     case 'impl':
       return null;
@@ -209,6 +234,9 @@ export function prerequisitesForAdvance(
         ? null
         : '§1 实现任务尚未全部勾选完成，不能进入 tdd';
     case 'e2e_gen':
+      if (!has(3) && !has(4)) {
+        return '当前 workflow profile 不含 e2e section，不能进入 e2e_gen';
+      }
       return sectionComplete(sections.get(2))
         ? null
         : '§2 能力验证（TDD）尚未全部完成，不能进入 e2e_gen';
@@ -216,18 +244,27 @@ export function prerequisitesForAdvance(
       return sectionComplete(sections.get(3))
         ? null
         : '§3 验收测试脚本尚未全部完成，不能进入 e2e_run';
-    case 'evidence':
-      if (!sectionComplete(sections.get(4))) {
-        return '§4 执行验收 E2E 尚未全部完成，不能进入 evidence';
+    case 'evidence': {
+      if (has(4)) {
+        if (!sectionComplete(sections.get(4))) {
+          return '§4 执行验收 E2E 尚未全部完成，不能进入 evidence';
+        }
+        if (!hasE2eRunGateSuccess(history)) {
+          return '缺少 e2e_run 成功 gate 记录，不能进入 evidence';
+        }
+        return null;
       }
-      if (!hasE2eRunGateSuccess(history)) {
-        return '缺少 e2e_run 成功 gate 记录，不能进入 evidence';
+      if (has(2) && !sectionComplete(sections.get(2))) {
+        return '§2 能力验证（TDD）尚未全部完成，不能进入 evidence';
       }
       return null;
-    case 'ready':
-      return sectionComplete(sections.get(5))
+    }
+    case 'ready': {
+      const lastSection = Math.max(...activeSections);
+      return sectionComplete(sections.get(lastSection))
         ? null
-        : '§5 回填证据尚未全部完成，不能进入 ready';
+        : `§${lastSection} 尚未全部完成，不能进入 ready`;
+    }
     default:
       return null;
   }

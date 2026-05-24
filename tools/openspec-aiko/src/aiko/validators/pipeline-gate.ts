@@ -4,6 +4,8 @@
  * 仅当 dev 包 .openspec.yaml 含 aiko.pipeline 时启用。
  */
 
+import * as path from 'node:path';
+
 import type { ValidationIssue } from '../../core/validation/types.js';
 import { isDevSchema } from '../index.js';
 import { AIKO_MESSAGES } from '../messages.js';
@@ -19,6 +21,7 @@ import {
   type PipelineNode,
   hasE2eRunGateSuccess,
 } from '../pipeline-state.js';
+import { activeTaskSectionsForChange, isTaskSectionActive } from '../workflow-sections.js';
 import type { AikoValidator, ValidatorContext } from '../validator-types.js';
 
 function compareNode(current: PipelineNode, minimum: PipelineNode): boolean {
@@ -33,7 +36,7 @@ export const pipelineGateValidator: AikoValidator = {
     if (!isDevSchema(ctx.metadata.schema)) return false;
     return readPipelineConfig(ctx.changeDir) !== null;
   },
-  run({ changeDir }: ValidatorContext): ValidationIssue[] {
+  run({ changeDir, projectRoot, metadata }: ValidatorContext): ValidationIssue[] {
     const pipeline = readPipelineConfig(changeDir);
     if (!pipeline) return [];
 
@@ -48,11 +51,21 @@ export const pipelineGateValidator: AikoValidator = {
       ];
     }
 
+    const projRoot =
+      projectRoot ?? path.resolve(changeDir, '..', '..', '..');
+    const activeSections = activeTaskSectionsForChange(
+      projRoot,
+      metadata.workflowProfile
+    );
+    const e2eInScope = isTaskSectionActive(4, activeSections);
+
     const sections = parseTaskSections(tasksContent);
     const issues: ValidationIssue[] = [];
     const current = pipeline.node;
 
     for (const section of [1, 2, 3, 4, 5]) {
+      if (!isTaskSectionActive(section, activeSections)) continue;
+
       const stats = sections.get(section);
       if (!stats || !sectionHasCheckboxes(stats)) continue;
 
@@ -65,7 +78,7 @@ export const pipelineGateValidator: AikoValidator = {
         });
       }
 
-      const minWhenDone = minNodeWhenSectionComplete(section);
+      const minWhenDone = minNodeWhenSectionComplete(section, activeSections);
       if (minWhenDone && sectionComplete(stats) && !compareNode(current, minWhenDone)) {
         issues.push({
           level: 'ERROR',
@@ -79,7 +92,11 @@ export const pipelineGateValidator: AikoValidator = {
       }
     }
 
-    if (sectionComplete(sections.get(4)) && !hasE2eRunGateSuccess(pipeline.history)) {
+    if (
+      e2eInScope &&
+      sectionComplete(sections.get(4)) &&
+      !hasE2eRunGateSuccess(pipeline.history)
+    ) {
       issues.push({
         level: 'ERROR',
         path: '.openspec.yaml',

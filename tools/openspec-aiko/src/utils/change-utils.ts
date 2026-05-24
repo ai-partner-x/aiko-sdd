@@ -10,6 +10,7 @@ import {
   type AikoChangeTypeValue,
   type AikoScaleValue,
 } from '../aiko/index.js';
+import { buildWorkflowMetadataFields } from '../aiko/workflow-profile-infer.js';
 
 const DEFAULT_SCHEMA = 'spec-driven';
 
@@ -179,6 +180,11 @@ export async function createChange(
         'change-type': aikoDefaults.changeType,
         ...(aikoDefaults.scale ? { scale: aikoDefaults.scale } : {}),
         ...(options.summary ? { summary: options.summary } : {}),
+        ...buildWorkflowMetadataFields(
+          projectRoot,
+          schemaName,
+          aikoDefaults.changeType
+        ),
       },
       projectRoot
     );
