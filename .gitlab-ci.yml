@@ -1,8 +1,10 @@
 # GitLab CI — aiko-sdd（工程级 validate + workflow + CD）
 #
 # 打 tag（^v*）→ 自动跑 validate + aiko-release-cd + GitLab Release 挂资产
+#
+# Runner 镜像：统一 MCR Playwright（含 Node 20），避免 docker.io/library/node
+# 在部分国内 mirror 上 403。可在 CI Variables 覆盖 AIKO_CI_IMAGE。
 # 路径 SSOT：scripts/ci/ci-paths.yaml
-# 详见 docs/openspec-ci.md
 
 workflow:
   rules:
@@ -17,6 +19,8 @@ stages:
   - deploy
 
 variables:
+  # 单镜像 SSOT：validate / workflow / CD 共用，减少 docker.io 拉取失败
+  AIKO_CI_IMAGE: "mcr.microsoft.com/playwright:v1.60.0-jammy"
   npm_config_cache: "$CI_PROJECT_DIR/.cache/npm"
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
@@ -25,10 +29,19 @@ variables:
   AIKO_CD_ARCHIVE: "0"
   AIKO_CD_NPM_PUBLISH: "0"
 
+default:
+  image:
+    name: $AIKO_CI_IMAGE
+    pull_policy: if-not-present
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+
 # ── 工程级：pre-commit validators + OpenSpec 硬约束 ───────────────
 aiko-openspec-validate:
   stage: validate
-  image: node:20-bookworm
   cache:
     key: "${CI_COMMIT_REF_SLUG}-openspec-aiko"
     paths:
@@ -62,7 +75,6 @@ aiko-openspec-validate:
 # ── 通用 workflow gates（仅 MR；tag 不走此 job）────────────────────
 aiko-workflow-gates:
   stage: workflow
-  image: mcr.microsoft.com/playwright:v1.60.0-jammy
   needs:
     - job: aiko-openspec-validate
       optional: true
@@ -100,7 +112,6 @@ aiko-workflow-gates:
 # ── 通用 CD：default 分支 push 或 ^v tag → 自动 deploy ─────────────
 aiko-release-cd:
   stage: deploy
-  image: mcr.microsoft.com/playwright:v1.60.0-jammy
   needs:
     - job: aiko-openspec-validate
   cache:
