@@ -68,6 +68,7 @@ aiko-openspec-validate:
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv python3-yaml git curl shellcheck
     - pip3 install -q -r requirements-dev.txt
+    - npm install -g pnpm@9 || true
   script:
     - chmod +x scripts/ci/run-precommit-checks.sh scripts/bootstrap-openspec.sh scripts/aiko-validate.sh
     - ./scripts/ci/run-precommit-checks.sh
