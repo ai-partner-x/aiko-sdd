@@ -131,6 +131,10 @@ export const AikoChangeMetadataSchema = z
     'status-endpoint': z.string().url().nullable().optional(),
     'last-synced': z.string().optional(),
     group: z.string().min(1).optional(),  // 统一归档组 ID
+    /** 需求类型 workflow profile（openspec/config.yaml#aiko.workflowProfiles 键名） */
+    workflowProfile: z.string().min(1).optional(),
+    /** Git 合流模型（openspec/config.yaml#aiko.gitPaths 键名） */
+    gitPath: z.string().min(1).optional(),
     aiko: AikoExtensionConfig.optional(),
   })
   .superRefine((data, ctx) => {

@@ -32,6 +32,85 @@ aiko:
     # 键 = change-type; 值 = 各角色(pd/arch/dev/test)的 upstream references(type 列表, change 由 group 推导)。
     referenceTemplates: {}        # 留空则用内置默认(m/l: arch/test→pd, dev→pd+arch+test)
 
+  # ── 工作流 profile（SSOT）────────────────────────────────────────────
+  # 五种需求类型 → 一条 profile。详见 docs/atomic-capabilities.md §5 / §7。
+  # 校验: ./scripts/aiko-validate-workflow-config.sh
+  # change 字段: workflowProfile + gitPath（gitPath 可省略，用 project.defaultGitPath）
+  project:
+    defaultGitPath: saas-trunk
+
+  workflowProfiles:
+    new-feature-s:
+      tier: s
+      packages: [pd, test, dev]
+      bundle: at-dor
+      sections: [impl, tdd, e2e-gen, e2e-run, evidence]
+      tests: [unit, change-e2e, integration, release]
+      gates: [validate, pipeline, ci-e2e]
+      ready-at: merge-to-main
+      archive: group
+
+    defect-xs:
+      tier: xs
+      packages: [dev]
+      sections: [impl, tdd]
+      tests: [unit]
+      gates: [validate]
+
+    docs-chore:
+      packages: []
+      gates: [hook-local]
+
+    refactor-tech:
+      tier: tech
+      packages: [arch, dev]
+      sections: [impl, tdd]
+      tests: [unit]
+      gates: [validate]
+      pipeline: optional
+
+    strategy-l:
+      tier: l
+      packages: [pd, arch, test, dev]
+      bundle: at-dor
+      sections: [impl, tdd, e2e-gen, e2e-run, evidence]
+      tests: [unit, change-e2e, integration, release]
+      gates: [validate, pipeline, ci-e2e]
+      ready-at: merge-to-main
+      archive: group
+
+  gitPaths:
+    enterprise:
+      stages: [feature, develop, release, main]
+      merges:
+        feature→develop: [validate, pipeline, change-e2e, ci-e2e]
+        develop→release: [validate, bundle, integration, ci-e2e]
+        release→main: [release, pre-archive, archive-group]
+
+    saas-trunk:
+      stages: [feature, main]
+      merges:
+        feature→main: [validate, pipeline, change-e2e, integration, ci-e2e, archive-group]
+
+  # Demo 注册表 — E2E/unit gate runner 解析 aiko.pipeline.demo（零复制 CI）
+  demos:
+    payment-demo:
+      e2e: scripts/ci/payment-demo-e2e.sh
+    shop-checkout-demo:
+      e2e: scripts/ci/shop-checkout-e2e.sh
+    store-admin-demo:
+      e2e: scripts/ci/store-admin-e2e.sh
+    e2e-mall-flow-demo:
+      e2e: scripts/ci/e2e-mall-flow-demo-e2e.sh
+
+  # 合入 main / tag 后通用 CD（单 job；不写 per-demo deploy job）
+  cd:
+    gates: [release, integration]
+    groupGates: [archive-group]
+    npmPack: tools/openspec-aiko
+    pagesFrom:
+      - examples/*/artifacts/playwright-report
+
 # 4 条 lane / 4 个 schema(SSoT: openspec/schemas/<schema>/schema.yaml):
 # - pd-driven   : 产品设计需求层(10 个 artifact)
 # - arch-driven : 架构设计层(3 个 artifact)

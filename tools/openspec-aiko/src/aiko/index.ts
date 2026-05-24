@@ -80,6 +80,35 @@ export {
   safeRunValidator,
   getEnabledValidatorIds,
 } from './validator-types.js';
+export {
+  resolveEntityTypeDef,
+  loadEntityArtifactSchemaForArtifact,
+  loadEntityArtifactSchemaFile,
+  resolveEntityTypeKey,
+  metadataFieldKeys,
+  clearEntitySchemaCache,
+} from './entity-schema/load.js';
+export {
+  suggestNextEntityId,
+  suggestNextEntityIdForEntity,
+  collectEntityIdsFromChangeDir,
+  collectEntityIdsFromText,
+  type SuggestEntityIdOptions,
+} from './entity-schema/id-generator.js';
+export {
+  lintDiagramSource,
+  lintPlantumlSource,
+  lintMermaidSource,
+  lintDiagramSourceAsync,
+  formatDiagramLintMessage,
+  type DiagramKind,
+  type DiagramLintIssue,
+} from './entity-schema/diagram-lint.js';
+export {
+  lintDiagramFieldsInFile,
+  formatFileDiagramLintReport,
+  type FileDiagramLintResult,
+} from './entity-schema/lint-file-diagrams.js';
 
 // ── Opt-in 开关(向后兼容) ────────────────────────────────────────
 

@@ -17,6 +17,7 @@ import { FeedbackCommand } from '../commands/feedback.js';
 import { registerConfigCommand } from '../commands/config.js';
 import { registerSchemaCommand } from '../commands/schema.js';
 import { registerBundleCommand } from '../commands/bundle.js';
+import { registerAikoCommand } from '../commands/aiko-workflow.js';
 import {
   statusCommand,
   instructionsCommand,
@@ -302,6 +303,7 @@ registerSpecCommand(program);
 registerConfigCommand(program);
 registerSchemaCommand(program);
 registerBundleCommand(program);
+registerAikoCommand(program);
 
 // Top-level validate command
 program

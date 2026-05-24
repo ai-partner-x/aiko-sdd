@@ -18,10 +18,10 @@ trace:
 
 ## 索引
 
-| ID | 关联 REQ | 流程摘要 |
-| :--- | :--- | :--- |
-| ACC-SA-FLOW-001 | REQ-FN-SA-001, REQ-FN-SA-003 | 建店 → 上架 → 列表可见 |
-| ACC-SA-FLOW-002 | REQ-FN-SA-002, REQ-FN-SA-003 | 停用店铺 → 拒绝上架 |
+| ID | 关联 REQ | 类型 | 表达式 | 测量方式 | 状态 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| ACC-SA-FLOW-001 | REQ-FN-SA-001, REQ-FN-SA-003 | functional | store_admin_onboard_e2e_success_rate == 1.0 | api-e2e-and-browser-e2e | draft |
+| ACC-SA-FLOW-002 | REQ-FN-SA-002, REQ-FN-SA-003 | functional | store_admin_inactive_block_rate == 1.0 | api-e2e | draft |
 
 ---
 
@@ -30,20 +30,22 @@ trace:
 ```yaml
 id: ACC-SA-FLOW-001
 status: draft
+type: functional
 requirements:
   - REQ-FN-SA-001
   - REQ-FN-SA-003
-predicate: store_admin_onboard_e2e_success_rate == 1.0
+expr: store_admin_onboard_e2e_success_rate == 1.0
 metric: store_admin_onboard_e2e_success_rate
 target: "= 1.0"
 unit: ratio
 measurement: api-e2e-and-browser-e2e
 dataset: store-onboard-flow-20-samples
 baseline: 0.95
-flow: |
+description: |
   1. 运营创建店铺（active）
   2. 在该店上架一件商品
   3. 店铺商品列表可见该商品
+owner: 产品.示例
 ```
 
 ---
@@ -53,18 +55,20 @@ flow: |
 ```yaml
 id: ACC-SA-FLOW-002
 status: draft
+type: functional
 requirements:
   - REQ-FN-SA-002
   - REQ-FN-SA-003
-predicate: store_admin_inactive_block_rate == 1.0
+expr: store_admin_inactive_block_rate == 1.0
 metric: store_admin_inactive_block_rate
 target: "= 1.0"
 unit: ratio
 measurement: api-e2e
 dataset: store-inactive-block-20-samples
 baseline: 0.98
-flow: |
+description: |
   1. 创建店铺并停用
   2. 尝试上架商品
   3. 系统返回 403 STORE_INACTIVE
+owner: 产品.示例
 ```

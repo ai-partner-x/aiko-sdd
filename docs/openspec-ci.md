@@ -26,8 +26,11 @@ clone aiko-sdd 后只需跑一次 `./scripts/bootstrap-openspec.sh` 就能用。
 | :--- | :--- | :--- | :--- |
 | **首次 / 升级初始化** | clone 后或 `tools/openspec-aiko/src` 有改动 | — | `./scripts/bootstrap-openspec.sh` |
 | **本地手动校验** | 任意时刻 | — | `./scripts/aiko-validate.sh` |
-| **本地 pre-commit hook** | 每次 `git commit` | `.git/hooks/pre-commit` | `./scripts/install-pre-commit-hook.sh` |
-| **GitHub Actions CI** | PR / push 到 main | `.github/workflows/openspec-validate.yml` | 自动跑 |
+| **本地 pre-commit hook** | 每次 `git commit` | `.pre-commit-config.yaml` | `./scripts/install-pre-commit-hook.sh` |
+| **GitHub Actions CI** | PR / push 到 main | `.github/workflows/*.yml` | validate + workflow-gates + release-cd |
+| **GitLab CI** | MR / push / tag | `.gitlab-ci.yml` | validate + workflow-gates + release-cd |
+
+**路径 SSOT**：`scripts/ci/ci-paths.yaml`（validate / workflow 两套 paths，三端同步）。
 
 ## 1. 初始化(bootstrap)
 
@@ -94,29 +97,96 @@ AIKO_VALIDATORS=matrix,trace ./scripts/aiko-validate.sh
 
 ## 3. 本地 pre-commit hook
 
-每次 `git commit` 时自动跑,违规拒提交。
+每次 `git commit` 时自动跑,违规拒提交。基于 [pre-commit](https://pre-commit.com/) framework,配置见根目录 `.pre-commit-config.yaml`。
 
 ### 安装
 
 ```bash
+pip install -r requirements-dev.txt   # 或 brew install pre-commit
 ./scripts/install-pre-commit-hook.sh
 ```
 
-写入 `.git/hooks/pre-commit`,带 `# AIKO_PRE_COMMIT_HOOK_v1` 标记。
+会执行 `pre-commit install`,写入 `.git/hooks/pre-commit`(由 framework 管理)。
 
-### 触发条件
+### Hook 清单
 
-仅当本次 commit 的 staged 文件包含以下任意路径时才跑:
+| Hook | 本地 pre-commit | GitHub / GitLab CI |
+| :--- | :--- | :--- |
+| `trailing-whitespace` / `end-of-file-fixer` | ✅ auto-fix | ❌（仅本地） |
+| `check-yaml` / `check-merge-conflict` / `detect-private-key` 等 | ✅ | ✅ `run-precommit-checks.sh` |
+| `shellcheck` | ✅ | ✅ 同上 |
+| `gitleaks` | ✅ | ✅ 同上 |
+| **`aiko-validate`** | ✅ | ✅ `aiko-validate.sh`（OpenSpec 全量） |
+
+CI 跑 validator hooks 的方式（与 `.pre-commit-config.yaml` 单源）：
+
+```bash
+./scripts/ci/run-precommit-checks.sh
+```
+
+### 触发条件（aiko-validate）
+
+仅当本次 commit 的 staged 文件包含以下任意路径时才跑 OpenSpec 校验（与 `scripts/ci/ci-paths.yaml#validate` 对齐）：
 
 ```text
 openspec/**
 AGENTS.md
 docs/**
-scripts/aiko-validate.sh
-.github/workflows/openspec-validate.yml
+scripts/**
+tools/openspec-aiko/**
+.github/workflows/**
+.gitlab-ci.yml
+.pre-commit-config.yaml
 ```
 
-无关 commit 直接放过(0 性能影响)。
+无关 commit 时 hygiene hook 仍可能跑(仅 staged 文件);`aiko-validate` 直接跳过。
+
+手动全量:
+
+```bash
+pre-commit run --all-files
+```
+
+### Workflow merge-gate（config 驱动；GitHub / GitLab 通用 job）
+
+`openspec/config.yaml#aiko.gitPaths` 定义各 merge 边的 gates 列表。功能目标由 **change 元数据 + diff** 推导，不在 CI 里 per-feature 写 job。
+
+**本地 / 手动：**
+
+```bash
+# MR feature→main（saas-trunk 模型）
+./scripts/aiko-merge-gate.sh --merge feature→main --change store-admin --group store-admin
+
+# 指定 demo 跑 E2E gate（示例工程 validate + ci-e2e）
+./scripts/aiko-merge-gate.sh --gates validate,ci-e2e --demo payment-demo
+
+# 仅跑某 workflowProfile 声明的 gates
+./scripts/aiko-workflow-run.sh --profile new-feature-s --change store-admin
+
+# 等价 OpenSpec 子命令
+openspec aiko workflow merge-gate --merge feature→main --change store-admin --group store-admin
+openspec aiko workflow run --profile new-feature-s --change store-admin
+```
+
+**GitHub / GitLab CI（通用入口）：**
+
+```bash
+# 与 CI job 相同逻辑；只打印 plan 不执行
+./scripts/ci/run-workflow-gates.sh --dry-run
+```
+
+| 平台 | Job / Workflow |
+| :--- | :--- |
+| GitLab | `aiko-workflow-gates` |
+| GitHub | `.github/workflows/workflow-gates.yml` |
+
+二者均调用 `scripts/ci/run-workflow-gates.mjs`：读 MR/PR diff + `aiko.demos` + change `group`/`workflowProfile`，自动规划 merge-gate 或 demo E2E。
+
+config SSOT 校验（改 workflowProfiles / gitPaths 后必跑）:
+
+```bash
+./scripts/aiko-validate-workflow-config.sh
+```
 
 ### 紧急绕过
 
@@ -136,20 +206,22 @@ git commit --no-verify -m "..."
 
 ## 4. GitHub Actions CI
 
-`.github/workflows/openspec-validate.yml` 已经定义。触发条件:
+与 GitLab **对称**的两条 workflow（路径见 `scripts/ci/ci-paths.yaml`）：
 
-- **PR 到 main / master / develop**:任何 change/AGENTS.md/docs/scripts/tools/openspec-aiko 改动
-- **push 到 main / master**:同上
-- **手动**:Actions UI 点 "Run workflow"
+| Workflow | 作用 |
+| :--- | :--- |
+| `openspec-validate.yml` | `run-precommit-checks.sh` + bootstrap + `aiko-validate.sh` |
+| `workflow-gates.yml` | `run-workflow-gates.sh`（Playwright 容器，MR E2E） |
+| `release-cd.yml` | `run-release-cd.sh`（main / tag 发布 CD） |
 
-### 运行步骤
+### openspec-validate 运行步骤
 
 ```text
-1. checkout aiko-sdd(含 vendored tools/openspec-aiko/)
-2. setup Node.js 20 + npm cache(基于 tools/openspec-aiko/package-lock.json)
-3. ./scripts/bootstrap-openspec.sh    (npm ci + build)
-4. ./scripts/aiko-validate.sh         (跑全部 change 校验)
-5. (可选) 上传 JSON 报告作为 artifact
+1. checkout
+2. pip install pre-commit → ./scripts/ci/run-precommit-checks.sh
+3. setup Node 20 → ./scripts/bootstrap-openspec.sh
+4. ./scripts/aiko-validate.sh
+5. (可选) JSON 报告 + trace graph artifact
 ```
 
 完全使用仓库内 vendored 副本,**不需要任何外部 fork checkout、不需要 token、不需要 npm 私服**。
@@ -160,11 +232,80 @@ git commit --no-verify -m "..."
 
 ```text
 ☑ Require status checks to pass before merging
-  Required: Aiko OpenSpec 硬约束校验
+  Required:
+    - Aiko OpenSpec 硬约束校验
+    - Aiko workflow gates          ← 改 openspec/changes 或 examples 时
 ☑ Do not allow bypassing the above settings
 ```
 
 未通过 CI 的 PR 物理上无法合并。
+
+## 4b. GitLab CI（工程级 + 通用 workflow）
+
+`.gitlab-ci.yml` 只写**通用 job 模板**，不为每个 demo / feature 复制 job。功能 gates 由 config + diff 在运行时规划。
+
+| Job | Stage | 作用 |
+| :--- | :--- | :--- |
+| `aiko-openspec-validate` | validate | `run-precommit-checks.sh` + bootstrap + `aiko-validate.sh` |
+| `aiko-workflow-gates` | workflow | `run-workflow-gates.sh`（MR diff → merge-gate） |
+| `aiko-release-cd` | deploy | `run-release-cd.sh` + GitLab Pages（`public/`） |
+
+**`aiko-openspec-validate` 触发**：`openspec/**`、`scripts/**`、`tools/openspec-aiko/**`、`AGENTS.md`、`docs/**` 等变更，或 push 到 default 分支。
+
+**`aiko-workflow-gates` 触发**：`openspec/changes/**`、`examples/**`、workflow gate 脚本 / config 变更；使用 Playwright 镜像跑 demo E2E。与 validate job 路径分离，避免无关 MR 拉起重镜像。
+
+**规划规则**（`scripts/ci/run-workflow-gates.mjs`）：
+
+| diff 命中 | 执行 |
+| :--- | :--- |
+| `openspec/changes/<name>/` | 按 `group` 找 dev change，跑 `merge-gate --merge feature→main` |
+| `examples/<demo>/` 或 `scripts/ci/*-e2e.sh` | 跑 `--gates validate,ci-e2e --demo <key>` |
+| dev merge 已覆盖 demo | 不再单独跑 demo gate（去重） |
+
+本地预览 plan：`./scripts/ci/run-workflow-gates.sh --dry-run`
+
+## 4c. CD（main / tag 发布后）
+
+**打 tag（`v*`）→ 自动 CD** 是推荐发版路径：无需 manual job。
+
+```text
+git tag v0.1.1 && git push origin v0.1.1
+         ↓
+GitLab: workflow 规则 ^v → validate → aiko-release-cd → Pages + Release 挂 tgz
+GitHub: release-cd.yml (tags: v*) → 同上 + GitHub Release 附件
+```
+
+| 平台 | Job / Workflow | 自动触发 |
+| :--- | :--- | :--- |
+| GitLab | `aiko-release-cd` | **`^v` tag**、default 分支 push |
+| GitHub | `release-cd.yml` | **`v*` tag**、main push |
+
+Tag 流水线**不跑** `aiko-workflow-gates`（仅 MR）；CD 前会跑 `aiko-openspec-validate`（tag 匹配 `^v` 时自动）。
+
+GitLab tag CD 完成后 `post-gitlab-release.sh` 会把 `dist/release/*.tgz` 挂到同名 Release。
+
+**执行内容**（`scripts/ci/run-release-cd.mjs`）：
+
+| 步骤 | 说明 |
+| :--- | :--- |
+| `release` gate | 全量 validate + pre-archive 条件 |
+| `integration` gate | 跨 demo 全量 E2E |
+| `archive-group` | 每个 `ready-to-archive` group（默认 dry-run） |
+| 产物 | `npm pack` → `dist/release/`；E2E 报告 → `public/`（GitLab Pages） |
+
+**环境变量**（GitLab CI/CD Variables 或 GitHub Secrets）：
+
+| 变量 | 默认 | 说明 |
+| :--- | :--- | :--- |
+| `AIKO_CD_ARCHIVE` | `0` | `1` = 真执行 `openspec archive --group` |
+| `AIKO_DRY_RUN_ARCHIVE` | `1` | `AIKO_CD_ARCHIVE=1` 时 CD 脚本设为 `0` |
+| `AIKO_CD_NPM_PUBLISH` | `0` | `1` + `NPM_TOKEN` = `npm publish` |
+
+本地预览：
+
+```bash
+./scripts/ci/run-release-cd.sh --dry-run
+```
 
 ## 5. 升级 OpenSpec Aiko 副本
 

@@ -1,0 +1,59 @@
+# 读侧 hook 集合（validators only）。
+# 写侧 auto-fix 由 pre-commit-hooks 的 trailing-whitespace / end-of-file-fixer 承担。
+#
+# 安装:
+#   pip install -r requirements-dev.txt   # 或 brew install pre-commit
+#   ./scripts/install-pre-commit-hook.sh
+#
+# 手动全量:
+#   pre-commit run --all-files
+#
+# 与 CI 的关系（三层对齐）：
+#   - validator hooks：GitHub/GitLab 共用 scripts/ci/run-precommit-checks.sh → pre-commit run <id>
+#   - OpenSpec：pre-commit aiko-validate 与 CI 共用 scripts/aiko-validate.sh
+#   - workflow gates：GitHub workflow-gates.yml + GitLab aiko-workflow-gates → run-workflow-gates.sh
+# 路径 SSOT：scripts/ci/ci-paths.yaml
+#
+# 注意：不扫 tools/openspec-aiko/（vendored 上游副本，避免本地 auto-fix 污染 vendor diff）。
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: '^(\.idea/|tools/openspec-aiko/|.*\.svg$|.*\.snap$|examples/.+/artifacts/)'
+      - id: end-of-file-fixer
+        exclude: '^(\.idea/|tools/openspec-aiko/|.*\.(svg|png|jpg|pdf)$|examples/.+/artifacts/)'
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+        exclude: '^tools/openspec-aiko/'
+      - id: check-merge-conflict
+        exclude: '^tools/openspec-aiko/'
+      - id: check-added-large-files
+        args: [--maxkb=500]
+        exclude: '^examples/.+/artifacts/'
+      - id: detect-private-key
+      - id: check-executables-have-shebangs
+        files: ^scripts/
+
+  - repo: https://github.com/koalaman/shellcheck-precommit
+    rev: v0.11.0
+    hooks:
+      - id: shellcheck
+        args: [--severity=error]
+        files: ^scripts/
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: aiko-validate
+        name: Aiko OpenSpec strict validate
+        entry: scripts/hooks/aiko-validate-precommit.sh
+        language: system
+        pass_filenames: false
+        files: >-
+          ^(openspec/|AGENTS\.md|docs/|scripts/|tools/openspec-aiko/|\.github/workflows/|\.gitlab-ci\.yml|\.pre-commit-config\.yaml)

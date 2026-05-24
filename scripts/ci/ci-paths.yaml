@@ -1,0 +1,43 @@
+# CI / pre-commit 触发路径 SSOT
+#
+# 改此文件后同步：
+#   - .gitlab-ci.yml (rules.changes)
+#   - .github/workflows/openspec-validate.yml (on.paths)
+#   - .github/workflows/workflow-gates.yml (on.paths)
+#   - .github/workflows/release-cd.yml
+#   - .pre-commit-config.yaml (aiko-validate files 正则)
+#
+# 本地对照：pre-commit run --all-files
+
+validate:
+  - openspec/**
+  - scripts/**
+  - tools/openspec-aiko/**
+  - AGENTS.md
+  - docs/**
+  - .gitlab-ci.yml
+  - .github/workflows/**
+  - .pre-commit-config.yaml
+  - scripts/ci/ci-paths.yaml
+
+workflow:
+  - openspec/changes/**/*
+  - examples/**/*
+  - scripts/aiko-merge-gate.sh
+  - scripts/aiko-workflow-run.sh
+  - scripts/ci/run-workflow-gates.*
+  - scripts/lib/workflow-gate-runner.mjs
+  - openspec/config.yaml
+  - .github/workflows/workflow-gates.yml
+
+# main / tag 发布后 CD（与 workflow MR 门禁分离）
+release:
+  - openspec/config.yaml
+  - scripts/ci/run-release-cd.*
+  - scripts/ci/post-gitlab-release.sh
+  - scripts/lib/workflow-gate-runner.mjs
+  - scripts/aiko-merge-gate.sh
+  - tools/openspec-aiko/**
+  - examples/**/*
+  - .gitlab-ci.yml
+  - .github/workflows/release-cd.yml

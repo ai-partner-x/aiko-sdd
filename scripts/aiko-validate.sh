@@ -115,6 +115,12 @@ fi
 
 log "OpenSpec CLI: $OPENSPEC_CLI"
 
+# ── workflow config SSOT ──────────────────────────────────────────
+if [ -x "${PROJECT_ROOT}/scripts/aiko-validate-workflow-config.sh" ]; then
+  log "=== validate: workflow config ==="
+  "${PROJECT_ROOT}/scripts/aiko-validate-workflow-config.sh"
+fi
+
 # ── 列举 change ───────────────────────────────────────────────────
 # 不依赖 `openspec list`(只识别有 proposal.md 的)
 # 直接扫 openspec/changes/*(排除 archive/ 与隐藏目录)

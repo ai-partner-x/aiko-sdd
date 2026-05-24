@@ -11,6 +11,7 @@ references:
 status: ready-to-archive
 status-source: local
 group: store-admin
+workflowProfile: new-feature-s
 aiko:
   pipeline:
     node: ready

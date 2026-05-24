@@ -1,0 +1,62 @@
+name: Release CD
+
+# 打 tag v* → 自动 CD + GitHub Release 附件（与 GitLab aiko-release-cd 对齐）
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  AIKO_DRY_RUN_ARCHIVE: "1"
+  AIKO_CD_ARCHIVE: "0"
+  AIKO_CD_NPM_PUBLISH: "0"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  release-cd:
+    name: Aiko release CD
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install deps
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv git
+          npm install -g pnpm@9 || true
+
+      - name: Run release CD
+        run: |
+          chmod +x scripts/ci/run-release-cd.sh
+          ./scripts/ci/run-release-cd.sh
+
+      - name: Upload release artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aiko-release-cd-${{ github.run_id }}
+          path: |
+            public/
+            dist/release/
+            examples/*/artifacts/
+          retention-days: 30
+
+      - name: Create GitHub Release (tag only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/release/*
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

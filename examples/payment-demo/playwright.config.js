@@ -9,6 +9,8 @@ const python =
 module.exports = {
   testDir: "./tests/e2e/browser",
   timeout: 30_000,
+  // 共用单进程 uvicorn + 内存 SQLite，并行 browser 会触发 commit 竞态
+  workers: 1,
   use: {
     baseURL: "http://127.0.0.1:8765",
     headless: true,

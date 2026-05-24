@@ -1,125 +1,135 @@
-# GitLab CI — aiko-sdd
+# GitLab CI — aiko-sdd（工程级 validate + workflow + CD）
 #
-# 使用 Playwright 官方镜像（mcr.microsoft.com），避免 docker.io node 镜像被 mirror 403。
-# 单 job：OpenSpec validate → payment-demo E2E → artifacts
-# MR Pipeline 额外 after_script：上传截图到 MR 评论（见 examples/ci-mr-e2e-report/）
+# 打 tag（^v*）→ 自动跑 validate + aiko-release-cd + GitLab Release 挂资产
+# 路径 SSOT：scripts/ci/ci-paths.yaml
+# 详见 docs/openspec-ci.md
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^v/
+    - when: manual
 
 stages:
-  - ci
+  - validate
+  - workflow
+  - deploy
 
 variables:
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   npm_config_cache: "$CI_PROJECT_DIR/.cache/npm"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  AIKO_MERGE_EDGE: "feature→main"
+  AIKO_DRY_RUN_ARCHIVE: "1"
+  AIKO_CD_ARCHIVE: "0"
+  AIKO_CD_NPM_PUBLISH: "0"
 
-aiko-payment-ci:
-  stage: ci
-  image: mcr.microsoft.com/playwright:v1.60.0-jammy
+# ── 工程级：pre-commit validators + OpenSpec 硬约束 ───────────────
+aiko-openspec-validate:
+  stage: validate
+  image: node:20-bookworm
   cache:
-    key: "${CI_COMMIT_REF_SLUG}-payment-demo"
+    key: "${CI_COMMIT_REF_SLUG}-openspec-aiko"
+    paths:
+      - .cache/npm
+      - .cache/pip
+      - tools/openspec-aiko/node_modules
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - openspec/**
+        - scripts/**
+        - tools/openspec-aiko/**
+        - AGENTS.md
+        - docs/**
+        - .gitlab-ci.yml
+        - .github/workflows/**
+        - .pre-commit-config.yaml
+        - scripts/ci/ci-paths.yaml
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^v/
+    - when: manual
+  before_script:
+    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv git curl
+    - pip3 install -q -r requirements-dev.txt
+  script:
+    - chmod +x scripts/ci/run-precommit-checks.sh scripts/bootstrap-openspec.sh scripts/aiko-validate.sh
+    - ./scripts/ci/run-precommit-checks.sh
+    - ./scripts/bootstrap-openspec.sh
+    - ./scripts/aiko-validate.sh
+
+# ── 通用 workflow gates（仅 MR；tag 不走此 job）────────────────────
+aiko-workflow-gates:
+  stage: workflow
+  image: mcr.microsoft.com/playwright:v1.60.0-jammy
+  needs:
+    - job: aiko-openspec-validate
+      optional: true
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-workflow-gates"
     paths:
       - .cache/pip
       - .cache/npm
-      - examples/payment-demo/.venv
-      - examples/payment-demo/node_modules
+      - examples/*/.venv
+      - examples/*/node_modules
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - openspec/changes/**/*
+        - examples/**/*
+        - scripts/aiko-merge-gate.sh
+        - scripts/aiko-workflow-run.sh
+        - scripts/ci/run-workflow-gates.*
+        - scripts/lib/workflow-gate-runner.mjs
+        - openspec/config.yaml
+        - .github/workflows/workflow-gates.yml
+    - when: never
+  before_script:
+    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv git
+    - npm install -g pnpm@9 || true
+  script:
+    - chmod +x scripts/bootstrap-openspec.sh scripts/aiko-merge-gate.sh scripts/ci/run-workflow-gates.sh
+    - ./scripts/ci/run-workflow-gates.sh
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths:
+      - examples/*/artifacts/
+
+# ── 通用 CD：default 分支 push 或 ^v tag → 自动 deploy ─────────────
+aiko-release-cd:
+  stage: deploy
+  image: mcr.microsoft.com/playwright:v1.60.0-jammy
+  needs:
+    - job: aiko-openspec-validate
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-release-cd"
+    paths:
+      - .cache/pip
+      - .cache/npm
+      - examples/*/.venv
+      - examples/*/node_modules
+      - tools/openspec-aiko/node_modules
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v/
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - when: manual
+  before_script:
+    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv git curl
+    - npm install -g pnpm@9 || true
   script:
-    - node --version
-    - python3 --version
-    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv
-    - npm install -g pnpm@9
-    - chmod +x scripts/bootstrap-openspec.sh scripts/aiko-validate.sh scripts/ci/payment-demo-e2e.sh
-    - ./scripts/bootstrap-openspec.sh
-    - ./scripts/aiko-validate.sh
-    - ./scripts/ci/payment-demo-e2e.sh
+    - chmod +x scripts/ci/run-release-cd.sh scripts/ci/post-gitlab-release.sh
+    - ./scripts/ci/run-release-cd.sh
   after_script:
-    - chmod +x scripts/ci/post-mr-e2e-report.sh
-    - ./scripts/ci/post-mr-e2e-report.sh || true
+    - chmod +x scripts/ci/post-gitlab-release.sh || true
+    - ./scripts/ci/post-gitlab-release.sh || true
   artifacts:
     when: always
-    expire_in: 14 days
+    expire_in: 30 days
     paths:
-      - examples/payment-demo/artifacts/pytest-result.txt
-      - examples/payment-demo/artifacts/playwright-result.txt
-      - examples/payment-demo/artifacts/screenshots/
-      - examples/payment-demo/artifacts/playwright-report/
-      - examples/payment-demo/artifacts/playwright-test-results/
-    reports:
-      junit:
-        - examples/payment-demo/artifacts/pytest-junit.xml
-        - examples/payment-demo/artifacts/playwright-junit.xml
-
-aiko-shop-checkout-ci:
-  stage: ci
-  image: mcr.microsoft.com/playwright:v1.60.0-jammy
-  cache:
-    key: "${CI_COMMIT_REF_SLUG}-shop-checkout-demo"
-    paths:
-      - .cache/pip
-      - .cache/npm
-      - examples/shop-checkout-demo/.venv
-      - examples/shop-checkout-demo/node_modules
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - examples/shop-checkout-demo/**/*
-        - openspec/changes/shop-checkout*/**/*
-        - scripts/ci/shop-checkout-e2e.sh
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - when: manual
-  script:
-    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv
-    - npm install -g pnpm@9
-    - chmod +x scripts/bootstrap-openspec.sh scripts/aiko-validate.sh scripts/ci/shop-checkout-e2e.sh
-    - ./scripts/bootstrap-openspec.sh
-    - ./scripts/aiko-validate.sh
-    - ./scripts/ci/shop-checkout-e2e.sh
-  artifacts:
-    when: always
-    expire_in: 14 days
-    paths:
-      - examples/shop-checkout-demo/artifacts/
-    reports:
-      junit:
-        - examples/shop-checkout-demo/artifacts/pytest-junit.xml
-        - examples/shop-checkout-demo/artifacts/playwright-junit.xml
-
-aiko-store-admin-ci:
-  stage: ci
-  image: mcr.microsoft.com/playwright:v1.60.0-jammy
-  cache:
-    key: "${CI_COMMIT_REF_SLUG}-store-admin-demo"
-    paths:
-      - .cache/pip
-      - .cache/npm
-      - examples/store-admin-demo/.venv
-      - examples/store-admin-demo/node_modules
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - examples/store-admin-demo/**/*
-        - openspec/changes/store-admin*/**/*
-        - scripts/ci/store-admin-e2e.sh
-        - scripts/pipeline/**/*
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - when: manual
-  script:
-    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv
-    - npm install -g pnpm@9
-    - chmod +x scripts/bootstrap-openspec.sh scripts/aiko-validate.sh scripts/ci/store-admin-e2e.sh scripts/pipeline/check-pipeline-gate.sh
-    - ./scripts/bootstrap-openspec.sh
-    - ./scripts/aiko-validate.sh
-    - ./scripts/pipeline/check-pipeline-gate.sh --change store-admin --min-node e2e_run
-    - ./scripts/ci/store-admin-e2e.sh
-  artifacts:
-    when: always
-    expire_in: 14 days
-    paths:
-      - examples/store-admin-demo/artifacts/
-    reports:
-      junit:
-        - examples/store-admin-demo/artifacts/pytest-junit.xml
-        - examples/store-admin-demo/artifacts/playwright-junit.xml
+      - public/
+      - dist/release/
+      - examples/*/artifacts/
+  pages:
+    publish: public

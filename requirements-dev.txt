@@ -1,0 +1,2 @@
+# 本地 pre-commit framework（见 .pre-commit-config.yaml）
+pre-commit==4.6.0

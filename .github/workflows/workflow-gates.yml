@@ -1,0 +1,67 @@
+name: Workflow Gates
+
+# 与 GitLab aiko-workflow-gates 对齐：通用 diff → plan → merge-gate。
+# 路径 SSOT: scripts/ci/ci-paths.yaml#workflow
+
+on:
+  pull_request:
+    branches: [main, master, develop]
+    paths:
+      - "openspec/changes/**"
+      - "examples/**"
+      - "scripts/aiko-merge-gate.sh"
+      - "scripts/aiko-workflow-run.sh"
+      - "scripts/ci/run-workflow-gates.*"
+      - "scripts/lib/workflow-gate-runner.mjs"
+      - "openspec/config.yaml"
+      - ".github/workflows/workflow-gates.yml"
+  push:
+    branches: [main, master]
+    paths:
+      - "openspec/changes/**"
+      - "examples/**"
+  workflow_dispatch:
+
+env:
+  AIKO_MERGE_EDGE: feature→main
+  AIKO_DRY_RUN_ARCHIVE: "1"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  workflow-gates:
+    name: Aiko workflow gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-jammy
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set diff base (PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "CI_MERGE_REQUEST_DIFF_BASE_SHA=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_ENV"
+          echo "CI_COMMIT_SHA=${{ github.sha }}" >> "$GITHUB_ENV"
+
+      - name: Install deps
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip python3-venv git
+          npm install -g pnpm@9 || true
+
+      - name: Run workflow gates
+        run: |
+          chmod +x scripts/bootstrap-openspec.sh scripts/aiko-merge-gate.sh scripts/ci/run-workflow-gates.sh
+          ./scripts/ci/run-workflow-gates.sh
+
+      - name: Upload E2E artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workflow-e2e-artifacts-${{ github.run_id }}
+          path: examples/*/artifacts/
+          retention-days: 14
