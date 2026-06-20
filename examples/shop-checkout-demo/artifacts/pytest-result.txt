@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.5, pytest-9.0.3, pluggy-1.6.0 -- /Users/moyin/Documents/code/local/ai/aiko-sdd/examples/shop-checkout-demo/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/moyin/Documents/code/local/ai/aiko-sdd/examples/shop-checkout-demo
+configfile: pytest.ini
+plugins: asyncio-1.3.0, anyio-4.13.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 5 items
+
+tests/test_shop_checkout_service.py::TestUnknownProduct::test_create_order_unknown_product PASSED [ 20%]
+tests/test_shop_checkout_service.py::TestAmountMismatch::test_payment_amount_mismatch PASSED [ 40%]
+tests/test_shop_checkout_service.py::TestCallbackIdempotency::test_duplicate_callback_idempotent PASSED [ 60%]
+tests/e2e/api/test_shop_full_flow.py::test_pending_to_paid_idempotent PASSED [ 80%]
+tests/e2e/api/test_shop_to_pending.py::test_product_to_pending PASSED    [100%]
+
+- generated xml file: /Users/moyin/Documents/code/local/ai/aiko-sdd/examples/shop-checkout-demo/artifacts/pytest-junit.xml -
+============================== 5 passed in 0.07s ===============================

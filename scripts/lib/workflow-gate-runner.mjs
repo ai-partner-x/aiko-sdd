@@ -20,12 +20,17 @@ import {
   listRegisteredDemoE2eScripts,
   resolveDemoE2eScript,
 } from './demo-e2e-registry.mjs';
+import { resolveOpenspecPackageRoot } from './aiko-paths.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const requireYaml = createRequire(
-  path.join(__dirname, '../../tools/openspec-aiko/package.json')
-);
-const { parse: parseYaml } = requireYaml('yaml');
+
+function yamlFor(projectRoot) {
+  const pkg =
+    resolveOpenspecPackageRoot(projectRoot) ??
+    path.join(projectRoot, 'tools/openspec-aiko');
+  const requireYaml = createRequire(path.join(pkg, 'package.json'));
+  return requireYaml('yaml');
+}
 
 /** @typedef {object} GateContext
  * @property {string} projectRoot
@@ -46,6 +51,7 @@ export function loadAikoConfig(projectRoot) {
   if (!fs.existsSync(configPath)) {
     throw new Error('openspec/config.yaml not found');
   }
+  const { parse: parseYaml } = yamlFor(projectRoot);
   const raw = parseYaml(fs.readFileSync(configPath, 'utf8'));
   return raw?.aiko ?? {};
 }
@@ -57,6 +63,8 @@ export function readChangeMeta(changeDir) {
   const file = path.join(changeDir, '.openspec.yaml');
   if (!fs.existsSync(file)) return null;
   try {
+    const projectRoot = path.resolve(changeDir, '../..');
+    const { parse: parseYaml } = yamlFor(projectRoot);
     return parseYaml(fs.readFileSync(file, 'utf8'));
   } catch {
     return null;

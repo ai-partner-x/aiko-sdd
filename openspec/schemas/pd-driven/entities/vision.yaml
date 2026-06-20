@@ -1,0 +1,73 @@
+artifact: vision
+version: 1
+description: vision.mdx 内 VISION / GOAL / PERSONA / SCOPE / MILE 实体
+
+entityTypes:
+  VISION:
+    label: 问题陈述
+    idPattern: '^VISION-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 现状与动机, fields: [current-state, timing, cost-of-inaction] }
+        - { title: 痛点与证据, fields: [pain-points, evidence, impact-scope] }
+  GOAL:
+    label: 目标指标
+    idPattern: '^GOAL-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 指标, fields: [type, metric, baseline, target, window, data-source] }
+  PERSONA:
+    label: 用户画像
+    idPattern: '^PERSONA-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 画像, fields: [role, goals, pain-points, context] }
+  SCOPE:
+    label: 范围
+    idPattern: '^SCOPE-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 范围, fields: [description, in-scope, out-of-scope, timeline] }
+  MILE:
+    label: 里程碑
+    idPattern: '^MILE-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 里程碑, fields: [description, date, deliverables] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  description:
+    role: body
+    type: markdown
+    label: 说明
+    layout: block
+    inline: true
+    tier: core
+  current-state: { role: body, type: markdown, label: 现状, layout: block, inline: true, tier: core }
+  pain-points: { role: body, type: string-list, label: 痛点, layout: list, tier: core }
+  evidence: { role: body, type: string-list, label: 证据, layout: list, tier: extended }
+  impact-scope: { role: body, type: string, label: 影响范围, layout: row, tier: extended }
+  timing: { role: body, type: string, label: 时机, layout: row, tier: extended }
+  cost-of-inaction: { role: body, type: markdown, label: 不行动代价, layout: block, inline: true, tier: extended }
+  type: { role: body, type: string, label: 类型, layout: row, tier: core }
+  metric: { role: body, type: string, label: 指标, layout: row, tier: core }
+  baseline: { role: body, type: string, label: 基线, layout: row, tier: core }
+  target: { role: body, type: string, label: 目标, layout: row, tier: core }
+  window: { role: body, type: string, label: 窗口, layout: row, tier: core }
+  data-source: { role: body, type: string, label: 数据源, layout: row, tier: extended }
+  role: { role: body, type: string, label: 角色, layout: row, tier: core }
+  goals: { role: body, type: markdown, label: 目标, layout: block, inline: true, tier: core }
+  context: { role: body, type: markdown, label: 场景, layout: block, inline: true, tier: extended }
+  in-scope: { role: body, type: string-list, label: 范围内, layout: list, tier: core }
+  out-of-scope: { role: body, type: string-list, label: 范围外, layout: list, tier: core }
+  timeline: { role: body, type: string, label: 时间, layout: row, tier: extended }
+  date: { role: body, type: string, label: 日期, layout: row, tier: core }
+  deliverables: { role: body, type: string-list, label: 交付物, layout: list, tier: extended }

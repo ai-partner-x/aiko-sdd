@@ -1,0 +1,10 @@
+{
+  "name": "aiko-openspec",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aiko OpenSpec Claude/Cursor/Codex plugin (skills + hooks)",
+  "scripts": {
+    "self-check": "node scripts/self-check.mjs",
+    "smoke": "node scripts/smoke-all.mjs"
+  }
+}

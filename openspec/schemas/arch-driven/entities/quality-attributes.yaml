@@ -1,0 +1,73 @@
+artifact: quality-attributes
+version: 2
+description: quality-attributes.mdx 内 QA-* 实体（NFR 实现策略 + 可选 mermaid 视图）
+
+entityTypes:
+  QA:
+    label: 质量属性
+    idPattern: '^QA-(PERF|AVAIL|SEC|OBS|COMPAT)-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, category, owner] }
+        - { title: 目标与策略, fields: [nfr-ref, target-summary, strategy] }
+        - { title: 风险, fields: [risks-table] }
+        - { title: 实现视图, fields: [implementation-diagram] }
+        - { title: 验证, fields: [verification, trace] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  category:
+    role: metadata
+    type: enum
+    label: 类别
+    values: [PERF, AVAIL, SEC, OBS, COMPAT]
+    layout: badge
+    tier: core
+  owner: { role: system, type: string, label: Owner, layout: readonly, tier: core }
+  nfr-ref:
+    role: body
+    type: entity-ref-list
+    label: NFR 引用
+    refPrefixes: [REQ-NFR]
+    tier: core
+  target-summary: { role: body, type: string, label: 目标摘要, layout: row, tier: core }
+  strategy: { role: body, type: markdown, label: 实现策略, layout: block, inline: true, tier: core }
+  risks-table:
+    role: body
+    type: table
+    label: 风险与缓解
+    layout: table
+    tier: extended
+    itemFields:
+      risk: { type: string, label: 风险 }
+      impact: { type: string, label: 影响 }
+      mitigation: { type: string, label: 缓解 }
+  implementation-diagram:
+    role: body
+    type: mermaid
+    label: 实现架构片段
+    layout: diagram-block
+    tier: extended
+  verification: { role: body, type: markdown, label: 验证方式, layout: block, inline: true, tier: core }
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core
+
+layouts:
+  index:
+    kind: table
+    columns:
+      - { key: id, label: ID }
+      - { key: category, label: 类别 }
+      - { key: target-summary, label: 目标摘要 }
+      - { key: status, label: 状态 }

@@ -14,9 +14,9 @@
 ```text
 开发者开 MR
   ↓
-GitLab CI: aiko-payment-ci
-  ├─ validate + pytest + Playwright（写 artifacts/）
-  └─ after_script: post-mr-e2e-report.sh
+功能流水线（本地或交付方 CI，非根目录 .gitlab-ci.yml）
+  ├─ aiko-merge-gate.sh --gates validate,ci-e2e --demo payment-demo
+  └─ after_script: post-mr-e2e-report.sh（可选）
         ├─ POST /uploads 上传 PNG
         └─ POST /merge_requests/:iid/notes 发 Markdown 评论（含 ![截图](...)）
 ```
@@ -27,7 +27,7 @@ MR 页面会直接渲染图片，Review 时不用先下 Artifacts zip。
 
 | 文件 | 作用 |
 | :--- | :--- |
-| [`.gitlab-ci.yml`](../../.gitlab-ci.yml) | `after_script` 调用上报脚本 |
+| [`.gitlab-ci.yml`](../../.gitlab-ci.yml) | 根仓仅工程级 validate；MR 贴图需在**功能流水线**里接 `after_script` |
 | [`scripts/ci/post-mr-e2e-report.sh`](../../scripts/ci/post-mr-e2e-report.sh) | 上传截图 + 发 MR 评论 |
 | [`scripts/ci/payment-demo-e2e.sh`](../../scripts/ci/payment-demo-e2e.sh) | 生成 `artifacts/screenshots/*.png` |
 

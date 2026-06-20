@@ -1,0 +1,62 @@
+artifact: rollout
+version: 1
+description: rollout.mdx 内 ROLL / METRIC / ALERT / SOP 实体
+
+entityTypes:
+  ROLL:
+    label: 灰度计划
+    idPattern: '^ROLL-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 灰度, fields: [description, phases, rollback] }
+  METRIC:
+    label: 监控指标
+    idPattern: '^METRIC-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 指标, fields: [description, metric, target, alert-threshold] }
+  ALERT:
+    label: 告警
+    idPattern: '^ALERT-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 告警, fields: [description, condition, severity, runbook] }
+  SOP:
+    label: 运维 SOP
+    idPattern: '^SOP-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: SOP, fields: [description, steps, owner] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  description:
+    role: body
+    type: markdown
+    label: 说明
+    layout: block
+    inline: true
+    tier: core
+  phases: { role: body, type: string-list, label: 阶段, layout: list, tier: core }
+  rollback: { role: body, type: markdown, label: 回滚, layout: block, inline: true, tier: core }
+  metric: { role: body, type: string, label: 指标, layout: row, tier: core }
+  target: { role: body, type: string, label: 目标, layout: row, tier: core }
+  alert-threshold: { role: body, type: string, label: 告警阈值, layout: row, tier: extended }
+  condition: { role: body, type: predicate, label: 条件, layout: code-block, tier: core }
+  severity:
+    role: body
+    type: enum
+    label: 严重级别
+    values: [info, warning, critical]
+    layout: row
+    tier: core
+  runbook: { role: body, type: entity-ref, label: Runbook, refPrefixes: [SOP], tier: extended }
+  steps: { role: body, type: string-list, label: 步骤, layout: list, tier: core }
+  owner: { role: system, type: string, label: Owner, layout: readonly, tier: core }

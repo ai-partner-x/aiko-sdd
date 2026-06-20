@@ -1,0 +1,81 @@
+artifact: adr
+version: 2
+description: adr.mdx 内 ADR-* 决策记录（Options 对比表 + 四段式正文）
+
+entityTypes:
+  ADR:
+    label: 架构决策
+    idPattern: '^ADR-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, title, date, deciders] }
+        - { title: 决策, fields: [context, options-table, decision, consequences] }
+        - { title: 关联, fields: [related-requirements, related-architecture, supersedes, superseded-by] }
+        - { title: 追溯, fields: [trace] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [proposed, accepted, deprecated, superseded]
+    layout: badge
+    tier: core
+  title: { role: metadata, type: string, label: 标题, layout: row, tier: core }
+  date: { role: metadata, type: string, label: 日期, layout: row, tier: core }
+  deciders: { role: body, type: string-list, label: 决策者, layout: list, tier: core }
+  context: { role: body, type: markdown, label: Context, layout: block, inline: true, tier: core }
+  options-table:
+    role: body
+    type: table
+    label: Options
+    layout: table
+    tier: core
+    itemFields:
+      option: { type: string, label: 方案 }
+      pros: { type: string-list, label: 优点 }
+      cons: { type: string-list, label: 缺点 }
+      cost: { type: string, label: 成本 }
+      risk: { type: string, label: 风险 }
+  decision: { role: body, type: markdown, label: Decision, layout: block, inline: true, tier: core }
+  consequences: { role: body, type: markdown, label: Consequences, layout: block, inline: true, tier: core }
+  related-requirements:
+    role: body
+    type: entity-ref-list
+    label: 关联 REQ
+    refPrefixes: [REQ-FN, REQ-NFR]
+    tier: core
+  related-architecture:
+    role: body
+    type: entity-ref-list
+    label: 关联 ARCH
+    refPrefixes: [ARCH]
+    tier: extended
+  supersedes:
+    role: body
+    type: entity-ref-list
+    label: 替代
+    refPrefixes: [ADR]
+    tier: extended
+  superseded-by:
+    role: body
+    type: entity-ref
+    label: 被替代为
+    refPrefixes: [ADR]
+    tier: extended
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core
+
+layouts:
+  index:
+    kind: table
+    columns:
+      - { key: id, label: ID }
+      - { key: title, label: 标题 }
+      - { key: status, label: 状态 }
+      - { key: date, label: 日期 }

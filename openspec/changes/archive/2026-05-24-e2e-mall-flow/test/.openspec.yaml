@@ -1,0 +1,12 @@
+schema: test-driven
+created: 2026-05-24
+change-type: s
+scale: small
+summary: 商城端到端生命周期示例 — 验收 E2E 用例
+references:
+  - type: pd
+    change: e2e-mall-flow-pd
+status: archived
+status-source: local
+group: e2e-mall-flow
+workflowProfile: new-feature-s

@@ -1,0 +1,83 @@
+# Workflow profile 词汇表：仅放「config 键 → 已有 SSoT」的映射。
+# 不重复定义 tier / package role / pipeline node 枚举——那些从 schema 与 openspec-aiko 读取。
+# 文档：docs/atomic-capabilities.md §7
+
+sections:
+  impl:
+    pipelineNode: impl
+    tasksSection: 1
+    atom: ATOM-SEC-1
+  tdd:
+    pipelineNode: tdd
+    tasksSection: 2
+    atom: ATOM-SEC-2
+  e2e-gen:
+    pipelineNode: e2e_gen
+    tasksSection: 3
+    atom: ATOM-SEC-3
+  e2e-run:
+    pipelineNode: e2e_run
+    tasksSection: 4
+    atom: ATOM-SEC-4
+  evidence:
+    pipelineNode: evidence
+    tasksSection: 5
+    atom: ATOM-SEC-5
+
+tests:
+  unit:
+    atom: ATOM-TST-L1
+    relatedSection: tdd
+  change-e2e:
+    atom: ATOM-TST-L2
+    relatedSection: e2e-run
+  integration:
+    atom: ATOM-TST-L3
+  release:
+    atom: ATOM-TST-L4
+    relatedSection: evidence
+
+gates:
+  validate:
+    atom: ATOM-GATE-VALIDATE
+    entry: scripts/aiko-validate.sh
+  pipeline:
+    atom: ATOM-GATE-PIPELINE
+    entry: tools/openspec-aiko/src/aiko/validators/pipeline-gate.ts
+  pre-archive:
+    atom: ATOM-GATE-PREARCHIVE
+    entry: tools/openspec-aiko/src/aiko/validators/pre-archive.ts
+  ci-e2e:
+    atom: ATOM-CI-E2E
+    entry: scripts/ci/
+  hook-local:
+    atom: ATOM-HOOK-LOCAL
+    entry: .pre-commit-config.yaml
+  bundle:
+    atom: ATOM-BUNDLE-CHECK
+    entry: openspec bundle + validators/bundle-references.ts
+  archive-group:
+    atom: ATOM-ARCHIVE-GROUP
+    entry: openspec archive --group
+
+gitStages:
+  - feature
+  - develop
+  - release
+  - main
+  - hotfix
+
+bundleTriggers:
+  - at-dor
+
+readyAt:
+  - merge-to-main
+
+archiveModes:
+  - group
+  - single
+
+pipelineModes:
+  - required
+  - optional
+  - off

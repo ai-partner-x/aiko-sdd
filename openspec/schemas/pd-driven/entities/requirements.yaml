@@ -1,0 +1,118 @@
+artifact: requirements
+version: 1
+description: requirements.mdx 内 REQ-* 功能/算法/安全/文档需求实体
+
+layouts:
+  index:
+    kind: table
+    columns:
+      - { key: id, label: ID }
+      - { key: title, label: 名称, source: heading }
+      - { key: category, label: 类型 }
+      - { key: priority, label: 优先级 }
+      - { key: status, label: 状态 }
+      - { key: acceptance, label: 关联验收 }
+
+entityTypes:
+  REQ-FN:
+    label: 功能需求
+    idPattern: '^REQ-FN-[A-Z0-9_-]+$'
+    idGenerator: { kind: template, template: 'REQ-FN-{module}-{seq}' }
+    detailLayout:
+      sections:
+        - title: 元数据
+          fields: [id, status, category, priority, owner]
+        - title: 说明
+          fields: [description]
+        - title: 规则与边界
+          fields: [business-rules, non-goals, edge-cases]
+        - title: 关联
+          fields: [acceptance, stories, scenarios, input, output]
+        - title: AI 边界
+          fields: [ai-boundary]
+        - title: 权限
+          fields: [permissions]
+  REQ-ALG:
+    label: 算法需求
+    idPattern: '^REQ-ALG-[A-Z0-9_-]+$'
+    extends: REQ-FN
+  REQ-SEC:
+    label: 安全需求
+    idPattern: '^REQ-SEC-[A-Z0-9_-]+$'
+    extends: REQ-FN
+  REQ-DOC:
+    label: 文档需求
+    idPattern: '^REQ-DOC-[A-Z0-9_-]+$'
+    extends: REQ-FN
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved, deprecated]
+    default: draft
+    layout: badge
+    tier: core
+  category:
+    role: metadata
+    type: enum
+    label: 类别
+    values: [functional, algorithm, security, doc]
+    layout: badge
+    tier: core
+  priority:
+    role: metadata
+    type: enum
+    label: 优先级
+    values: [P0, P1, P2]
+    layout: badge
+    tier: core
+  owner: { role: system, type: string, label: Owner, layout: readonly, tier: core }
+  description:
+    role: body
+    type: markdown
+    label: 说明
+    layout: block
+    inline: true
+    tier: core
+  business-rules: { role: body, type: string-list, label: 业务规则, layout: list, tier: core }
+  non-goals: { role: body, type: string-list, label: 非目标, layout: list, tier: core }
+  edge-cases: { role: body, type: string-list, label: 边界, layout: list, tier: extended }
+  acceptance:
+    role: body
+    type: entity-ref-list
+    label: 验收
+    refPrefixes: [ACC]
+    tier: core
+  stories:
+    role: body
+    type: entity-ref-list
+    label: 故事
+    refPrefixes: [STORY]
+    tier: extended
+  scenarios:
+    role: body
+    type: entity-ref-list
+    label: 场景
+    refPrefixes: [SCEN]
+    tier: extended
+  input: { role: body, type: string-list, label: 输入, layout: list, tier: extended }
+  output: { role: body, type: string-list, label: 输出, layout: list, tier: extended }
+  permissions:
+    role: body
+    type: object-list
+    label: 权限矩阵
+    layout: table
+    tier: full
+    itemFields:
+      role: { type: string, label: 角色 }
+      visible: { type: string, label: 可见 }
+      allowed-actions: { type: string-list, label: 允许操作 }
+  ai-boundary:
+    role: body
+    type: object
+    label: AI 边界
+    layout: block
+    tier: extended

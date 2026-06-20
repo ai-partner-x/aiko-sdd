@@ -10,7 +10,7 @@ metadata:
 
 # Validate-and-fix 协议
 
-任何起草 / 修订完成后必须跑一次 Aiko 校验。本 skill 把全部 7 个 Validator 的错误码与修复方法整理成查找表。
+任何起草 / 修订完成后必须跑一次 Aiko 校验。本 skill 把全部 **16 个 Validator** 的错误码与修复方法整理成查找表。
 
 ## 第 1 步:跑校验
 
@@ -71,6 +71,26 @@ AIKO_PRE_ARCHIVE=1 ./scripts/aiko-validate.sh
 | `引用的上游文件不存在` | 检查路径拼写;路径从项目根算起 `openspec/changes/<change>/file.md` |
 | `锚点 ... 在目标文件中找不到` | 在目标文件加 `id: <ID>` 字段或在标题里写 ID |
 | `本地 ID ... 在本 change 内任何制品中都未定义` | 在本 change 任一 .md 加 ID 定义,或改为路径引用上游 change |
+
+### entity-schema Validator（YAML 实体块）
+
+| 错误 | 修复 |
+| :--- | :--- |
+| `未在 entity schema 中定义的字段` | 删字段或改 `openspec/schemas/.../entities/*.yaml` |
+| `实体 ID 不匹配任何 entityTypes.idPattern` | 修正 `## ID` 标题前缀 |
+| `core 字段缺失或为空` | scale medium/large 时补 tier:core 字段 |
+| `PlantUML 字段应含 @startuml` | 写完整 PlantUML 源码 |
+| `prototype 对象必须含 src` | `prototype: { src: './path.html' }` 或字符串路径 |
+| `PlantUML 缺少 @enduml` / `Mermaid 首行必须是` | `node scripts/lint-diagram-fields.mjs <file>`；Cursor hook 会自动提示 |
+
+### template-entity-schema Validator（template 对齐）
+
+| 错误 | 修复 |
+| :--- | :--- |
+| `template 实体 ... 字段不一致` | 对齐 `templates/*.mdx` 与 `entities/*.yaml` |
+| `template 中尚无 ## ID + yaml` | 迁移 template 为 entity 格式（INFO） |
+
+禁用 template lint:`AIKO_TEMPLATE_LINT=0 ./scripts/aiko-validate.sh`
 
 ### ai-constraints Validator(AI 5 类硬约束)
 

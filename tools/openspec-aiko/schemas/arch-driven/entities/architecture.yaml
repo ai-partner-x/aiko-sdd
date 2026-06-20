@@ -1,0 +1,90 @@
+artifact: architecture
+version: 2
+description: |
+  architecture.mdx 内 ARCH-* 实体。分层/时序用 mermaid；跨角色协作可选 plantuml。
+
+entityTypes:
+  ARCH:
+    label: 架构视图
+    idPattern: '^ARCH-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, category] }
+        - { title: 目标, fields: [description, upstream-refs] }
+        - { title: 分层与集成, fields: [layering-diagram, integration-diagram] }
+        - { title: 泳道流程, fields: [swimlane-diagram] }
+        - { title: 边界, fields: [boundaries] }
+        - { title: 追溯, fields: [trace] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  category:
+    role: metadata
+    type: enum
+    label: 类型
+    values: [layering, integration, degradation, observability, security, deployment]
+    layout: badge
+    tier: core
+  description:
+    role: body
+    type: markdown
+    label: 说明
+    layout: block
+    inline: true
+    tier: core
+  upstream-refs:
+    role: body
+    type: entity-ref-list
+    label: 上游引用
+    refPrefixes: [REQ-FN, REQ-NFR, ACC]
+    tier: core
+  layering-diagram:
+    role: body
+    type: mermaid
+    label: 系统分层图
+    layout: diagram-block
+    tier: core
+  integration-diagram:
+    role: body
+    type: mermaid
+    label: 集成/时序图
+    layout: diagram-block
+    tier: core
+  swimlane-diagram:
+    role: body
+    type: plantuml
+    label: 泳道活动图
+    layout: diagram-block
+    tier: extended
+  boundaries:
+    role: body
+    type: table
+    label: 关键边界
+    layout: table
+    tier: core
+    itemFields:
+      boundary: { type: string, label: 边界 }
+      defined-here: { type: string, label: 本文定义 }
+      owner: { type: string, label: 责任方 }
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core
+
+layouts:
+  index:
+    kind: table
+    columns:
+      - { key: id, label: ID }
+      - { key: category, label: 类型 }
+      - { key: title, label: 名称, source: heading }
+      - { key: trace, label: 关联 }

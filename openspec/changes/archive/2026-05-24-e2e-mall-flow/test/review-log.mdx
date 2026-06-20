@@ -1,0 +1,17 @@
+---
+id: e2e-mall-flow-test
+schema: test-driven
+artifact: review-log
+version: 1
+status: draft
+owner: 测试.E2E
+language: zh-CN
+scale: small
+---
+
+# Review Log — e2e-mall-flow-test
+
+| 日期 | 决策 |
+| :--- | :--- |
+| 2026-05-24 | s 档 test-cases 最小集：2 ACC × (API + Browser)，仅 trace PD acceptance。 |
+| 2026-05-24 | 验收证据：pytest API E2E 2/2 全绿；playwright 浏览器侧脚本已落地，gate 阶段 SKIPPED-CONDITIONAL（pipeline 仅跑 pytest），test-evidence 暂记 `partial`，待 CI playwright job 接入后回填。 |

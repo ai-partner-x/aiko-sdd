@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "_deprecated": "请安装 plugins/aiko-openspec（.cursor-plugin/plugin.json）。本文件仅作向后兼容委托。",
+  "hooks": {
+    "postToolUse": [
+      {
+        "command": "node plugins/aiko-openspec/hooks/diagram-lint-hook.mjs",
+        "matcher": "Write|StrReplace|Edit|ApplyPatch|MultiEdit|NotebookEdit"
+      }
+    ]
+  }
+}

@@ -5,8 +5,10 @@ laneLabel: 产品
 laneShortLabel: 产品
 laneOrder: 0
 description: |
-  产品设计工作流。完整覆盖业界专业 PRD 全部章节,产出 10 个 PD 制品:
-    vision / stories / requirements / nfr / acceptance / product-design / risks / rollout / glossary / ai-spec
+  产品设计工作流。完整 PD 需求包 = **PRD 叙事** + **可交互原型**:
+  - PRD: vision / stories / requirements / nfr / acceptance / risks / rollout / glossary / ai-spec
+  - 原型: product-design (HTML 原型 + IA / 交互 / 集成约束)
+  跨角色泳道流程图写在 stories.mdx 的 SCEN-*.swimlane-diagram (PlantUML)。
   作为 arch-driven、spec-driven-* 5 档变体、test-driven 共四类下游 schema 的共同上游。
   当前主流程只定义标准制品,不包含外部文档蒸馏。
   字段级三档可选规则: core (任何项目必填) / extended (中大项目必填) / full (大项目必填)。
@@ -25,7 +27,11 @@ description: |
 # 项目规模在每个 change 的根目录 .openspec.yaml 中声明 scale: small | medium | large。
 # change-type 在每个 change 的根目录 .openspec.yaml 中声明 change-type: xs | s | tech | m | l。
 #
-# AI 起草协议:
+# Entity schema:
+#   每个 artifact 可选 `entitySchema: entities/<artifact>.yaml`（相对本 schema 包根目录）。
+#   定义该制品内 ## ID + ```yaml 实体的字段类型、布局、校验与 UI 展示规则（非实例值）。
+#   格式说明见 entities/_format.yaml；运行时由 openspec-aiko entity-schema validator 与 IDE 消费。
+#
 #   起草任何制品前必须读取 .openspec.yaml 的 change-type 字段,按上述矩阵决定:
 #   - 必填: 直接起草
 #   - 触发: 询问触发条件是否成立,成立才起草,不成立留 SKIPPED-CONDITIONAL
@@ -40,6 +46,7 @@ artifacts:
     generates: vision.mdx
     description: 产品愿景与决策上下文 (问题陈述/目标指标/Personas/范围/里程碑)
     template: vision.mdx
+    entitySchema: entities/vision.yaml
     changeTypes: { xs: skip, s: skip, tech: skip, m: required, l: required }
     instruction: |
       编写 vision.md。本文是"为什么做 + 给谁做 + 做什么范围 + 什么时候发"的唯一事实源。
@@ -75,23 +82,30 @@ artifacts:
     generates: stories.mdx
     description: 用户视角的场景与故事 (PRD 第 5/6 章)
     template: stories.mdx
+    entitySchema: entities/stories.yaml
     changeTypes: { xs: skip, s: skip, tech: skip, m: required, l: required }
     instruction: |
-      编写 stories.md。本文从用户视角描述触发场景与用户故事,是 requirements.md 的上游。
+      编写 stories.md。本文是 PRD 叙事核心：用户场景、用户故事与**跨角色泳道流程**。
+      可交互 HTML 原型见 product-design.mdx，不在本文放置。
 
       章节:
-      - SCEN-*  场景 (触发条件 / 主路径 / 异常路径 / 约束)
-      - STORY-* 用户故事 (作为...我想...以便..., 关联 persona, 优先级, 关联 ACC)
+      - SCEN-*  场景 (触发 / 主路径步骤 / 期望结果 / **PlantUML 泳道图**)
+      - STORY-* 用户故事 (作为...我想...以便..., 关联 persona, 优先级, 关联 SCEN 与 ACC)
 
       字段三档:
-      - core     : 主路径场景、用户故事、优先级、关联 ACC
+      - core     : 主路径场景、swimlane-diagram、用户故事、优先级、关联 ACC
       - extended : 异常路径场景、关联 persona、关联 SCEN
-      - full     : 跨场景关联、用户旅程图、调研引用
+      - full     : 跨场景关联 (related-scenarios)
+
+      swimlane-diagram (PlantUML):
+      - 每条 SCEN-* 必填，`|角色|` 泳道语法，步骤与 main-flow 一致。
+      - trace downstream 指向 product-design.mdx 的 DESIGN-*（原型覆盖同场景）。
 
       禁止:
       - 在本文写功能规则 (那是 requirements.md)。
       - 写"作为系统..." (必须是用户视角,系统视角归 requirements.md)。
       - 一个 story 包多个能力 (一个 story 只描述一件用户能感知的事)。
+      - 在本文放 HTML 原型路径 (prototype 字段只在 product-design.mdx)。
     requires:
       - vision
 
@@ -102,6 +116,7 @@ artifacts:
     generates: requirements.mdx
     description: 系统功能需求总表 (功能 / 算法 / 安全 / 文档)
     template: requirements.mdx
+    entitySchema: entities/requirements.yaml
     changeTypes: { xs: skip, s: required, tech: skip, m: required, l: required }
     instruction: |
       编写 requirements.md。本文是系统应做哪些事的唯一事实源。
@@ -140,6 +155,7 @@ artifacts:
     generates: nfr.mdx
     description: 非功能需求 (Performance/Availability/Security/Observability/Compatibility/I18N/A11Y)
     template: nfr.mdx
+    entitySchema: entities/nfr.yaml
     changeTypes: { xs: skip, s: conditional, tech: skip, m: required, l: required }
     conditionalWhen:
       s: 本次改动改变性能 / 可用性 / 安全 / 兼容性目标值
@@ -190,6 +206,7 @@ artifacts:
     generates: acceptance.mdx
     description: 下游 spec / test 唯一信任的验收门禁
     template: acceptance.mdx
+    entitySchema: entities/acceptance.yaml
     changeTypes: { xs: skip, s: required, tech: conditional, m: required, l: required }
     conditionalWhen:
       tech: 本次改动影响外部可观测行为(性能数字 / API 行为 / 用户可感知错误码)
@@ -232,26 +249,28 @@ artifacts:
   # ──────────────────────────────────────────────────────────────────────
   - id: product-design
     generates: product-design.mdx
-    description: 产品层设计约束 (原型 / 信息架构 / 交互逻辑 / 集成点 / 已知约束)
+    description: 可交互原型与设计约束 (HTML 原型 / IA / 交互 / 集成 / 约束)
     template: product-design.mdx
+    entitySchema: entities/product-design.yaml
     changeTypes: { xs: skip, s: skip, tech: skip, m: optional, l: required }
     instruction: |
-      编写 product-design.md。本文是产品给工程的设计约束,不是技术架构。
-      技术架构归 arch-driven 的 architecture.md。本文只装产品层面的"必须如此"。
+      编写 product-design.md。本文承载 PD 包的**可交互原型**与设计约束,不是 PRD 叙事,也不是技术架构。
+      PRD 叙事 (含泳道流程) 在 stories.mdx；技术架构在 arch-driven 的 architecture.mdx。
 
       章节:
-      - DESIGN-*   原型 (Figma / Sketch / 截图 / 流程图链接)
-      - IA-*       信息架构 (页面层级 / 导航树 / 菜单结构 / 内容分类)
-      - INTERACT-* 交互逻辑 (loading / 空态 / 错误态 / 未登录态 / 操作反馈)
-      - INTEG-*    集成点 (产品视角的集成,例: 必须打通企业微信扫码登录)
-      - CONSTR-*   已知技术约束 (例: 必须本地化部署 / 必须兼容旧系统 X)
+      - DESIGN-*   HTML 原型 (prototype 相对路径 + 覆盖页面 + 字段变更表)
+      - IA-*       信息架构 (页面层级 / 导航 / mermaid 站点地图)
+      - INTERACT-* 交互逻辑 (loading / 空态 / 错误态 / 状态机 mermaid)
+      - INTEG-*    集成点 (产品视角,mermaid 时序图可选)
+      - CONSTR-*   已知技术约束
 
       字段三档:
-      - core     : 关键交互 (loading / 空 / 错)、原型链接 (至少首屏 + 核心流程)
+      - core     : DESIGN-* 原型路径、关键交互 (loading / 空 / 错)
       - extended : 信息架构、已知技术约束、集成点
-      - full     : 跨平台一致性矩阵、操作反馈细则、可访问性交互细则
+      - full     : 跨平台一致性矩阵、操作反馈细则
 
       禁止:
+      - 在本文写跨角色业务泳道流程 (那是 stories.mdx SCEN-*.swimlane-diagram)。
       - 在本文写表结构、API 字段、缓存 key (那是 architecture.md / design.md)。
       - 在本文写视觉风格规范、Design System (跨项目复用,不在 PD 范围)。
       - 把交互逻辑写在 requirements.md 里。
@@ -268,6 +287,7 @@ artifacts:
     generates: risks.mdx
     description: 假设、依赖与风险缓解
     template: risks.mdx
+    entitySchema: entities/risks.yaml
     changeTypes: { xs: skip, s: skip, tech: skip, m: optional, l: required }
     instruction: |
       编写 risks.md。本文记录所有"不确定性",并给出验证 / 缓解方案。
@@ -298,6 +318,7 @@ artifacts:
     generates: rollout.mdx
     description: 上线策略、监控、回滚、客服与文档
     template: rollout.mdx
+    entitySchema: entities/rollout.yaml
     changeTypes: { xs: skip, s: optional, tech: optional, m: required, l: required }
     instruction: |
       编写 rollout.md。本文是产品视角的发布、监控、回滚、运营手册。
@@ -331,6 +352,7 @@ artifacts:
     generates: glossary.mdx
     description: 项目级术语表,消除 AI 同义词歧义
     template: glossary.mdx
+    entitySchema: entities/glossary.yaml
     changeTypes: { xs: skip, s: optional, tech: skip, m: required, l: required }
     instruction: |
       编写 glossary.md。给 AI 和人类提供唯一权威的术语 ground truth。
@@ -357,6 +379,7 @@ artifacts:
     generates: ai-spec.mdx
     description: AI 类需求专属 (问题框架 / 模型需求 / 数据需求 / 评估 / 失败模式与护栏)
     template: ai-spec.mdx
+    entitySchema: entities/ai-spec.yaml
     changeTypes: { xs: skip, s: conditional, tech: skip, m: conditional, l: required }
     conditionalWhen:
       s: 本次改动引入或修改 AI / ML / LLM / RAG / 推荐能力

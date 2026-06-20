@@ -1,0 +1,430 @@
+name: pd-driven
+version: 4
+lane: pd
+laneLabel: 产品
+laneShortLabel: 产品
+laneOrder: 0
+description: |
+  产品设计工作流。完整 PD 需求包 = **PRD 叙事** + **可交互原型**:
+  - PRD: vision / stories / requirements / nfr / acceptance / risks / rollout / glossary / ai-spec
+  - 原型: product-design (HTML 原型 + IA / 交互 / 集成约束)
+  跨角色泳道流程图写在 stories.mdx 的 SCEN-*.swimlane-diagram (PlantUML)。
+  作为 arch-driven、spec-driven-* 5 档变体、test-driven 共四类下游 schema 的共同上游。
+  当前主流程只定义标准制品,不包含外部文档蒸馏。
+  字段级三档可选规则: core (任何项目必填) / extended (中大项目必填) / full (大项目必填)。
+  change-type 分档(docs/agile-tiers.md): xs / s / tech / m / l 决定本 schema 哪些制品启用。
+  约束: docs/agile-tiers.md, docs/requirements-package-principles.md, docs/single-source-of-truth.md, docs/prd-content-reference.md。
+
+# change-type SSoT:
+#   每个 artifact 下的 `changeTypes` 字段是档位启用规则的唯一真相源
+#   (required | conditional | optional | skip)。
+#   docs/agile-tiers.md 的总表为人读叙事,由 schema 聚合生成。
+#
+# 字段级三档可选规则(项目自报,schema 不强制校验):
+#   core      所有项目必填 (任何 AGENTS.md 硬约束相关字段都属 core)
+#   extended  中型 + 大型项目必填,小项目可省
+#   full      仅大型项目必填,中小项目可省
+# 项目规模在每个 change 的根目录 .openspec.yaml 中声明 scale: small | medium | large。
+# change-type 在每个 change 的根目录 .openspec.yaml 中声明 change-type: xs | s | tech | m | l。
+#
+# Entity schema:
+#   每个 artifact 可选 `entitySchema: entities/<artifact>.yaml`（相对本 schema 包根目录）。
+#   定义该制品内 ## ID + ```yaml 实体的字段类型、布局、校验与 UI 展示规则（非实例值）。
+#   格式说明见 entities/_format.yaml；运行时由 openspec-aiko entity-schema validator 与 IDE 消费。
+#
+#   起草任何制品前必须读取 .openspec.yaml 的 change-type 字段,按上述矩阵决定:
+#   - 必填: 直接起草
+#   - 触发: 询问触发条件是否成立,成立才起草,不成立留 SKIPPED-CONDITIONAL
+#   - 选填: 询问主笔人是否需要,不需要留 SKIPPED-OPTIONAL
+#   - 跳过: 不生成,提示用户「档位不匹配,如需该制品请升档」
+
+artifacts:
+  # ──────────────────────────────────────────────────────────────────────
+  # 1. vision.md  产品愿景 (Why + Goals + Personas + Scope + Milestones)
+  # ──────────────────────────────────────────────────────────────────────
+  - id: vision
+    generates: vision.mdx
+    description: 产品愿景与决策上下文 (问题陈述/目标指标/Personas/范围/里程碑)
+    template: vision.mdx
+    entitySchema: entities/vision.yaml
+    changeTypes: { xs: skip, s: skip, tech: skip, m: required, l: required }
+    instruction: |
+      编写 vision.md。本文是"为什么做 + 给谁做 + 做什么范围 + 什么时候发"的唯一事实源。
+      它是整个 PD 需求包的根,所有下游 PD 制品引用 VISION-*/GOAL-*/PERSONA-*/SCOPE-*/MILE-* 而不重述。
+
+      章节(按本顺序):
+      - VISION-* 问题陈述 (现状 / 痛点 / 证据 / 影响范围 / 时机 / 不做的代价)
+      - GOAL-*   目标与成功指标 (北极星 / KPI / Guardrail / 测量窗 / 失败标准)
+      - PERSONA-* 目标用户 (主 / 次 / 反 persona)
+      - SCOPE-*  范围 (In-Scope / Out-of-Scope / Won't Do)
+      - MILE-*   业务里程碑
+
+      字段三档:
+      - core     : 现状陈述、痛点、业务目标、北极星指标、主 persona、In-Scope、Out-of-Scope
+      - extended : 定量证据、KPI、Guardrail、Won't Do、次 persona、业务里程碑
+      - full     : 失败标准、反 persona、changelog、关联调研 / 原型链接、风险缓冲
+
+      禁止:
+      - 在本文写功能能力 (那是 requirements.md)。
+      - 在本文写非功能数字 (那是 nfr.md)。
+      - 在本文写 AI 模型方案 (那是 ai-spec.md)。
+      - 把指标只写成形容词 ("提升体验") 而无数据源、基线、目标值、时间窗。
+
+      ID 规范:
+      - VISION-* / GOAL-* / PERSONA-* / SCOPE-* / MILE-* 三位数序号。
+      - 一经 approved 不可重命名。
+    requires: []
+
+  # ──────────────────────────────────────────────────────────────────────
+  # 2. stories.md  用户场景与用户故事
+  # ──────────────────────────────────────────────────────────────────────
+  - id: stories
+    generates: stories.mdx
+    description: 用户视角的场景与故事 (PRD 第 5/6 章)
+    template: stories.mdx
+    entitySchema: entities/stories.yaml
+    changeTypes: { xs: skip, s: skip, tech: skip, m: required, l: required }
+    instruction: |
+      编写 stories.md。本文是 PRD 叙事核心：用户场景、用户故事与**跨角色泳道流程**。
+      可交互 HTML 原型见 product-design.mdx，不在本文放置。
+
+      章节:
+      - SCEN-*  场景 (触发 / 主路径步骤 / 期望结果 / **PlantUML 泳道图**)
+      - STORY-* 用户故事 (作为...我想...以便..., 关联 persona, 优先级, 关联 SCEN 与 ACC)
+
+      字段三档:
+      - core     : 主路径场景、swimlane-diagram、用户故事、优先级、关联 ACC
+      - extended : 异常路径场景、关联 persona、关联 SCEN
+      - full     : 跨场景关联 (related-scenarios)
+
+      swimlane-diagram (PlantUML):
+      - 每条 SCEN-* 必填，`|角色|` 泳道语法，步骤与 main-flow 一致。
+      - trace downstream 指向 product-design.mdx 的 DESIGN-*（原型覆盖同场景）。
+
+      禁止:
+      - 在本文写功能规则 (那是 requirements.md)。
+      - 写"作为系统..." (必须是用户视角,系统视角归 requirements.md)。
+      - 一个 story 包多个能力 (一个 story 只描述一件用户能感知的事)。
+      - 在本文放 HTML 原型路径 (prototype 字段只在 product-design.mdx)。
+    requires:
+      - vision
+
+  # ──────────────────────────────────────────────────────────────────────
+  # 3. requirements.md  功能需求总表
+  # ──────────────────────────────────────────────────────────────────────
+  - id: requirements
+    generates: requirements.mdx
+    description: 系统功能需求总表 (功能 / 算法 / 安全 / 文档)
+    template: requirements.mdx
+    entitySchema: entities/requirements.yaml
+    changeTypes: { xs: skip, s: required, tech: skip, m: required, l: required }
+    instruction: |
+      编写 requirements.md。本文是系统应做哪些事的唯一事实源。
+      AI 模型方案、训练数据、评估指标写到 ai-spec.md,不在本文展开。
+
+      原则:
+      - 只写需求目标和边界,不写架构选型、实现细节、测试步骤。
+      - 每条需求必须含稳定 REQ-* ID、owner、status、priority、acceptance、Non-Goals。
+      - AI 类需求必填 AI-Boundary,声明允许/禁止/降级,详细方案在 ai-spec.md。
+      - 每条 REQ 至少关联一条 ACC-* (在 acceptance.md 定义)。
+
+      字段三档:
+      - core     : REQ-* ID、标题、类别、优先级、状态、owner、关联 ACC、Non-Goals、业务规则
+      - extended : 关联 STORY、关联 SCEN、边界条件、AI-Boundary 详细字段
+      - full     : 权限可见性矩阵、跨需求依赖图、关联 ADR
+
+      ID 规范:
+      - REQ-FN-<模块>-<序号>  功能需求
+      - REQ-ALG-<模块>-<序号> 算法需求 (与 ai-spec.md 中 MODEL-*/EVAL-* 通过 trace 关联)
+      - REQ-SEC-<模块>-<序号> 安全需求
+      - REQ-DOC-<模块>-<序号> 文档需求
+      - 非功能放 nfr.md,使用 REQ-NFR-*。
+      - 一经 approved 不可重命名。
+
+      禁止:
+      - 在本文写完整 GIVEN/WHEN/THEN 行为契约 (那是 specs/**/*.md)。
+      - 在本文写技术选型、UI 文案、表结构。
+      - 把同一需求拆到多个 schema 重复声明。
+    requires:
+      - stories
+
+  # ──────────────────────────────────────────────────────────────────────
+  # 4. nfr.md  非功能需求
+  # ──────────────────────────────────────────────────────────────────────
+  - id: nfr
+    generates: nfr.mdx
+    description: 非功能需求 (Performance/Availability/Security/Observability/Compatibility/I18N/A11Y)
+    template: nfr.mdx
+    entitySchema: entities/nfr.yaml
+    changeTypes: { xs: skip, s: conditional, tech: skip, m: required, l: required }
+    conditionalWhen:
+      s: 本次改动改变性能 / 可用性 / 安全 / 兼容性目标值
+    instruction: |
+      编写 nfr.md。按 7 大类组织非功能需求,每条对应 REQ-NFR-<CATEGORY>-* ID。
+
+      change-type 适配:
+      - xs: 跳过本制品(极小变更不应改 NFR;若必须改则升档)。
+      - s:  仅当本次 change 改变性能 / 可用性 / 安全 / 兼容性目标值时才创建。
+            不改 NFR 数字的 s 档 change,本制品留 SKIPPED-CONDITIONAL。
+      - tech: 跳过本制品(目标值由对应 PD-M/L change 维护)。
+      - m / l: 必填,完整 7 大类。
+
+      原则:
+      - 每条 NFR 必填 metric/target/unit/measurement/dataset/baseline 五字段 (P5)。
+      - 必填 acceptance,指向 acceptance.md 中对应 ACC-*。
+      - 安全类必须显式声明"不调用公网 LLM/API/SaaS"等硬约束 (AGENTS.md §Hard Constraints)。
+      - 性能类必须引用 AGENTS.md §Performance Budgets 或项目级硬约束的具体数字。
+
+      7 大类:
+      - PERF    Performance      性能 (延迟 / 吞吐 / 并发 / 资源占用)
+      - AVAIL   Availability     可用性 (SLA / 降级 / 灾备 / 容错)
+      - SEC     Security         安全 (认证 / 授权 / 加密 / 合规 / 隐私)
+      - OBS     Observability    可观测 (监控 / 日志 / 告警 / trace / 审计)
+      - COMPAT  Compatibility    兼容 (浏览器 / 设备 / OS / 第三方版本 / 向后)
+      - I18N    Internationalization 国际化 (语言 / 时区 / 币种 / 编码)
+      - A11Y    Accessibility    可访问性 (键盘 / 读屏 / 对比度 / 字号)
+
+      字段三档:
+      - core     : PERF / AVAIL / SEC / OBS 全部 + COMPAT 必填项
+      - extended : COMPAT 完整 + 跨平台一致性
+      - full     : I18N + A11Y 两大类
+
+      ID 规范:
+      - REQ-NFR-PERF-* / REQ-NFR-AVAIL-* / REQ-NFR-SEC-* / REQ-NFR-OBS-*
+      - REQ-NFR-COMPAT-* / REQ-NFR-I18N-* / REQ-NFR-A11Y-*。
+
+      禁止:
+      - 在本文写架构实现策略 (那是 quality-attributes.md)。
+      - 把目标值复制到 architecture.md 或 design.md。
+    requires:
+      - requirements
+
+  # ──────────────────────────────────────────────────────────────────────
+  # 5. acceptance.md  验收门禁
+  # ──────────────────────────────────────────────────────────────────────
+  - id: acceptance
+    generates: acceptance.mdx
+    description: 下游 spec / test 唯一信任的验收门禁
+    template: acceptance.mdx
+    entitySchema: entities/acceptance.yaml
+    changeTypes: { xs: skip, s: required, tech: conditional, m: required, l: required }
+    conditionalWhen:
+      tech: 本次改动影响外部可观测行为(性能数字 / API 行为 / 用户可感知错误码)
+    instruction: |
+      编写 acceptance.md。本文是需求包中下游唯一信任的门禁 (P2)。
+      spec/test-cases/test-evidence 必须引用本文 ACC-* ID,不得自造验收标准。
+
+      change-type 适配:
+      - xs: 跳过本制品(极小变更不应改外部行为)。
+      - s:  必填(s 档默认要有产品行为契约变化 → 必有验收门禁)。
+      - tech: 仅当本次 change 影响外部可观测行为(性能数字 / API 行为 / 用户可感知错误码)时
+              创建,作为对账门禁。不影响外部行为的 tech 档,本制品留 SKIPPED-CONDITIONAL。
+      - m / l: 必填,完整覆盖。
+
+      原则:
+      - predicate 表达式必须可断言,禁止形容词 (P3)。
+        例: parse_latency_p95_ms <= 5000  /  禁: "解析快"。
+      - performance / accuracy / security 类必含 metric/target/measurement/dataset/baseline 五字段 (P5)。
+      - 每条 ACC 必须 trace 到一个 REQ-* 或 REQ-NFR-*,不允许游离验收。
+      - 每条 ACC 必须给 ≥ 1 条 input/output 示例,作为 AI 的 ground truth。
+
+      字段三档:
+      - core     : ID、关联需求、predicate、五字段 (性能/准确率/安全类)、≥ 1 条样例
+      - extended : 异常路径通过标准、测试数据集详细规范、AI fallback ACC 必填
+      - full     : 多场景组合 ACC、跨需求 ACC
+
+      ID 规范:
+      - ACC-<DOMAIN>-<SUBJECT>,例 ACC-NLP-LATENCY / ACC-NLP-FALLBACK。
+      - 一经 approved 不可重命名。
+
+      与 ai-spec.md 关系:
+      - 上线门禁 ACC 在本文定义。
+      - AI 持续运营门禁 / 类别级阈值在 ai-spec.md EVAL-* 定义。
+    requires:
+      - requirements
+      - nfr
+
+  # ──────────────────────────────────────────────────────────────────────
+  # 6. product-design.md  产品设计约束 (信息架构 / 交互 / 原型)
+  # ──────────────────────────────────────────────────────────────────────
+  - id: product-design
+    generates: product-design.mdx
+    description: 可交互原型与设计约束 (HTML 原型 / IA / 交互 / 集成 / 约束)
+    template: product-design.mdx
+    entitySchema: entities/product-design.yaml
+    changeTypes: { xs: skip, s: skip, tech: skip, m: optional, l: required }
+    instruction: |
+      编写 product-design.md。本文承载 PD 包的**可交互原型**与设计约束,不是 PRD 叙事,也不是技术架构。
+      PRD 叙事 (含泳道流程) 在 stories.mdx；技术架构在 arch-driven 的 architecture.mdx。
+
+      章节:
+      - DESIGN-*   HTML 原型 (prototype 相对路径 + 覆盖页面 + 字段变更表)
+      - IA-*       信息架构 (页面层级 / 导航 / mermaid 站点地图)
+      - INTERACT-* 交互逻辑 (loading / 空态 / 错误态 / 状态机 mermaid)
+      - INTEG-*    集成点 (产品视角,mermaid 时序图可选)
+      - CONSTR-*   已知技术约束
+
+      字段三档:
+      - core     : DESIGN-* 原型路径、关键交互 (loading / 空 / 错)
+      - extended : 信息架构、已知技术约束、集成点
+      - full     : 跨平台一致性矩阵、操作反馈细则
+
+      禁止:
+      - 在本文写跨角色业务泳道流程 (那是 stories.mdx SCEN-*.swimlane-diagram)。
+      - 在本文写表结构、API 字段、缓存 key (那是 architecture.md / design.md)。
+      - 在本文写视觉风格规范、Design System (跨项目复用,不在 PD 范围)。
+      - 把交互逻辑写在 requirements.md 里。
+
+      ID 规范:
+      - DESIGN-* / IA-* / INTERACT-* / INTEG-* / CONSTR-* 三位数序号。
+    requires:
+      - requirements
+
+  # ──────────────────────────────────────────────────────────────────────
+  # 7. risks.md  假设、依赖与风险
+  # ──────────────────────────────────────────────────────────────────────
+  - id: risks
+    generates: risks.mdx
+    description: 假设、依赖与风险缓解
+    template: risks.mdx
+    entitySchema: entities/risks.yaml
+    changeTypes: { xs: skip, s: skip, tech: skip, m: optional, l: required }
+    instruction: |
+      编写 risks.md。本文记录所有"不确定性",并给出验证 / 缓解方案。
+
+      章节:
+      - ASSUM-* 业务 / 技术假设 (含验证计划、假设不成立时的影响)
+      - DEP-*   依赖 (上游团队、第三方 API、模型、数据源、组织依赖)
+      - RISK-*  风险 (按 Marty Cagan 4 类: 价值 / 可用性 / 可行性 / 商业可行性)
+
+      RISK-* 字段:
+      - 类别 / 概率 / 影响 / 触发指标 / 缓解措施 / 负责人 / Plan B / 时间窗
+
+      字段三档:
+      - core     : ASSUM-* 基本字段、DEP-* 关键依赖、RISK-* 描述与缓解
+      - extended : ASSUM-* 验证计划、DEP-* 时间点与替代方案、RISK-* 4 类完整覆盖、Plan B
+      - full     : 风险触发指标 + 风险时间窗、依赖热力图、风险预算
+
+      禁止:
+      - 把"工程实施风险"重复写到 proposal.md。本文是产品视角风险。
+      - 把"目标延期"作为唯一风险 (要覆盖 4 类)。
+    requires:
+      - requirements
+
+  # ──────────────────────────────────────────────────────────────────────
+  # 8. rollout.md  上线与运营
+  # ──────────────────────────────────────────────────────────────────────
+  - id: rollout
+    generates: rollout.mdx
+    description: 上线策略、监控、回滚、客服与文档
+    template: rollout.mdx
+    entitySchema: entities/rollout.yaml
+    changeTypes: { xs: skip, s: optional, tech: optional, m: required, l: required }
+    instruction: |
+      编写 rollout.md。本文是产品视角的发布、监控、回滚、运营手册。
+
+      章节:
+      - ROLL-*    灰度策略 (按比例 / 地域 / 用户群 / 设备)
+      - METRIC-*  监控埋点 (事件清单 / 字段定义 / 采样率)
+      - ALERT-*   告警门槛 (指标 / 阈值 / 接收人)
+      - SOP-*     标准操作 (回滚条件 + 步骤、客服培训、工单分类、用户文档)
+
+      字段三档:
+      - core     : 监控埋点最小集、回滚 SOP 可执行步骤
+      - extended : 灰度策略、灰度门禁、告警门槛、客服培训
+      - full     : 工单分类、用户文档与帮助、营销 / 沟通策略
+
+      硬性核心 (任何规模不可省, AGENTS.md):
+      - 回滚步骤必须可执行 (谁拿到 SOP 都能跑)。
+      - 监控埋点必须覆盖核心业务路径 (P99 失败、降级触发率)。
+      - 告警接收人不能为空。
+
+      禁止:
+      - 写工程部署细节 (那是 design.md / tasks.md)。
+      - 写代码级监控实现 (例: 用什么库)。
+    requires:
+      - requirements
+
+  # ──────────────────────────────────────────────────────────────────────
+  # 9. glossary.md  术语表
+  # ──────────────────────────────────────────────────────────────────────
+  - id: glossary
+    generates: glossary.mdx
+    description: 项目级术语表,消除 AI 同义词歧义
+    template: glossary.mdx
+    entitySchema: entities/glossary.yaml
+    changeTypes: { xs: skip, s: optional, tech: skip, m: required, l: required }
+    instruction: |
+      编写 glossary.md。给 AI 和人类提供唯一权威的术语 ground truth。
+
+      原则:
+      - 每个术语唯一 GLOSS-* ID,不可重命名。
+      - 含: 中文术语、英文对照、别名、定义、示例、反例 (不要使用的同义词)、引用。
+      - 中文术语统一 UTF-8 NFC (AGENTS.md §Hard Constraints)。
+      - 新增术语必须 产品 + 架构 双 review 后才能 approved。
+
+      字段三档:
+      - core     : 中文 + 英文 + 别名 + 定义 + 示例 + 反例
+      - extended : 编码 + owner + 关联领域
+      - full     : 状态机术语、跨系统映射表
+
+      ID 规范:
+      - GLOSS-* 三位数序号,例 GLOSS-001 / GLOSS-002。
+    requires: []
+
+  # ──────────────────────────────────────────────────────────────────────
+  # 10. ai-spec.md  AI 专属规约 (问题框架 / 模型 / 数据 / 评估 / 失败模式)
+  # ──────────────────────────────────────────────────────────────────────
+  - id: ai-spec
+    generates: ai-spec.mdx
+    description: AI 类需求专属 (问题框架 / 模型需求 / 数据需求 / 评估 / 失败模式与护栏)
+    template: ai-spec.mdx
+    entitySchema: entities/ai-spec.yaml
+    changeTypes: { xs: skip, s: conditional, tech: skip, m: conditional, l: required }
+    conditionalWhen:
+      s: 本次改动引入或修改 AI / ML / LLM / RAG / 推荐能力
+      m: 产品包含 AI 能力(项目级,而非本次 change 级)
+    instruction: |
+      编写 ai-spec.md。仅当产品包含 AI / ML / LLM / RAG / 推荐能力时必填。
+      本文是 AI 类需求的产品视角规约,不写技术选型 (那是 adr.md) 与代码实现 (那是 design.md)。
+
+      change-type 适配:
+      - xs / tech: 跳过本制品(纯工程变更不应改 AI 产品规约)。
+      - s:  仅当本次 change 引入或修改 AI / ML / LLM / RAG / 推荐能力时创建。
+            不涉及 AI 的 s 档 change,本制品留 SKIPPED-CONDITIONAL。
+      - m:  仅当产品包含 AI 能力时必填(项目级,而非本次 change 级)。
+            非 AI 项目可永久留 SKIPPED-CONDITIONAL。
+      - l:  AI 项目必填。AGENTS.md 硬约束散布到 GUARD-* / DATA-* / MODEL-*。
+
+      章节:
+      - AI-FRAME-* 问题框架 (为什么用 AI / 产出类型 / 输入模态 / 决策权重 / 可替代性)
+      - MODEL-*    模型需求 (任务定义 / I/O schema / 延迟预算 / 吞吐预算 / 候选方案 / 边界)
+      - DATA-*     数据需求 (训练集 / 评估集 / 隔离规则 / 质量门禁 / 隐私 / pipeline)
+      - EVAL-*     评估标准 (上线门禁 / 持续评估 / 回归阈值 / 类别级最低阈值)
+      - GUARD-*    失败模式与护栏 (失败枚举 / 置信度三档 / Fallback 链路 / HITL / 用户告知)
+
+      硬性核心 (任何规模不可省, AGENTS.md §Hard Constraints):
+      - 必须有可测试的非 AI / 手动 fallback (与 ACC-*-FALLBACK 一一对应)。
+      - 不调用公网 LLM/API/SaaS。
+      - 训练集与评估集严格隔离。
+      - 数据合规与隐私必须显式声明。
+
+      字段三档:
+      - core     : 问题框架、I/O schema、延迟预算、上线门禁指标、失败模式枚举、置信度三档、Fallback 链路、数据合规
+      - extended : 候选模型方案、训练 / RAG / Prompt 边界、数据质量门禁、持续评估、HITL、用户告知
+      - full     : 类别级最低阈值、审计与可解释性、跨模型对比矩阵
+
+      ID 规范:
+      - AI-FRAME-* / MODEL-* / DATA-* / EVAL-* / GUARD-* 三位数序号。
+
+      与其它制品关系:
+      - AI 类功能需求 ID (REQ-ALG-* / REQ-FN-* 带 AI-Boundary) 在 requirements.md 定义。
+      - 上线门禁 ACC-* 在 acceptance.md 定义。
+      - 本文展开"为什么用 AI / 怎么用 / 怎么评 / 怎么兜底"的完整产品视角规约。
+
+      禁止:
+      - 在本文指定具体模型品牌或版本 (Qwen / Dify 等放 adr.md)。
+      - 在本文写 Prompt 工程的具体话术 (放工程 design.md)。
+    requires:
+      - requirements
+      - acceptance

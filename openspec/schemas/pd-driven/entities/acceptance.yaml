@@ -1,0 +1,156 @@
+artifact: acceptance
+version: 1
+description: acceptance.mdx 内 ACC-* 验收门禁实体字段定义
+
+layouts:
+  index:
+    kind: table
+    columns:
+      - key: id
+        label: ID
+      - key: requirements
+        label: 关联需求
+      - key: type
+        label: 类型
+      - key: expr
+        label: 表达式
+      - key: measurement
+        label: 测量方式
+      - key: status
+        label: 状态
+
+entityTypes:
+  ACC:
+    label: 验收门禁
+    idPattern: '^ACC-[A-Z0-9_-]+$'
+    idGenerator:
+      kind: template
+      template: 'ACC-{domain}-{subject}'
+    detailLayout:
+      sections:
+        - title: 元数据
+          fields: [id, status, type, owner]
+        - title: 验收表达式
+          fields: [expr, metric, target, unit, measurement, dataset, baseline]
+        - title: 关联
+          fields: [requirements, related-eval]
+        - title: 异常与降级
+          fields: [error-path-criteria, fallback-conditions, expected-behavior]
+        - title: 追溯
+          fields: [trace]
+
+fields:
+  id:
+    role: metadata
+    type: entity-id
+    label: ID
+    readonly: true
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved, deprecated]
+    default: draft
+    layout: badge
+    tier: core
+  type:
+    role: metadata
+    type: enum
+    label: 类型
+    values: [functional, performance, accuracy, security, fallback]
+    layout: badge
+    tier: core
+  owner:
+    role: system
+    type: string
+    label: Owner
+    layout: readonly
+    tier: core
+  requirements:
+    role: body
+    type: entity-ref-list
+    label: 关联需求
+    refPrefixes: [REQ-FN, REQ-ALG, REQ-SEC, REQ-DOC, REQ-NFR]
+    tier: core
+  expr:
+    role: body
+    type: predicate
+    label: 表达式
+    layout: code-block
+    tier: core
+  metric:
+    role: body
+    type: string
+    label: 指标
+    layout: row
+    tier: core
+  target:
+    role: body
+    type: string
+    label: 目标
+    layout: row
+    tier: core
+  unit:
+    role: body
+    type: string
+    label: 单位
+    layout: row
+    tier: core
+  measurement:
+    role: body
+    type: string
+    label: 测量方式
+    layout: row
+    tier: core
+  dataset:
+    role: body
+    type: string
+    label: 数据集
+    layout: row
+    tier: core
+  baseline:
+    role: body
+    type: string
+    label: 基线
+    layout: row
+    tier: core
+  description:
+    role: body
+    type: markdown
+    label: 说明
+    layout: block
+    inline: true
+    tier: extended
+  error-path-criteria:
+    role: body
+    type: object-list
+    label: 异常路径通过标准
+    layout: table
+    tier: extended
+    itemFields:
+      condition: { type: string, label: 条件 }
+      expected: { type: string, label: 期望行为 }
+  fallback-conditions:
+    role: body
+    type: string-list
+    label: 降级触发条件
+    layout: list
+    tier: extended
+  expected-behavior:
+    role: body
+    type: string-list
+    label: 期望行为
+    layout: list
+    tier: extended
+  related-eval:
+    role: body
+    type: entity-ref-list
+    label: 关联评估
+    refPrefixes: [EVAL]
+    tier: extended
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core

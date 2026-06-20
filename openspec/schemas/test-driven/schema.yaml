@@ -14,12 +14,16 @@ description: |
 # change-type SSoT:
 #   每个 artifact 下的 `changeTypes` 字段是档位启用规则的唯一真相源。
 #   AI 起草前先读 .openspec.yaml 的 change-type,再查 artifact.changeTypes。
+#
+# Entity schema:
+#   每个 artifact 可选 `entitySchema: entities/<artifact>.yaml`。
 
 artifacts:
   - id: test-cases
     generates: test-cases.mdx
     description: 测试用例总表 (每条 trace 到 ACC-* 或 spec scenario)
     template: test-cases.mdx
+    entitySchema: entities/test-cases.yaml
     changeTypes: { xs: optional, s: required, tech: required, m: required, l: required }
     instruction: |
       编写 test-cases.md。本文是测试设计层 SSoT。
@@ -59,6 +63,7 @@ artifacts:
     generates: test-evidence.mdx
     description: 测试证据总账 (每条 ACC-* 的实测值与通过状态)
     template: test-evidence.mdx
+    entitySchema: entities/test-evidence.yaml
     changeTypes: { xs: skip, s: optional, tech: optional, m: required, l: required }
     instruction: |
       编写 test-evidence.md。本文是验收门禁的实测对账表,归档时是"系统已达标"的证据。

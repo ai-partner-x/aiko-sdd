@@ -1,0 +1,78 @@
+schema: spec-driven
+
+aiko:
+  enabled: true
+  archive:
+    requireReview: false
+    groupByNaming: true
+    merge:
+      - source: specs
+        target: capabilities
+        strategy: delta
+      - source: architecture
+        target: architecture
+        strategy: append
+        matchBy: id
+      - source: requirements
+        target: requirements
+        strategy: append
+        matchBy: id
+      - source: test-baseline
+        target: test-baseline
+        strategy: append
+        matchBy: id
+  status:
+    source: local
+    endpoint: null
+    syncOnArchive: false
+  bundle:
+    referenceTemplates: {}
+  project:
+    defaultGitPath: saas-trunk
+  workflowProfiles:
+    new-feature-s:
+      tier: s
+      packages: [pd, test, dev]
+      bundle: at-dor
+      sections: [impl, tdd, e2e-gen, e2e-run, evidence]
+      tests: [unit, change-e2e, integration, release]
+      gates: [validate, pipeline, ci-e2e]
+      ready-at: merge-to-main
+      archive: group
+    defect-xs:
+      tier: xs
+      packages: [dev]
+      sections: [impl, tdd]
+      tests: [unit]
+      gates: [validate]
+    docs-chore:
+      packages: []
+      gates: [hook-local]
+    refactor-tech:
+      tier: tech
+      packages: [arch, dev]
+      sections: [impl, tdd]
+      tests: [unit]
+      gates: [validate]
+      pipeline: optional
+    strategy-l:
+      tier: l
+      packages: [pd, arch, test, dev]
+      bundle: at-dor
+      sections: [impl, tdd, e2e-gen, e2e-run, evidence]
+      tests: [unit, change-e2e, integration, release]
+      gates: [validate, pipeline, ci-e2e]
+      ready-at: merge-to-main
+      archive: group
+  gitPaths:
+    saas-trunk:
+      stages: [feature, main]
+      merges:
+        feature→main: [validate, pipeline, change-e2e, integration, ci-e2e, archive-group]
+  demos: {}
+
+context: |
+  本项目使用 Aiko OpenSpec（spec-driven + PD/Arch/Test/Dev 四角色）。
+  schemas / pipeline 标准在 OpenSpec CLI 包内；项目仅保留 config、changes、specs、examples。
+  新建 capability 前先 openspec new change；实施前 openspec aiko validate。
+  安装 aiko-openspec plugin 获取 AI 起草 skills。

@@ -1,0 +1,18 @@
+{
+	"folders": [
+		{
+			"path": "../../AI engineering development/AI软件开发平台"
+		},
+		{
+			"path": "../../../../../../Downloads/agentscope-java-1.1.0-RC1"
+		},
+		{
+			"path": ".."
+		}
+	],
+	"settings": {
+		"java.compile.nullAnalysis.mode": "automatic",
+		"java.configuration.updateBuildConfiguration": "interactive",
+		"liveServer.settings.multiRootWorkspaceName": "aiko-sdd"
+	}
+}

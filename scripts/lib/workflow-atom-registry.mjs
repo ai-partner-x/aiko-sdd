@@ -16,16 +16,32 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { pathToFileURL } from 'node:url';
 
-const __registryDir = path.dirname(fileURLToPath(import.meta.url));
-const requireYaml = createRequire(
-  path.join(__registryDir, '../../tools/openspec-aiko/package.json')
-);
-const { parse: parseYaml } = requireYaml('yaml');
+import {
+  resolveOpenspecPackageRoot,
+  resolveSchemasRoot,
+  resolveWorkflowVocabularyPath,
+} from './aiko-paths.mjs';
 
-const VOCABULARY_PATH = 'openspec/workflow-vocabulary.yaml';
-const SCHEMAS_DIR = 'openspec/schemas';
-const DIST_PIPELINE = 'tools/openspec-aiko/dist/aiko/pipeline-state.js';
-const DIST_FEATURE_BUNDLE = 'tools/openspec-aiko/dist/aiko/feature-bundle.js';
+const __registryDir = path.dirname(fileURLToPath(import.meta.url));
+
+function yamlRequireFor(projectRoot) {
+  const pkg =
+    resolveOpenspecPackageRoot(projectRoot) ??
+    path.join(projectRoot, 'tools/openspec-aiko');
+  const requireYaml = createRequire(path.join(pkg, 'package.json'));
+  return requireYaml('yaml');
+}
+
+function distPaths(projectRoot) {
+  const pkg = resolveOpenspecPackageRoot(projectRoot);
+  if (!pkg) {
+    return { pipeline: null, bundle: null };
+  }
+  return {
+    pipeline: path.join(pkg, 'dist/aiko/pipeline-state.js'),
+    bundle: path.join(pkg, 'dist/aiko/feature-bundle.js'),
+  };
+}
 
 /**
  * @typedef {object} WorkflowRegistry
@@ -54,25 +70,30 @@ const DIST_FEATURE_BUNDLE = 'tools/openspec-aiko/dist/aiko/feature-bundle.js';
  */
 export async function loadWorkflowRegistry(projectRoot) {
   const loadWarnings = [];
-  const vocabPath = path.join(projectRoot, VOCABULARY_PATH);
-  if (!fs.existsSync(vocabPath)) {
-    throw new Error(`缺少 ${VOCABULARY_PATH}`);
+  const { parse: parseYaml } = yamlRequireFor(projectRoot);
+  const vocabPath = resolveWorkflowVocabularyPath(projectRoot);
+  if (!vocabPath) {
+    throw new Error(
+      '缺少 workflow-vocabulary（项目 openspec/workflow-vocabulary.yaml 或 CLI runtime/openspec/workflow-vocabulary.yaml）'
+    );
   }
   const vocabulary = parseYaml(fs.readFileSync(vocabPath, 'utf8'));
 
-  const schemasDir = path.join(projectRoot, SCHEMAS_DIR);
-  const { packageRoles, packageRoleToSchema, tiers } = loadFromSchemas(schemasDir);
+  const schemasDir = resolveSchemasRoot(projectRoot);
+  if (!schemasDir) {
+    throw new Error('缺少 schemas（项目 openspec/schemas fork 或 CLI 包内置 schemas）');
+  }
+  const { packageRoles, packageRoleToSchema, tiers } = loadFromSchemas(schemasDir, parseYaml);
   const { entitySchemasByLane, entitySchemaArtifactCount, entitySchemaErrors } =
-    loadEntitySchemaCatalog(schemasDir);
+    loadEntitySchemaCatalog(schemasDir, parseYaml);
 
   let pipelineNodes = [];
   let profileRolesByTier = {};
 
-  const pipelineDist = path.join(projectRoot, DIST_PIPELINE);
-  const bundleDist = path.join(projectRoot, DIST_FEATURE_BUNDLE);
-  if (!fs.existsSync(pipelineDist) || !fs.existsSync(bundleDist)) {
+  const { pipeline: pipelineDist, bundle: bundleDist } = distPaths(projectRoot);
+  if (!pipelineDist || !bundleDist || !fs.existsSync(pipelineDist) || !fs.existsSync(bundleDist)) {
     loadWarnings.push(
-      'openspec-aiko 未编译：无法加载 PIPELINE_NODE_ORDER / PROFILE_ROLES_BY_TIER。请先 ./scripts/bootstrap-openspec.sh'
+      'openspec-aiko 未编译：无法加载 PIPELINE_NODE_ORDER / PROFILE_ROLES_BY_TIER。请先 npm run build 或 ./scripts/bootstrap-openspec.sh'
     );
     pipelineNodes = inferPipelineNodesFromVocabulary(vocabulary.sections ?? {});
   } else {
@@ -107,8 +128,9 @@ export async function loadWorkflowRegistry(projectRoot) {
 
 /**
  * @param {string} schemasDir
+ * @param {(input: string) => unknown} parseYaml
  */
-function loadFromSchemas(schemasDir) {
+function loadFromSchemas(schemasDir, parseYaml) {
   /** @type {string[]} */
   const packageRoles = [];
   /** @type {Record<string, string>} */
@@ -150,13 +172,14 @@ function loadFromSchemas(schemasDir) {
  * 从 schema.yaml 的 entitySchema 指针加载 Entity Schema 目录（不重复定义 19 制品清单）。
  *
  * @param {string} schemasDir
+ * @param {(input: string) => unknown} parseYaml
  * @returns {{
  *   entitySchemasByLane: Record<string, Record<string, { path: string, entityTypes: string[] }>>,
  *   entitySchemaArtifactCount: number,
  *   entitySchemaErrors: string[]
  * }}
  */
-function loadEntitySchemaCatalog(schemasDir) {
+function loadEntitySchemaCatalog(schemasDir, parseYaml) {
   /** @type {Record<string, Record<string, { path: string, entityTypes: string[] }>>} */
   const entitySchemasByLane = {};
   /** @type {string[]} */

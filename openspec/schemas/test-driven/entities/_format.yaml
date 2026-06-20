@@ -1,0 +1,9 @@
+# Entity Schema 格式说明（与 pd-driven/entities/_format.yaml 一致）
+#
+# 顶层：artifact / version / layouts / entityTypes / fields
+# 字段 role：metadata | body | system
+# 字段 type：entity-id | enum | string | markdown | predicate | string-list |
+#            entity-ref | entity-ref-list | object | object-list | number |
+#            plantuml | mermaid | prototype | table
+# 字段 layout：row | block | list | code-block | table | badge | readonly |
+#             diagram-block | iframe

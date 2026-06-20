@@ -9,11 +9,17 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+import { resolveOpenspecPackageRoot } from './aiko-paths.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const requireYaml = createRequire(
-  path.join(__dirname, '../../tools/openspec-aiko/package.json')
-);
-const { parse: parseYaml } = requireYaml('yaml');
+
+function yamlRequireFor(projectRoot) {
+  const pkg =
+    resolveOpenspecPackageRoot(projectRoot) ??
+    path.join(projectRoot, 'tools/openspec-aiko');
+  const requireYaml = createRequire(path.join(pkg, 'package.json'));
+  return requireYaml('yaml');
+}
 
 /**
  * @param {string} projectRoot
@@ -22,6 +28,7 @@ const { parse: parseYaml } = requireYaml('yaml');
 export function loadDemosFromConfig(projectRoot) {
   const configPath = path.join(projectRoot, 'openspec/config.yaml');
   if (!fs.existsSync(configPath)) return {};
+  const { parse: parseYaml } = yamlRequireFor(projectRoot);
   const raw = parseYaml(fs.readFileSync(configPath, 'utf8'));
   return raw?.aiko?.demos ?? {};
 }

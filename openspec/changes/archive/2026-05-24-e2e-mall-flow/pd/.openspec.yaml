@@ -1,0 +1,10 @@
+schema: pd-driven
+created: 2026-05-24
+change-type: s
+scale: small
+summary: 商城端到端生命周期示例 — 登录/选品/下单/支付（PD 包）
+references: []
+status: archived
+status-source: local
+group: e2e-mall-flow
+workflowProfile: new-feature-s

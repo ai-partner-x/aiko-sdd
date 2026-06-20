@@ -1,0 +1,7 @@
+{
+  "name": "aiko-openspec",
+  "description": "Aiko OpenSpec skills and hooks for Codex",
+  "version": "1.0.0",
+  "skills": "./skills/",
+  "commands": "./commands/"
+}

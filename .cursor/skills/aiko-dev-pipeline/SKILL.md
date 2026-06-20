@@ -35,7 +35,7 @@ DoR   §1     §2      §3         §4         §5      可归档
 
 ```bash
 ./scripts/pipeline/init-pipeline.sh --change <feature> --demo <demo-dir-name>
-# 例: --demo shop-checkout-demo  → 自动映射 scripts/ci/shop-checkout-e2e.sh
+# 例: --demo shop-checkout-demo  → 读取 openspec/config.yaml#aiko.demos 映射 E2E 脚本
 ```
 
 写入：

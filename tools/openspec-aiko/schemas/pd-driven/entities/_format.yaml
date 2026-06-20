@@ -1,0 +1,20 @@
+# Entity Schema 格式说明（机器可读定义见 openspec-aiko entity-schema/types.ts）
+#
+# 职责：定义制品内 ## ID + ```yaml 实体的字段类型、布局、校验与展示规则。
+# 设计目标（检验 / 展示 / 规则消费）见 docs/entity-schema.md §1。
+# 不存储具体字段值；实例值在 change 的 .mdx 正文中。
+#
+# 顶层：
+#   artifact     — 对应 schema.yaml artifacts[].id
+#   version      — entity schema 版本
+#   layouts      — 索引表等制品级布局（可选）
+#   entityTypes  — ID 前缀 → 实体类型
+#   fields       — 字段名 → 类型 / 角色 / 布局 / tier
+#
+# 字段 role：metadata | body | system
+# 字段 type：entity-id | enum | string | markdown | predicate | string-list |
+#            entity-ref | entity-ref-list | object | object-list | number |
+#            plantuml | mermaid | prototype | table
+# 字段 layout：row | block | list | code-block | table | badge | readonly |
+#             diagram-block | iframe
+# 字段 tier：core | extended | full（与 .openspec.yaml scale 联动，validator 可选 enforce）

@@ -1,0 +1,51 @@
+artifact: nfr
+version: 1
+description: nfr.mdx 内 REQ-NFR-* 非功能需求实体
+
+entityTypes:
+  REQ-NFR:
+    label: 非功能需求
+    idPattern: '^REQ-NFR-(PERF|AVAIL|SEC|OBS|COMPAT|I18N|A11Y)-[A-Z0-9_-]+$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, category, owner] }
+        - { title: 说明, fields: [description] }
+        - { title: 指标五字段, fields: [metric, target, unit, measurement, dataset, baseline] }
+        - { title: 关联, fields: [acceptance] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  category:
+    role: metadata
+    type: enum
+    label: 类别
+    values: [PERF, AVAIL, SEC, OBS, COMPAT, I18N, A11Y]
+    layout: badge
+    tier: core
+  owner: { role: system, type: string, label: Owner, layout: readonly, tier: core }
+  description:
+    role: body
+    type: markdown
+    label: 说明
+    layout: block
+    inline: true
+    tier: core
+  metric: { role: body, type: string, label: 指标, layout: row, tier: core }
+  target: { role: body, type: string, label: 目标, layout: row, tier: core }
+  unit: { role: body, type: string, label: 单位, layout: row, tier: core }
+  measurement: { role: body, type: string, label: 测量方式, layout: row, tier: core }
+  dataset: { role: body, type: string, label: 数据集, layout: row, tier: core }
+  baseline: { role: body, type: string, label: 基线, layout: row, tier: core }
+  acceptance:
+    role: body
+    type: entity-ref-list
+    label: 验收
+    refPrefixes: [ACC]
+    tier: core

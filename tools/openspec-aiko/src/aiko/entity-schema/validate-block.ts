@@ -2,6 +2,8 @@
  * 按 entity schema 校验单个 YAML 实体块。
  */
 
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import type { EntityArtifactSchema, FieldDef } from './types.js';
@@ -12,6 +14,16 @@ export interface EntityBlockIssue {
   field?: string;
   message: string;
 }
+
+export interface ValidateEntityBlockOptions {
+  enforceCoreTier?: boolean;
+  /** 项目根；提供时对 prototype 非空值做文件存在性校验 */
+  projectRoot?: string;
+  /** 制品源文件所在目录，用于解析相对路径 */
+  sourceFileDir?: string;
+}
+
+const PROJECT_ROOT_REL_PREFIX = /^(examples|openspec|docs|scripts)\//;
 
 const ENTITY_HEADING_RE = /^#{2,3}\s+([A-Z][\w-]+)\s*[：:]/;
 
@@ -67,7 +79,50 @@ function asString(v: unknown): string | null {
   return null;
 }
 
-function validateFieldValue(fieldKey: string, def: FieldDef, value: unknown): EntityBlockIssue[] {
+function extractPrototypeSrc(value: unknown): string | null {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+    const src = asString((value as Record<string, unknown>).src);
+    if (!src) {
+      return null;
+    }
+    const trimmed = src.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+  return null;
+}
+
+function resolvePrototypePath(rawPath: string, projectRoot: string, sourceFileDir?: string): string {
+  if (path.isAbsolute(rawPath)) {
+    return rawPath;
+  }
+  if (PROJECT_ROOT_REL_PREFIX.test(rawPath)) {
+    return path.resolve(projectRoot, rawPath);
+  }
+  if (sourceFileDir) {
+    return path.resolve(sourceFileDir, rawPath);
+  }
+  return path.resolve(projectRoot, rawPath);
+}
+
+function isAccessiblePrototypeFile(filePath: string): boolean {
+  try {
+    fs.accessSync(filePath, fs.constants.R_OK);
+    return fs.statSync(filePath).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function validateFieldValue(
+  fieldKey: string,
+  def: FieldDef,
+  value: unknown,
+  ctx: ValidateEntityBlockOptions = {}
+): EntityBlockIssue[] {
   const issues: EntityBlockIssue[] = [];
   if (value === undefined || value === null) {
     return issues;
@@ -186,20 +241,40 @@ function validateFieldValue(fieldKey: string, def: FieldDef, value: unknown): En
       break;
     }
     case 'prototype': {
+      const nullable = def.nullable ?? false;
       if (typeof value === 'string') {
         if (!value.trim()) {
-          issues.push({ field: fieldKey, message: `prototype 路径不能为空。` });
+          if (!nullable) {
+            issues.push({ field: fieldKey, message: `prototype 路径不能为空（nullable=false）。` });
+          }
+          break;
         }
-        break;
-      }
-      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+      } else if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
         const src = asString((value as Record<string, unknown>).src);
-        if (!src) {
-          issues.push({ field: fieldKey, message: `prototype 对象必须含 src 路径。` });
+        if (!src || !src.trim()) {
+          issues.push({
+            field: fieldKey,
+            message: nullable
+              ? `prototype 对象含 src 时不得为空字符串。`
+              : `prototype 对象必须含非空 src 路径（nullable=false）。`,
+          });
+          break;
         }
+      } else {
+        issues.push({ field: fieldKey, message: `字段 "${fieldKey}" 应为路径字符串或 { src, height? } 对象。` });
         break;
       }
-      issues.push({ field: fieldKey, message: `字段 "${fieldKey}" 应为路径字符串或 { src, height? } 对象。` });
+
+      const src = extractPrototypeSrc(value);
+      if (src && ctx.projectRoot) {
+        const resolved = resolvePrototypePath(src, ctx.projectRoot, ctx.sourceFileDir);
+        if (!isAccessiblePrototypeFile(resolved)) {
+          issues.push({
+            field: fieldKey,
+            message: `prototype 路径 "${src}" 无法访问（解析为 ${resolved}，文件不存在或不可读）。`,
+          });
+        }
+      }
       break;
     }
     default:
@@ -212,7 +287,7 @@ export function validateEntityYamlBlock(
   entitySchema: EntityArtifactSchema,
   entityId: string,
   data: Record<string, unknown>,
-  opts: { enforceCoreTier?: boolean } = {}
+  opts: ValidateEntityBlockOptions = {}
 ): EntityBlockIssue[] {
   const issues: EntityBlockIssue[] = [];
   const typeKey = resolveEntityTypeKey(entitySchema, entityId);
@@ -232,7 +307,7 @@ export function validateEntityYamlBlock(
       issues.push({ field: fieldKey, message: `未在 entity schema 中定义的字段 "${fieldKey}"。` });
       continue;
     }
-    issues.push(...validateFieldValue(fieldKey, def, rawValue));
+    issues.push(...validateFieldValue(fieldKey, def, rawValue, opts));
   }
 
   if (opts.enforceCoreTier) {

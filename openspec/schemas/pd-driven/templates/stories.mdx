@@ -14,45 +14,67 @@ language: zh-CN
 trace:
   upstream:
     - vision.mdx
-  downstream: []
+  downstream:
+    - product-design.mdx
 ---
 
 # 用户场景与故事：<名称>
 
-本文从**用户视角**描述触发场景与用户故事。`requirements.mdx` 引用 `SCEN-* / STORY-*` 来表达系统应做什么。
+PD 需求包 = **PRD 叙事**（本文及 vision / requirements / nfr / acceptance 等）+ **可交互原型**（见 `product-design.mdx` 的 `DESIGN-*`）。
+
+本文从**用户视角**描述触发场景与用户故事；**跨角色泳道流程**用 PlantUML 写在每条 `SCEN-*` 的 `swimlane-diagram` 字段。`requirements.mdx` 引用 `SCEN-* / STORY-*` 来表达系统应做什么。
 
 ## 索引
 
 | ID | 类型 | 标题 | 关联 persona | 优先级 | 状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| SCEN-001 | scenario | 主路径场景 | PERSONA-001 | — | draft |
+| SCEN-001 | happy-path | 主路径场景 | PERSONA-001 | — | draft |
+| SCEN-002 | error-path | 异常路径场景 | PERSONA-001 | — | draft |
 | STORY-001 | story | 用户故事 1 | PERSONA-001 | P0 | draft |
 
 ---
 
 ## 1. SCEN-* 用户场景
 
+> 每条场景必填 **主路径步骤** + **PlantUML 泳道图**（`|角色|` 语法，与 `main-flow` 步骤一致）。
+
 ### SCEN-001：<场景名称>（主路径）
 
 ```yaml
 id: SCEN-001
 status: draft
-type: happy-path                   # happy-path | error-path | edge-case
-trigger: <用户在做什么 / 什么时间 / 什么设备 / 什么状态>     # [core]
-persona: PERSONA-001                                       # [extended]
-main-flow:                                                 # [core]
+type: happy-path
+trigger: <用户在做什么 / 什么时间 / 什么设备 / 什么状态>
+persona: PERSONA-001
+main-flow:
   - <步骤 1>
   - <步骤 2>
   - <步骤 3>
-expected-outcome: <用户期望结果>                            # [core]
-constraints:                                               # [extended]
+expected-outcome: <用户期望结果>
+swimlane-diagram: |
+  @startuml
+  title <场景名称>
+
+  |<角色 A>|
+  start
+  :<步骤 1>;
+  :<步骤 2>;
+
+  |<角色 B>|
+  :<步骤 3>;
+
+  stop
+  @enduml
+constraints:
   - <网络 / 权限 / 合规 / 性能约束>
-related-scenarios:                                         # [full]
+related-scenarios:
   - SCEN-002
 trace:
   upstream:
     - VISION-001
     - PERSONA-001
+  downstream:
+    - DESIGN-001
 ```
 
 ### SCEN-002：<场景名称>（异常路径）
@@ -60,13 +82,30 @@ trace:
 ```yaml
 id: SCEN-002
 status: draft
-type: error-path                   # [extended] 中大项目必填
+type: error-path
 trigger: <异常触发条件>
 persona: PERSONA-001
 main-flow:
   - <异常步骤 1>
   - <异常步骤 2>
 expected-outcome: <异常情况下的期望结果>
+swimlane-diagram: |
+  @startuml
+  title <异常场景>
+
+  |<角色>|
+  start
+  :<异常步骤>;
+  if (<条件>?) then (是)
+    :<恢复路径>;
+  else (否)
+    :<失败反馈>;
+  endif
+  stop
+  @enduml
+trace:
+  upstream:
+    - SCEN-001
 ```
 
 ---
@@ -78,22 +117,21 @@ expected-outcome: <异常情况下的期望结果>
 ```yaml
 id: STORY-001
 status: draft
-narrative: |                       # [core]
+narrative: |
   作为 <角色>,
   我想 <动作>,
   以便 <价值>。
-priority: P0                       # [core]  P0 | P1 | P2 (或 Must / Should / Could)
-persona: PERSONA-001               # [extended]
-scenarios:                         # [extended]
+priority: P0
+persona: PERSONA-001
+scenarios:
   - SCEN-001
-acceptance:                        # [core] 关联 acceptance.mdx 中的 ACC-*
+acceptance:
   - ACC-<...>
-owner: 产品.<姓名>
 trace:
   upstream:
     - PERSONA-001
     - SCEN-001
-  downstream: []                   # 由 requirements.mdx 中的 REQ-* 引用本 STORY-* 后回填
+  downstream: []
 ```
 
 ### STORY-002：<下一个故事>
@@ -102,21 +140,9 @@ trace:
 
 ---
 
-## 用户旅程图
-
-> [full] 大项目建议绘制完整用户旅程,展示故事之间的衔接关系。
-
-```mermaid
-journey
-  title <用户名称> 的工作旅程
-  section <阶段 1>
-    <步骤>: 5: <角色>
-  section <阶段 2>
-    <步骤>: 3: <角色>
-```
-
 ## 禁止
 
 - 不写"作为系统..."（必须是用户视角，系统视角归 `requirements.mdx`）。
 - 一个 story 只描述**一件用户能感知到的事**，不打包多个能力。
-- 不在本文写业务规则、技术约束、UI 文案。
+- 不在本文写业务规则、技术约束、UI 文案（UI 与 HTML 原型见 `product-design.mdx`）。
+- 不在本文放 HTML 原型 iframe（原型路径只写在 `product-design.mdx` 的 `prototype` 字段）。

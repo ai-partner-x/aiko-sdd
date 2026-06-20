@@ -1,0 +1,43 @@
+schema: spec-driven
+created: 2026-05-24
+change-type: s
+scale: small
+summary: 商城端到端生命周期示例 — 开发包
+references:
+  - type: pd
+    change: e2e-mall-flow-pd
+  - type: test
+    change: e2e-mall-flow-test
+status: archived
+status-source: local
+group: e2e-mall-flow
+workflowProfile: new-feature-s
+aiko:
+  pipeline:
+    node: ready
+    history:
+      - node: impl
+        at: 2026-05-24T04:21:29.171Z
+        by: scripts/pipeline/advance-node.sh
+        gate: scripts/aiko-validate.sh
+        exit: 0
+      - node: tdd
+        at: 2026-05-24T04:26:17.464Z
+        by: scripts/pipeline/advance-node.sh
+      - node: e2e_gen
+        at: 2026-05-24T04:31:19.381Z
+        by: scripts/pipeline/advance-node.sh
+      - node: e2e_run
+        at: 2026-05-24T04:31:54.400Z
+        by: scripts/pipeline/advance-node.sh
+        gate: bash -c cd examples/e2e-mall-flow-demo && python3 -m venv .venv &&
+          .venv/bin/pip install -q -r requirements-dev.txt && export
+          PYTHONPATH=$PWD && .venv/bin/python -m pytest tests/ -q
+        exit: 0
+      - node: evidence
+        at: 2026-05-24T04:38:15.203Z
+        by: scripts/pipeline/advance-node.sh
+      - node: ready
+        at: 2026-05-24T04:38:19.200Z
+        by: scripts/pipeline/advance-node.sh
+    demo: e2e-mall-flow-demo

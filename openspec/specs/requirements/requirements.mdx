@@ -274,3 +274,58 @@ trace:
   upstream:
     - openspec/specs/capabilities/payment/spec.mdx
 ```
+
+## REQ-FN-EMF-001：用户登录
+
+```yaml
+id: REQ-FN-EMF-001
+category: functional
+status: draft
+priority: P0
+owner: 产品.E2E
+acceptance:
+  - ACC-EMF-LOGIN-SUCCESS
+non-goals:
+  - 第三方 OAuth 登录
+  - 密码找回流程
+```
+
+用户使用账号 + 密码完成登录；登录成功后建立会话，未登录不可下单与支付。
+
+---
+
+## REQ-FN-EMF-002：商品浏览与下单
+
+```yaml
+id: REQ-FN-EMF-002
+category: functional
+status: draft
+priority: P0
+owner: 产品.E2E
+acceptance:
+  - ACC-EMF-ORDER-PAID
+non-goals:
+  - 购物车促销与优惠券
+  - 库存预占的复杂调度
+```
+
+已登录用户可浏览商品并选择 SKU 与数量，提交创建订单；订单进入 pending_payment 状态。
+
+---
+
+## REQ-FN-EMF-003：订单支付
+
+```yaml
+id: REQ-FN-EMF-003
+category: functional
+status: draft
+priority: P0
+owner: 产品.E2E
+acceptance:
+  - ACC-EMF-ORDER-PAID
+non-goals:
+  - 接入真实第三方支付渠道
+  - 退款与对账
+```
+
+待支付订单通过 mock-pay 完成支付；支付成功后订单状态推进至 paid，且不可重复支付。

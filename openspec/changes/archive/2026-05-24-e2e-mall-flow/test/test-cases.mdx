@@ -1,0 +1,90 @@
+---
+id: e2e-mall-flow-test
+schema: test-driven
+artifact: test-cases
+version: 1
+status: draft
+owner: 测试.E2E
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/e2e-mall-flow-pd/acceptance.mdx
+---
+
+# 测试用例：商城端到端生命周期
+
+> 仅 trace PD acceptance（ACC-EMF-*）。单点能力测 / 接口字段断言归 dev TDD，不在本包。
+
+## 索引
+
+| ID | automation | type | ACC | 流程摘要 | 优先级 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TC-EMF-API-E2E-001 | api | e2e | ACC-EMF-LOGIN-SUCCESS | 登录成功 → 会话有效 → 未登录访问受保护接口 401 | P0 |
+| TC-EMF-UI-E2E-001 | browser | e2e | ACC-EMF-LOGIN-SUCCESS | /login 输入合法账号 → 进入首页；非法账号 → 错误提示 | P0 |
+| TC-EMF-API-E2E-002 | api | e2e | ACC-EMF-ORDER-PAID | 登录 → 选 SKU 下单 pending → mock-pay 完成 → 订单 paid → 二次支付被拒 | P0 |
+| TC-EMF-UI-E2E-002 | browser | e2e | ACC-EMF-ORDER-PAID | /login → /products 选商品 → /checkout 提交 → /pay 完成 → /orders 看到 paid | P0 |
+
+---
+
+## TC-EMF-API-E2E-001
+
+```yaml
+id: TC-EMF-API-E2E-001
+type: e2e
+automation: api
+priority: P0
+trace:
+  - openspec/changes/e2e-mall-flow-pd/acceptance.mdx#ACC-EMF-LOGIN-SUCCESS
+flow: POST /api/login 合法账号 → 200 + token → GET /api/me 200；POST /api/login 非法账号 → 401；未带 token GET /api/orders → 401
+dataset: emf-login-20-samples
+verification: tests/e2e/api/test_login_session.py::test_login_session_flow
+```
+
+---
+
+## TC-EMF-UI-E2E-001
+
+```yaml
+id: TC-EMF-UI-E2E-001
+type: e2e
+automation: browser
+priority: P0
+trace:
+  - openspec/changes/e2e-mall-flow-pd/acceptance.mdx#ACC-EMF-LOGIN-SUCCESS
+flow: 打开 /login → 输入合法账号密码 → 跳转 /home 且右上角显示用户名；返回 /login 输入错误密码 → 留在 /login 且显示错误提示
+dataset: emf-login-20-samples
+verification: tests/e2e/browser/test_login_session.spec.ts
+```
+
+---
+
+## TC-EMF-API-E2E-002
+
+```yaml
+id: TC-EMF-API-E2E-002
+type: e2e
+automation: api
+priority: P0
+trace:
+  - openspec/changes/e2e-mall-flow-pd/acceptance.mdx#ACC-EMF-ORDER-PAID
+flow: POST /api/login → 获取 token → GET /api/products 选 SKU → POST /api/orders 提交 → 订单 status=pending_payment → POST /api/payments/mock-pay 完成 → GET /api/orders/{id} status=paid → 再次 POST /api/payments/mock-pay 返回 409 拒绝重复支付
+dataset: emf-order-paid-20-samples
+verification: tests/e2e/api/test_order_paid_flow.py::test_order_to_paid_e2e
+```
+
+---
+
+## TC-EMF-UI-E2E-002
+
+```yaml
+id: TC-EMF-UI-E2E-002
+type: e2e
+automation: browser
+priority: P0
+trace:
+  - openspec/changes/e2e-mall-flow-pd/acceptance.mdx#ACC-EMF-ORDER-PAID
+flow: /login 登录 → /products 选商品加入购物车 → /checkout 提交订单看到 pending → /pay 触发 mock-pay 完成 → 跳 /orders/{id} 显示 paid；点再次支付按钮显示 "订单已支付" 提示
+dataset: emf-order-paid-20-samples
+verification: tests/e2e/browser/test_order_paid_flow.spec.ts
+```

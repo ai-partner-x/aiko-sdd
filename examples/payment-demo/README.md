@@ -59,8 +59,8 @@ open artifacts/playwright-report/index.html
 
 | 位置 | 内容 |
 | :--- | :--- |
-| **MR → Discussion** | 自动评论：摘要 + 内嵌截图（仅 MR Pipeline） |
-| Pipeline → Job `aiko-payment-ci` → **Job artifacts** | 下载 `screenshots/`、`playwright-report/`、日志 txt |
+| **MR → Discussion** | 可选：`post-mr-e2e-report.sh` 贴图（功能流水线自行接入，不在工程级 `.gitlab-ci.yml`） |
+| 本地 / 功能流水线 artifacts | `examples/payment-demo/artifacts/`：`screenshots/`、`playwright-report/`、日志 txt |
 | Pipeline → **Tests** 页签 | JUnit 汇总（pytest + Playwright） |
 | Job 日志 | 终端输出（同本地 `pytest` / `playwright test`） |
 

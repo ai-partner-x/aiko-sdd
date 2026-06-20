@@ -15,12 +15,17 @@ description: |
 # change-type SSoT:
 #   每个 artifact 下的 `changeTypes` 字段是档位启用规则的唯一真相源。
 #   AI 起草前先读 .openspec.yaml 的 change-type,再查 artifact.changeTypes。
+#
+# Entity schema:
+#   每个 artifact 可选 `entitySchema: entities/<artifact>.yaml`。
+#   定义 ## ID + ```yaml 实体的字段类型、布局与校验规则。
 
 artifacts:
   - id: architecture
     generates: architecture.mdx
     description: 系统级架构概览 (跨 capability 集成、共享接口、全局降级、安全/可观测体系)
     template: architecture.mdx
+    entitySchema: entities/architecture.yaml
     changeTypes: { xs: skip, s: skip, tech: optional, m: required, l: required }
     instruction: |
       编写 architecture.md。本文是架构层 SSoT。
@@ -62,6 +67,7 @@ artifacts:
     generates: adr.mdx
     description: 架构决策记录 (Architecture Decision Records)
     template: adr.mdx
+    entitySchema: entities/adr.yaml
     changeTypes: { xs: skip, s: conditional, tech: required, m: required, l: required }
     conditionalWhen:
       s: 本次改动引入新依赖 / 新选型 / 新协议
@@ -108,6 +114,7 @@ artifacts:
     generates: quality-attributes.mdx
     description: 架构层质量属性目标与实现策略
     template: quality-attributes.mdx
+    entitySchema: entities/quality-attributes.yaml
     changeTypes: { xs: skip, s: skip, tech: skip, m: optional, l: required }
     instruction: |
       编写 quality-attributes.md。本文连接 nfr.md (业务侧目标) 与 architecture.md

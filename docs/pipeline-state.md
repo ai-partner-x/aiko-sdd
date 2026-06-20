@@ -58,10 +58,14 @@ aiko:
 
 ### demo → E2E 映射
 
+**单源**：[`openspec/config.yaml`](../openspec/config.yaml) 的 `aiko.demos`；[`scripts/pipeline/pipeline.mjs`](../scripts/pipeline/pipeline.mjs) 与 [`scripts/lib/workflow-gate-runner.mjs`](../scripts/lib/workflow-gate-runner.mjs) 通过 [`scripts/lib/demo-e2e-registry.mjs`](../scripts/lib/demo-e2e-registry.mjs) 解析。
+
 | `demo` 字段 | 默认 gate |
 | :--- | :--- |
 | `payment-demo` | `scripts/ci/payment-demo-e2e.sh` |
 | `shop-checkout-demo` | `scripts/ci/shop-checkout-e2e.sh` |
+| `store-admin-demo` | `scripts/ci/store-admin-e2e.sh` |
+| `e2e-mall-flow-demo` | `scripts/ci/e2e-mall-flow-demo-e2e.sh` |
 
 ## Validator
 

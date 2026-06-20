@@ -47,6 +47,9 @@ export const FieldDefSchema = z.object({
   default: z.union([z.string(), z.number(), z.boolean()]).optional(),
   refPrefixes: z.array(z.string()).optional(),
   tier: FieldTierSchema.optional(),
+  /** false（默认）：非空值须为可访问文件路径；与 tier=core 叠加时字段必填 */
+  nullable: z.boolean().optional(),
+  notes: z.string().optional(),
   itemFields: z.record(z.string(), z.object({
     type: FieldTypeSchema,
     label: z.string().optional(),

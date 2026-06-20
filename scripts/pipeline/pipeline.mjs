@@ -12,18 +12,48 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { resolveDemoE2eScript } from '../lib/demo-e2e-registry.mjs';
+import {
+  findAikoProjectRoot,
+  resolveAikoDistDir,
+  resolveOpenspecPackageRoot,
+} from '../lib/aiko-paths.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '../..');
-const DIST = path.join(ROOT, 'tools/openspec-aiko/dist/aiko/pipeline-state.js');
+const ROOT =
+  findAikoProjectRoot(process.cwd()) ??
+  findAikoProjectRoot(path.resolve(__dirname, '../..')) ??
+  path.resolve(__dirname, '../..');
+
+function pipelineDistFile(name) {
+  const dist = resolveAikoDistDir(ROOT);
+  if (!dist) {
+    return null;
+  }
+  return path.join(dist, name);
+}
+
+const DIST = pipelineDistFile('pipeline-state.js');
 
 async function loadPipelineState() {
-  if (!fs.existsSync(DIST)) {
+  if (!DIST || !fs.existsSync(DIST)) {
+    const pkg = resolveOpenspecPackageRoot(ROOT);
     console.error(
-      '[pipeline] tools/openspec-aiko 未编译。请先运行: ./scripts/bootstrap-openspec.sh'
+      `[pipeline] OpenSpec Aiko 未编译。请先 npm run build（包: ${pkg ?? 'unknown'}）`
     );
     process.exit(2);
   }
   return import(pathToFileURL(DIST).href);
+}
+
+async function loadYamlModule() {
+  const pkg = resolveOpenspecPackageRoot(ROOT);
+  if (!pkg) {
+    throw new Error('未找到 OpenSpec Aiko CLI 包');
+  }
+  const { createRequire } = await import('node:module');
+  const requireYaml = createRequire(path.join(pkg, 'package.json'));
+  return requireYaml('yaml');
 }
 
 function parseArgs(argv) {
@@ -63,9 +93,8 @@ function readYaml(change) {
 }
 
 async function writePipelineMeta(change, updater) {
-  const { parse, stringify } = await import(
-    pathToFileURL(path.join(ROOT, 'tools/openspec-aiko/node_modules/yaml/dist/index.js')).href
-  );
+  const yaml = await loadYamlModule();
+  const { parse, stringify } = yaml;
   const { file, data } = readYaml(change);
   const doc = parse(data) ?? {};
   if (!doc.aiko || typeof doc.aiko !== 'object') doc.aiko = {};
@@ -78,11 +107,20 @@ async function writePipelineMeta(change, updater) {
 
 function defaultValidateGate(projectRoot) {
   const script = path.join(projectRoot, 'scripts/aiko-validate.sh');
-  const validators =
-    'matrix,trace,ai-constraints,perf-budget,ssot,language,nfr-acceptance-coverage,glossary-usage,scenario-quality,id-uniqueness,dev-coverage,bundle-references';
-  return runGate(['bash', script], projectRoot, {
+  if (fs.existsSync(script)) {
+    return runGate(['bash', script], projectRoot, process.env);
+  }
+  const pkg = resolveOpenspecPackageRoot(projectRoot);
+  const openspecJs = pkg ? path.join(pkg, 'bin/openspec.js') : null;
+  if (openspecJs && fs.existsSync(openspecJs)) {
+    return runGate([process.execPath, openspecJs, 'aiko', 'validate'], projectRoot, {
+      ...process.env,
+      AIKO_OPENSPEC_PACKAGE_ROOT: pkg,
+    });
+  }
+  return runGate(['openspec', 'aiko', 'validate'], projectRoot, {
     ...process.env,
-    AIKO_VALIDATORS: validators,
+    AIKO_OPENSPEC_PACKAGE_ROOT: pkg ?? process.env.AIKO_OPENSPEC_PACKAGE_ROOT,
   });
 }
 
@@ -119,13 +157,9 @@ function resolveE2eGate(pipeline, projectRoot) {
     return runGate(['bash', abs], projectRoot);
   }
   const demo = pipeline.demo;
-  const map = {
-    'payment-demo': 'scripts/ci/payment-demo-e2e.sh',
-    'shop-checkout-demo': 'scripts/ci/shop-checkout-e2e.sh',
-    'store-admin-demo': 'scripts/ci/store-admin-e2e.sh',
-  };
-  if (demo && map[demo]) {
-    return runGate(['bash', path.join(projectRoot, map[demo])], projectRoot);
+  const script = resolveDemoE2eScript(projectRoot, demo);
+  if (script) {
+    return runGate(['bash', path.join(projectRoot, script)], projectRoot);
   }
   console.error('[pipeline] 进入 e2e_run 需要 --gate 或 aiko.pipeline.demo / e2e-gate');
   process.exit(1);
@@ -186,6 +220,25 @@ async function cmdCheck(args, ps) {
   console.log(`[pipeline] OK node=${pipeline.node} >= ${minNode}`);
 }
 
+async function loadActiveTaskSections(changeDir) {
+  const yaml = await loadYamlModule();
+  const { parse } = yaml;
+  const { file, data } = readYaml(changeDir);
+  const doc = parse(data) ?? {};
+  const profileName = doc.workflowProfile;
+  if (!profileName) return [1, 2, 3, 4, 5];
+
+  const configPath = path.join(ROOT, 'openspec/config.yaml');
+  if (!fs.existsSync(configPath)) return [1, 2, 3, 4, 5];
+  const aiko = parse(fs.readFileSync(configPath, 'utf-8'))?.aiko ?? {};
+  const profile = aiko.workflowProfiles?.[profileName];
+  const keys = profile?.sections;
+  const map = { impl: 1, tdd: 2, 'e2e-gen': 3, 'e2e-run': 4, evidence: 5 };
+  if (!Array.isArray(keys) || keys.length === 0) return [1, 2, 3, 4, 5];
+  const nums = keys.map((k) => map[k]).filter((n) => typeof n === 'number');
+  return nums.length ? nums : [1, 2, 3, 4, 5];
+}
+
 async function cmdAdvance(args, ps) {
   const dir = changeDir(args.change);
   const pipeline = ps.readPipelineConfig(dir);
@@ -200,7 +253,8 @@ async function cmdAdvance(args, ps) {
 
   const from = pipeline.node;
   const to = args.to;
-  const jumpErr = ps.assertAdvanceAllowed(from, to);
+  const activeSections = await loadActiveTaskSections(dir);
+  const jumpErr = ps.assertAdvanceAllowed(from, to, activeSections);
   if (jumpErr) {
     console.error(`[pipeline] ${jumpErr}`);
     process.exit(1);
@@ -208,7 +262,7 @@ async function cmdAdvance(args, ps) {
 
   const tasks = ps.readTasksContent(dir);
   const sections = tasks ? ps.parseTaskSections(tasks) : new Map();
-  const prereq = ps.prerequisitesForAdvance(to, sections, pipeline.history);
+  const prereq = ps.prerequisitesForAdvance(to, sections, pipeline.history, activeSections);
   if (prereq) {
     console.error(`[pipeline] ${prereq}`);
     process.exit(1);

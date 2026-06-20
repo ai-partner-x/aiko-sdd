@@ -1,0 +1,109 @@
+artifact: specs
+version: 1
+description: |
+  specs/<capability>/spec.mdx 内 SPEC-REQ / SPEC-SCEN 实体。
+  capability 行为契约：Requirement + Gherkin 场景矩阵。
+
+entityTypes:
+  SPEC-REQ:
+    label: 行为需求
+    idPattern: '^SPEC-REQ-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, delta-op] }
+        - { title: 契约, fields: [statement] }
+        - { title: 场景, fields: [scenarios] }
+        - { title: 追溯, fields: [trace-requirement, trace-acceptance, trace] }
+  SPEC-SCEN:
+    label: 行为场景
+    idPattern: '^SPEC-SCEN-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, scenario-type, spec-req-ref] }
+        - { title: Gherkin, fields: [when-clause, then-clause, and-clauses] }
+        - { title: 追溯, fields: [trace] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved, deprecated]
+    layout: badge
+    tier: core
+  delta-op:
+    role: metadata
+    type: enum
+    label: Delta
+    values: [ADDED, MODIFIED, REMOVED]
+    layout: badge
+    tier: core
+  scenario-type:
+    role: metadata
+    type: enum
+    label: 场景类型
+    values: [happy, fallback, performance, boundary, failure]
+    layout: badge
+    tier: core
+  statement:
+    role: body
+    type: markdown
+    label: Requirement
+    layout: block
+    inline: true
+    tier: core
+  scenarios:
+    role: body
+    type: table
+    label: 场景索引
+    layout: table
+    tier: core
+    itemFields:
+      name: { type: string, label: 场景名 }
+      type: { type: enum, label: 类型, values: [happy, fallback, performance, boundary, failure] }
+      spec-scen-ref: { type: entity-ref, label: SPEC-SCEN, refPrefixes: [SPEC-SCEN] }
+  spec-req-ref:
+    role: body
+    type: entity-ref
+    label: 所属 Requirement
+    refPrefixes: [SPEC-REQ]
+    tier: core
+  when-clause:
+    role: body
+    type: markdown
+    label: WHEN
+    layout: block
+    inline: true
+    tier: core
+  then-clause:
+    role: body
+    type: markdown
+    label: THEN
+    layout: block
+    inline: true
+    tier: core
+  and-clauses:
+    role: body
+    type: string-list
+    label: AND
+    layout: list
+    tier: core
+  trace-requirement:
+    role: body
+    type: entity-ref-list
+    label: REQ 引用
+    refPrefixes: [REQ-FN, REQ-ALG, REQ-SEC, REQ-DOC]
+    tier: core
+  trace-acceptance:
+    role: body
+    type: entity-ref-list
+    label: ACC 引用
+    refPrefixes: [ACC]
+    tier: core
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core

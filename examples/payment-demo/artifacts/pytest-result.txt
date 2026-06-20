@@ -1,5 +1,5 @@
 ============================= test session starts ==============================
-platform darwin -- Python 3.14.5, pytest-9.0.3, pluggy-1.6.0 -- /Users/moyin/Documents/code/local/ai/aiko-sdd/examples/payment-demo/.venv/bin/python3.14
+platform darwin -- Python 3.14.5, pytest-9.0.3, pluggy-1.6.0 -- /Users/moyin/Documents/code/local/ai/aiko-sdd/examples/payment-demo/.venv/bin/python3
 cachedir: .pytest_cache
 rootdir: /Users/moyin/Documents/code/local/ai/aiko-sdd/examples/payment-demo
 configfile: pytest.ini

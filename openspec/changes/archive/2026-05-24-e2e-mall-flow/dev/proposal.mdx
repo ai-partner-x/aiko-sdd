@@ -1,0 +1,43 @@
+---
+id: e2e-mall-flow
+schema: spec-driven
+artifact: proposal
+version: 1
+status: draft
+owner: 开发.E2E
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/e2e-mall-flow-pd/requirements.mdx
+    - openspec/changes/e2e-mall-flow-pd/acceptance.mdx
+---
+
+# Proposal：商城端到端生命周期示例
+
+## Why
+
+实现 REQ-FN-EMF-001..003，满足 ACC-EMF-LOGIN-SUCCESS / ACC-EMF-ORDER-PAID（产品 E2E 由 e2e-mall-flow-test 执行）。
+
+## What Changes
+
+- 登录 API：`POST /api/login` + 会话校验中间件
+- 商品/下单 API：`GET /api/products`、`POST /api/orders`
+- 支付 API：`POST /api/payments/mock-pay` + 状态推进
+- 前端页面：`/login`、`/products`、`/checkout`、`/pay`、`/orders/{id}`
+
+## Impact
+
+- 代码仓：`examples/e2e-mall-flow-demo/`
+- 表：`user`、`product`、`order`、`payment`
+- 架构：沿用 store-admin 同款 FastAPI + SQLite（s 档不引入 ADR）
+
+## ACC 覆盖
+
+- ACC-EMF-LOGIN-SUCCESS → tasks §3 TC-EMF-API/UI-E2E-001
+- ACC-EMF-ORDER-PAID → tasks §3 TC-EMF-API/UI-E2E-002
+
+## AGENTS.md 硬约束自检
+
+- [x] 企业内网部署
+- [x] 不调公网 LLM

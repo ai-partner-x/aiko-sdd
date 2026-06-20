@@ -1,153 +1,198 @@
 name: spec-driven
 version: 1
-description: Default OpenSpec workflow - proposal → specs → design → tasks
+lane: dev
+laneLabel: 开发
+laneShortLabel: 开发
+laneOrder: 2
+description: |
+  开发层工作流(单一 schema,档位由 change-type 决定)。产出 proposal / specs / design / tasks 四件。
+  上游: pd-driven + arch-driven。下游: test-driven。
+  适用全部 change-type(xs/s/tech/m/l)——具体写哪几件由各 artifact 下的 `changeTypes` 决定。
+  约束: docs/single-source-of-truth.md (开发制品引用上游 ID,不重写需求或架构)。
+
+# change-type SSoT:
+#   每个 artifact 下的 `changeTypes` 字段是档位启用规则的唯一真相源。
+#   xs 档默认只写 tasks(改阈值 / 文案 / 配置);任何引入新行为契约的改动都应升档。
+#   tech 档无 proposal/specs,用 ADR(arch-driven)承担「为什么改」职能。
+#   s 档无 design,可在 tasks 中用注释承载关键实现思路(<= 5 行)。
+#   m 档为标准档(proposal + specs + design + tasks 全 4 件)。
+#   l 档同 m 但每件 instruction 更严(详见各 artifact 的「档位适配」段)。
+#
+# Entity schema:
+#   每个 artifact 可选 `entitySchema: entities/<artifact>.yaml`（specs 扫描 specs/** 下所有 spec.mdx）。
+
 artifacts:
   - id: proposal
-    generates: proposal.md
-    description: Initial proposal document outlining the change
-    template: proposal.md
+    generates: proposal.mdx
+    description: 工程 change 启动说明 (Why / What Changes / Impact)
+    template: proposal.mdx
+    entitySchema: entities/proposal.yaml
+    changeTypes: { xs: skip, s: required, tech: skip, m: required, l: required }
     instruction: |
-      Create the proposal document that establishes WHY this change is needed.
+      编写 proposal.md。引用上游 PD + 架构,不重述。
 
-      Sections:
-      - **Why**: 1-2 sentences on the problem or opportunity. What problem does this solve? Why now?
-      - **What Changes**: Bullet list of changes. Be specific about new capabilities, modifications, or removals. Mark breaking changes with **BREAKING**.
-      - **Capabilities**: Identify which specs will be created or modified:
-        - **New Capabilities**: List capabilities being introduced. Each becomes a new `specs/<name>/spec.md`. Use kebab-case names (e.g., `user-auth`, `data-export`).
-        - **Modified Capabilities**: List existing capabilities whose REQUIREMENTS are changing. Only include if spec-level behavior changes (not just implementation details). Each needs a delta spec file. Check `openspec/specs/` for existing spec names. Leave empty if no requirement changes.
-      - **Impact**: Affected code, APIs, dependencies, or systems.
+      档位适配:
+      - s 档: 1 页内,影响单 capability。
+      - m 档: 1-2 页,可跨子模块(同业务线)。
+      - l 档: 2-3 页,必须完整引用 PD 10 件 + 架构 3 件;含跨业务线 / 跨团队字段 / 变更单 ID。
 
-      IMPORTANT: The Capabilities section is critical. It creates the contract between
-      proposal and specs phases. Research existing specs before filling this in.
-      Each capability listed here will need a corresponding spec file.
+      章节(全部必填):
+      - **Why**: 1-2 句问题陈述。引用上游 REQ-* / ACC-* / GOAL-*,不重述。
+      - **What Changes**: spec delta(ADDED / MODIFIED / REMOVED requirements)。
+      - **Capabilities**: 影响哪些 capability(s 档单 capability;m 档同业务线;l 档允许跨业务线)。
+      - **Impact**: 代码、API、依赖;l 档加跨服务影响 + 跨团队协作字段。
+      - **AGENTS.md 硬约束自检**: 不调用公网 LLM / 不破坏 AI 降级 / 不出企业内网。
 
-      Keep it concise (1-2 pages). Focus on the "why" not the "how" -
-      implementation details belong in design.md.
+      引用上游(必填):
+      - PD 上游: REQ-* / ACC-* / GOAL-* / GUARD-*(若 AI)
+      - 架构上游: ARCH-* / ADR-* / QA-*(若已写)
+      - l 档要求完整 10+3 件 approved
 
-      This is the foundation - specs, design, and tasks all build on this.
+      禁止:
+      - 重述 PD 业务背景(只引 ID)。
+      - 重写架构决策(那是 ADR)。
+      - 写 capability 内部实现(那是 design.md)。
     requires: []
 
   - id: specs
-    generates: "specs/**/*.md"
-    description: Detailed specifications for the change
-    template: spec.md
+    generates: "specs/**/*.mdx"
+    description: capability 对外行为契约 (EARS + Gherkin 场景)
+    template: spec.mdx
+    entitySchema: entities/specs.yaml
+    changeTypes: { xs: skip, s: required, tech: skip, m: required, l: required }
     instruction: |
-      Create specification files that define WHAT the system should do.
+      编写 specs/<capability>/spec.md。
 
-      Create one spec file per capability listed in the proposal's Capabilities section.
-      - New capabilities: use the exact kebab-case name from the proposal (specs/<capability>/spec.md).
-      - Modified capabilities: use the existing spec folder name from openspec/specs/<capability>/ when creating the delta spec at specs/<capability>/spec.md.
+      档位适配:
+      - s 档: Lite spec,单 capability,每条 requirement ≥ 1 happy + 1 fallback。
+      - m 档: Lite-to-Full,允许 2-3 capability,加性能 / 准确率指标 scenario。
+      - l 档: Full spec,每条 requirement 5 类 scenario 全覆盖
+               (happy / fallback / 性能 / 边界 / 失败模式),含跨 capability 协作 scenario。
 
-      Delta operations (use ## headers):
-      - **ADDED Requirements**: New capabilities
-      - **MODIFIED Requirements**: Changed behavior - MUST include full updated content
-      - **REMOVED Requirements**: Deprecated features - MUST include **Reason** and **Migration**
-      - **RENAMED Requirements**: Name changes only - use FROM:/TO: format
+      原则:
+      - 每条 requirement 必须 trace.requirement 引用 PD 的 REQ- / ACC-。
+      - AI 类必含降级到手动 / 非 AI 路径。
+      - 性能 / 准确率 scenario 必含具体指标(引用 PD nfr.md / acceptance.md 五字段)。
 
-      Format requirements:
-      - Each requirement: `### Requirement: <name>` followed by description
-      - Use SHALL/MUST for normative requirements (avoid should/may)
-      - Each scenario: `#### Scenario: <name>` with WHEN/THEN format
-      - **CRITICAL**: Scenarios MUST use exactly 4 hashtags (`####`). Using 3 hashtags or bullets will fail silently.
-      - Every requirement MUST have at least one scenario.
+      Delta 操作(用 ## headers):
+      - **ADDED Requirements**: 新增能力(每条 ID 在 PD requirements.md 已有 REQ-)。
+      - **MODIFIED Requirements**: 行为变更(必须复制完整原条目再改)。
+      - **REMOVED Requirements**: 废弃(含 Reason + Migration)。
 
-      MODIFIED requirements workflow:
-      1. Locate the existing requirement in openspec/specs/<capability>/spec.md
-      2. Copy the ENTIRE requirement block (from `### Requirement:` through all scenarios)
-      3. Paste under `## MODIFIED Requirements` and edit to reflect new behavior
-      4. Ensure header text matches exactly (whitespace-insensitive)
+      格式:
+      - `### Requirement: <名>` + SHALL / MUST 描述。
+      - `#### Scenario: <名>`(必须 4 个 #),WHEN/THEN/AND 格式。
 
-      Common pitfall: Using MODIFIED with partial content loses detail at archive time.
-      If adding new concerns without changing existing behavior, use ADDED instead.
+      字段三档(scale 控制):
+      - core: requirement + happy + fallback + trace
+      - extended: 性能 / 准确率指标 scenario + 边界条件 scenario + 跨 capability 协作 scenario
+      - full: 失败模式枚举 scenario + 多触发条件组合 scenario
 
-      Example:
-      ```
-      ## ADDED Requirements
-
-      ### Requirement: User can export data
-      The system SHALL allow users to export their data in CSV format.
-
-      #### Scenario: Successful export
-      - **WHEN** user clicks "Export" button
-      - **THEN** system downloads a CSV file with all user data
-
-      ## REMOVED Requirements
-
-      ### Requirement: Legacy export
-      **Reason**: Replaced by new export system
-      **Migration**: Use new export endpoint at /api/v2/export
-      ```
-
-      Specs should be testable - each scenario is a potential test case.
+      禁止:
+      - 在本文写实现细节(那是 design.md;s 档允许 tasks 注释承载)。
+      - 在本文写 UI 文案、表结构。
     requires:
       - proposal
 
   - id: design
-    generates: design.md
-    description: Technical design document with implementation details
-    template: design.md
+    generates: design.mdx
+    description: capability 内部实现设计 (架构引用 + 数据流 + 降级实现 + 回滚)
+    template: design.mdx
+    entitySchema: entities/design.yaml
+    changeTypes: { xs: skip, s: skip, tech: required, m: required, l: required }
     instruction: |
-      Create the design document that explains HOW to implement the change.
+      编写 design.md。引用 arch-driven 的 ARCH- / ADR- / QA-,只写 capability 内部实现。
 
-      When to include design.md (create only if any apply):
-      - Cross-cutting change (multiple services/modules) or new architectural pattern
-      - New external dependency or significant data model changes
-      - Security, performance, or migration complexity
-      - Ambiguity that benefits from technical decisions before coding
+      档位适配:
+      - s 档: 跳过本制品(s 档无 design,实现细节直接放 tasks 注释,≤ 5 行)。
+      - tech 档: 必填。承担「怎么改」,必含兼容性矩阵 + 风险时间窗 + 演练记录。
+      - m 档: 必填。标准 8 章(架构引用 / Context / Goals / 数据流 / 关键决策 /
+               降级实现 / 可观测性 / 风险与回滚 + AGENTS.md 自检)。
+      - l 档: 必填,加严: 含跨 capability 协作章 + 多场景数据流图 + 完整 Goals/Non-Goals。
 
-      Sections:
-      - **Context**: Background, current state, constraints, stakeholders
-      - **Goals / Non-Goals**: What this design achieves and explicitly excludes
-      - **Decisions**: Key technical choices with rationale (why X over Y?). Include alternatives considered for each decision.
-      - **Risks / Trade-offs**: Known limitations, things that could go wrong. Format: [Risk] → Mitigation
-      - **Migration Plan**: Steps to deploy, rollback strategy (if applicable)
-      - **Open Questions**: Outstanding decisions or unknowns to resolve
+      章节(m 档全部必填,l 档加严):
+      - **架构引用**: 引用 architecture.md ARCH- / adr.md ADR- / quality-attributes.md QA-,
+        声明本次改动落在哪一层,**不重写架构内容**。
+      - **Context**: 当前状态、约束、改动范围。
+      - **Goals / Non-Goals**: 设计目标 + 显式不做。
+      - **数据流**: mermaid 数据流图(l 档加异常 + 降级图)。
+      - **关键决策**: capability 内部技术决策(库选型 / 数据结构 / 接口形态)。
+        与 ADR 的边界: ADR 是跨 capability,design 决策仅 capability 内。
+      - **降级实现**: 引用 GUARD- / ACC--FALLBACK,描述实现方式(不重写降级条件)。
+      - **可观测性**: 新增指标 / 日志 / 告警 / traceId。
+      - **风险与回滚**: capability 级回滚步骤(l 档加跨 capability 联动回滚)。
+      - **AGENTS.md 自检**: 完整 8 项。
 
-      Focus on architecture and approach, not line-by-line implementation.
-      Reference the proposal for motivation and specs for requirements.
+      tech 档加严:
+      - 必含「兼容性矩阵」: 升级前后版本 × 关键依赖 × 关键 API,显式 break / compat。
+      - 必含「风险时间窗」: 业务低峰 / 维护窗口。
+      - 必含「演练记录链接」: stage / pre-prod 演练日期 + 结果。
 
-      Good design docs explain the "why" behind technical decisions.
+      l 档加严:
+      - **跨 capability 协作**: 本 capability 与其它 capability 接口契约 / 错误传播 / 数据一致性。
+      - 单 design.md 只覆盖 1 个 capability,跨 capability 拆 design。
+
+      禁止:
+      - 重写跨 capability 决策(那是 architecture.md / adr.md)。
+      - 重写交互逻辑(那是 product-design.md INTERACT-)。
+      - 重写需求(那是 PD)。
     requires:
       - proposal
 
   - id: tasks
-    generates: tasks.md
-    description: Implementation checklist with trackable tasks
-    template: tasks.md
+    generates: tasks.mdx
+    description: 可执行实施清单 (按档位含正常 / 降级 / 性能 / 兼容性 / 灰度 / 回滚)
+    template: tasks.mdx
+    entitySchema: entities/tasks.yaml
+    changeTypes: { xs: required, s: required, tech: required, m: required, l: required }
     instruction: |
-      Create the task list that breaks down the implementation work.
+      编写 tasks.md。checkbox 格式 `- [ ] X.Y 描述`,供 /opsx:apply 跟踪。
 
-      **IMPORTANT: Follow the template below exactly.** The apply phase parses
-      checkbox format to track progress. Tasks not using `- [ ]` won't be tracked.
+      档位适配:
+      - xs 档: 单文件,无上游 spec / design / proposal。必含改动摘要 + 触发原因 +
+                影响范围(任一引入新依赖 / 改外部行为 / 改接口签名则升档作废)+ 回滚步骤 +
+                验证步骤(AI 项目含 fallback)+ AGENTS.md 硬约束自检。
+      - s 档: 允许简短实现注释(≤ 5 行/任务),实现细节承担 design 职能。
+      - tech 档: 必含演练 + 灰度 + 回滚演练 + AI 降级验证(若涉及 AI)。
+      - m 档: 标准 8 章(准备 / 实现 / 单元集成 / 性能准确率 / 降级 / 兼容性 /
+                灰度监控 / 回滚演练)。
+      - l 档: 10 章,加变更单批准(§0)+ 跨业务线协作验证 + 7 天观察窗任务。
 
-      Guidelines:
-      - Group related tasks under ## numbered headings
-      - Each task MUST be a checkbox: `- [ ] X.Y Task description`
-      - Tasks should be small enough to complete in one session
-      - Order tasks by dependency (what must be done first?)
+      m 档必填章节:
+      - **1. 准备**: 依赖、mock、灰度配置
+      - **2. 实现**: 按 design.md 数据流顺序
+      - **3. 单元 / 集成测试**: 引用 spec scenario 名
+      - **4. 性能 / 准确率验证**: 引用 ACC-*,benchmark 命令 + 阈值
+      - **5. 降级验证**: 引用 ACC-*-FALLBACK + GUARD-*
+      - **6. 兼容性 / 回归测试**: 引用 nfr.md REQ-NFR-COMPAT-*
+      - **7. 灰度与监控**: 引用 rollout.md ROLL- / METRIC- / ALERT-
+      - **8. 回滚演练**: 引用 design.md 回滚步骤,真实演练
 
-      Example:
-      ```
-      ## 1. Setup
+      l 档加(在 m 章节基础上):
+      - **0. 变更单批准**: 引用变更单 ID
+      - **7-1/7-2/7-3. 灰度阶段**: 每阶段独立验证
+      - **8. 跨业务线协作验证**: 跨 capability 接口冒烟 / 错误传播 / 数据一致性
+      - **9. 回滚演练**: 多场景演练
+      - **10. 上线后监控窗**: 引用 ALERT-*,7 天观察窗任务
 
-      - [ ] 1.1 Create new module structure
-      - [ ] 1.2 Add dependencies to package.json
-
-      ## 2. Core Implementation
-
-      - [ ] 2.1 Implement data export function
-      - [ ] 2.2 Add CSV formatting utilities
-      ```
-
-      Reference specs for what needs to be built, design for how to build it.
-      Each task should be verifiable - you know when it's done.
-    requires:
-      - specs
-      - design
+      引用上游:
+      - 任务前置注释引用 spec 的 Requirement / Scenario 名。
+      - AI 任务必须引用 ai-spec.md 的 GUARD-* / MODEL-*(若启用)。
+    requires: []
+    requiresByChangeType:
+      xs: []
+      s: [specs]
+      tech: [design]
+      m: [specs, design]
+      l: [specs, design]
 
 apply:
   requires: [tasks]
   tracks: tasks.md
   instruction: |
-    Read context files, work through pending tasks, mark complete as you go.
-    Pause if you hit blockers or need clarification.
+    按 change-type review gate 决定:
+    - xs: 自测 + PR review 即可
+    - s:  「合并 review」(产品 + 开发 + 测试一起开会一次过)
+    - tech: 架构 review + 开发 review;生产实施前必须完成 stage 演练
+    - m:  需求 review + 开发 review(含架构同步)+ 测试 review
+    - l:  需求 / 设计 / 开发 / 测试 4 个 review gate 全过 + 变更单批准 + 灰度阶段 1 演练通过

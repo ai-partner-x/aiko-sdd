@@ -51,6 +51,62 @@ metadata:
 
 ## 第 2 步:读 SSoT 决定写什么
 
+### 2.1 必读 Entity Schema（字段规则真相源）
+
+起草带 `## ID + yaml` 的制品前，**必须**读取对应 entity schema:
+
+```bash
+# 1. 从 change frontmatter 或 schema.yaml 确定 schema 名与 artifact id
+# 2. 读取 entity 定义
+cat openspec/schemas/<schema>/entities/<artifact>.yaml
+# 或 schema.yaml 中 artifacts[].entitySchema 指向的路径
+```
+
+起草时按 schema 决定:
+
+| schema 内容 | 起草用途 |
+| :--- | :--- |
+| `entityTypes.*.idPattern` / `idGenerator` | 新实体 ID 格式；可用 `suggestNextEntityId` API 建议下一编号 |
+| `fields.*.type` / `values` / `tier` | 字段类型、enum 候选、scale 下必填范围 |
+| `entityTypes.*.detailLayout` | 章节顺序与应填字段（含 `extends` 继承） |
+| `fields` 中 `plantuml` / `mermaid` / `prototype` / `table` | 图表与原型字段写法 |
+
+**ID 生成辅助**（openspec-aiko 导出）:
+
+```javascript
+import {
+  loadEntityArtifactSchemaFile,
+  suggestNextEntityId,
+  collectEntityIdsFromChangeDir,
+} from './tools/openspec-aiko/dist/aiko/index.js';
+
+const schema = loadEntityArtifactSchemaFile(schemaDir, 'entities/requirements.yaml');
+const existing = collectEntityIdsFromChangeDir('openspec/changes/my-change');
+const nextId = suggestNextEntityId(schema, 'REQ-FN', { vars: { module: 'NLP' }, existingIds: existing });
+```
+
+### 2.2 PlantUML / Mermaid 生成后必 lint
+
+写入 `plantuml` / `mermaid` 字段或 fenced 块后**立即**跑 diagram lint:
+
+```bash
+node scripts/lint-diagram-fields.mjs openspec/changes/<change>/<file>.mdx
+```
+
+或在 Cursor 中启用项目 hook（`.cursor/hooks.json` → `postToolUse`），编辑 `.mdx` 后会自动注入纠正上下文。
+
+常见错误与修复:
+
+| 问题 | 修复 |
+| :--- | :--- |
+| PlantUML 缺 `@enduml` | 补结束标记 |
+| yaml 字段内包了 ` ``` ` | 只写裸源码，不要 markdown 围栏 |
+| plantuml 字段写了 `flowchart` | 改到 mermaid 字段 |
+| mermaid 首行不是 diagram 类型 | 以 `flowchart TB` / `sequenceDiagram` 等开头 |
+| `subgraph` / `end` 不配对 | 每个 subgraph 补 `end` |
+
+可选: 安装 `plantuml` CLI 或设 `AIKO_PLANTUML_JAR`，并 `AIKO_DIAGRAM_LINT_RENDER=1` 做渲染级校验。
+
 每个制品**只回答自己的核心问题**,严禁写别人的事实(参 [docs/single-source-of-truth.md](../../../docs/single-source-of-truth.md))。
 
 | 制品 | 唯一回答 | **严禁写** |
@@ -182,6 +238,10 @@ INFO 级提示按需在 `review-log.md` 备注。如果出 ERROR,按错误关键
 | `性能 metric 缺字段` | 5 字段必填:metric / target / unit / measurement / dataset / baseline |
 | `target 不是 predicate` | 改成 `<= N` / `>= 0.NN` / `= 0` 等可断言形式 |
 | `ai-spec 出现具体模型品牌` | 删品牌,挪到 adr.md |
+| `实体 ... 未在 entity schema 中定义的字段` | 删字段或改 openspec/schemas/.../entities/*.yaml |
+| `PlantUML 字段应含 @startuml` | swimlane-diagram / plantuml 字段写完整 @startuml…@enduml |
+| `PlantUML 缺少 @enduml` / `Mermaid 首行必须是` | 跑 `node scripts/lint-diagram-fields.mjs <file>` 按 hint 修正 |
+| `template 实体 ... 字段不一致` | 对齐 templates/*.mdx 与 entities/*.yaml（WARNING，见 template-entity-schema） |
 
 ## 反例(AI 必须避免)
 

@@ -1,0 +1,59 @@
+---
+id: e2e-mall-flow
+schema: spec-driven
+artifact: tasks
+version: 1
+status: draft
+owner: 开发.E2E
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/e2e-mall-flow/specs/e2e-mall-flow/spec.mdx
+    - openspec/changes/e2e-mall-flow-pd/acceptance.mdx
+    - openspec/changes/e2e-mall-flow-test/test-cases.mdx
+---
+
+# Tasks：商城端到端生命周期示例
+
+代码仓: `examples/e2e-mall-flow-demo/`
+
+## 1. 实现（capability）
+
+- [x] 1.1 迁移 user / product / order / payment 表
+- [x] 1.2 登录 API：POST `/api/login` + 会话中间件 + GET `/api/me`
+- [x] 1.3 商品 API：GET `/api/products`
+- [x] 1.4 订单 API：POST `/api/orders` / GET `/api/orders/{id}`
+- [x] 1.5 支付 API：POST `/api/payments/mock-pay` + 重复支付拒绝
+- [x] 1.6 前端最小页面：`/login` `/products` `/checkout` `/pay` `/orders/{id}`
+
+## 2. 能力验证（TDD）
+
+- [x] 2.1 未知 SKU → `TestUnknownSkuOrder`（Scenario: fallback 未知 SKU）
+- [x] 2.2 未登录访问受保护接口 → `TestUnauthAccessRejected`（Scenario: 未登录访问受保护接口）
+- [x] 2.3 重复支付拒绝 → `TestDuplicatePayRejected`（Scenario: 拒绝重复支付）
+
+## 3. 产品验收测试脚本（PD 级）
+
+- [x] 3.1 API ← TC-EMF-API-E2E-001（`tests/e2e/api/test_login_session.py`）
+- [x] 3.2 Browser ← TC-EMF-UI-E2E-001（`tests/e2e/browser/test_login_session.spec.ts`）
+- [x] 3.3 API ← TC-EMF-API-E2E-002（`tests/e2e/api/test_order_paid_flow.py`）
+- [x] 3.4 Browser ← TC-EMF-UI-E2E-002（`tests/e2e/browser/test_order_paid_flow.spec.ts`）
+
+## 4. 执行验收 E2E
+
+- [x] 4.1 pytest e2e/api 全绿
+- [x] 4.2 playwright e2e/browser 全绿 — SKIPPED-CONDITIONAL：脚本已落地，gate 仅跑 pytest，未执行 playwright（见 review-log 2026-05-24）
+
+## 5. 回填证据
+
+- [x] 5.1 更新 `e2e-mall-flow-test/test-evidence.mdx`
+- [x] 5.2 review-log 记录验收命令与产物路径
+- [x] 5.3 ready-to-archive
+
+## ACC / TC 对照
+
+| ACC | TC | 脚本 |
+| :--- | :--- | :--- |
+| ACC-EMF-LOGIN-SUCCESS | TC-EMF-API-E2E-001 / TC-EMF-UI-E2E-001 | §3.1 + §3.2 |
+| ACC-EMF-ORDER-PAID | TC-EMF-API-E2E-002 / TC-EMF-UI-E2E-002 | §3.3 + §3.4 |

@@ -1,0 +1,78 @@
+artifact: test-evidence
+version: 2
+description: |
+  test-evidence.mdx 内证据实体。
+  支持 TE-* 或标题即 ACC-ID（与模板 ## ACC-* 对齐）。
+
+entityTypes:
+  TE:
+    label: 测试证据（序号 ID）
+    idPattern: '^TE-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, run-date, run-by] }
+        - { title: 摘要, fields: [description, environment] }
+        - { title: ACC 对账, fields: [acc-matrix] }
+        - { title: 附件, fields: [artifacts, trace] }
+  ACC-EVID:
+    label: ACC 证据（ACC 标题 ID）
+    idPattern: '^ACC-[A-Z0-9-]+$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, run-date, run-by, build] }
+        - { title: 实测, fields: [target, measured, unit, dataset] }
+        - { title: 关联, fields: [related-tcs, evidence-files] }
+        - { title: 追溯, fields: [trace] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, pass, fail, partial, blocked, skipped]
+    layout: badge
+    tier: core
+  run-date: { role: metadata, type: string, label: 执行日期, layout: row, tier: core }
+  run-by: { role: metadata, type: string, label: 执行人, layout: row, tier: core }
+  build: { role: metadata, type: string, label: Build/Commit, layout: row, tier: core }
+  description: { role: body, type: markdown, label: 说明, layout: block, inline: true, tier: core }
+  environment: { role: body, type: string, label: 环境, layout: row, tier: core }
+  target: { role: body, type: string, label: 目标, layout: row, tier: core }
+  measured: { role: body, type: string, label: 实测值, layout: row, tier: core }
+  unit: { role: body, type: string, label: 单位, layout: row, tier: extended }
+  dataset: { role: body, type: string, label: 数据集, layout: row, tier: extended }
+  related-tcs:
+    role: body
+    type: entity-ref-list
+    label: 关联 TC
+    refPrefixes: [TC]
+    tier: core
+  evidence-files: { role: body, type: string-list, label: 证据文件, layout: list, tier: core }
+  acc-matrix:
+    role: body
+    type: table
+    label: ACC 对账
+    layout: table
+    tier: core
+    itemFields:
+      acc-id: { type: entity-ref, label: ACC, refPrefixes: [ACC] }
+      tc-id: { type: entity-ref, label: TC, refPrefixes: [TC] }
+      result: { type: enum, label: 结果, values: [pass, fail, skip, blocked] }
+      evidence: { type: string, label: 证据链接 }
+  artifacts: { role: body, type: string-list, label: 附件, layout: list, tier: extended }
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core
+
+layouts:
+  index:
+    kind: table
+    columns:
+      - { key: id, label: ID }
+      - { key: measured, label: 实测值 }
+      - { key: status, label: 状态 }
+      - { key: run-date, label: 日期 }

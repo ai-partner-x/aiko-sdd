@@ -1,0 +1,31 @@
+artifact: glossary
+version: 1
+description: glossary.mdx 内 GLOSS-* 术语实体
+
+entityTypes:
+  GLOSS:
+    label: 术语
+    idPattern: '^GLOSS-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 定义, fields: [definition, english, aliases, counterexample] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  definition:
+    role: body
+    type: markdown
+    label: 定义
+    layout: block
+    inline: true
+    tier: core
+  english: { role: body, type: string, label: 英文, layout: row, tier: core }
+  aliases: { role: body, type: string-list, label: 别名, layout: list, tier: extended }
+  counterexample: { role: body, type: markdown, label: 反例, layout: block, inline: true, tier: extended }

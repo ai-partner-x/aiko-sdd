@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "aiko-openspec-dev": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/moyin/Documents/code/local/ai/aiko-sdd/plugins/aiko-openspec"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "aiko-openspec@aiko-openspec-dev": true
+  }
+}

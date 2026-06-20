@@ -1,0 +1,92 @@
+artifact: proposal
+version: 1
+description: |
+  proposal.mdx 内 PROP-* 实体。工程 change 启动说明，引用上游 PD / 架构 ID。
+
+entityTypes:
+  PROP:
+    label: 变更提案
+    idPattern: '^PROP-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status] }
+        - { title: 动机, fields: [why, what-changes] }
+        - { title: 能力影响, fields: [capabilities-new, capabilities-modified] }
+        - { title: 影响与追溯, fields: [impact, upstream-refs, arch-refs] }
+        - { title: 自检, fields: [constraints-checklist, trace] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  why:
+    role: body
+    type: markdown
+    label: Why
+    layout: block
+    inline: true
+    tier: core
+  what-changes:
+    role: body
+    type: markdown
+    label: What Changes
+    layout: block
+    inline: true
+    tier: core
+  capabilities-new:
+    role: body
+    type: table
+    label: 新增 Capabilities
+    layout: table
+    tier: core
+    itemFields:
+      name: { type: string, label: 名称 }
+      description: { type: string, label: 说明 }
+  capabilities-modified:
+    role: body
+    type: table
+    label: 修改 Capabilities
+    layout: table
+    tier: core
+    itemFields:
+      name: { type: string, label: 名称 }
+      change-summary: { type: string, label: 变更摘要 }
+  impact:
+    role: body
+    type: markdown
+    label: Impact
+    layout: block
+    inline: true
+    tier: core
+  upstream-refs:
+    role: body
+    type: entity-ref-list
+    label: PD 上游引用
+    refPrefixes: [REQ-FN, REQ-NFR, ACC, GOAL, VISION, GUARD]
+    tier: core
+  arch-refs:
+    role: body
+    type: entity-ref-list
+    label: 架构上游引用
+    refPrefixes: [ARCH, ADR, QA]
+    tier: extended
+  constraints-checklist:
+    role: body
+    type: table
+    label: AGENTS.md 硬约束自检
+    layout: table
+    tier: core
+    itemFields:
+      item: { type: string, label: 检查项 }
+      checked: { type: enum, label: 状态, values: [yes, no, na] }
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core

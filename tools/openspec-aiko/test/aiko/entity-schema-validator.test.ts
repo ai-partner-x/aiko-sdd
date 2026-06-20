@@ -62,9 +62,9 @@ describe('entity schema', () => {
       status: 'draft',
       type: 'prototype',
       description: '采购单创建页',
-      prototype: './prototype/purchase-order.html',
+      prototype: 'examples/purchase-order-demo/prototype/purchase-order.html',
       changes: [{ action: 'add', field: 'supplier', detail: '新增供应商字段' }],
-    });
+    }, { projectRoot: REPO_ROOT });
     expect(ok).toEqual([]);
 
     const badProto = validateEntityYamlBlock(schema, 'DESIGN-001', {
@@ -74,6 +74,25 @@ describe('entity schema', () => {
       prototype: { height: '400' },
     });
     expect(badProto.some(i => i.field === 'prototype')).toBe(true);
+
+    const missingFile = validateEntityYamlBlock(schema, 'DESIGN-001', {
+      id: 'DESIGN-001',
+      status: 'draft',
+      type: 'prototype',
+      prototype: 'examples/purchase-order-demo/prototype/not-found.html',
+    }, { projectRoot: REPO_ROOT });
+    expect(missingFile.some(i => i.field === 'prototype' && i.message.includes('无法访问'))).toBe(true);
+
+    const relativeOk = validateEntityYamlBlock(schema, 'DESIGN-001', {
+      id: 'DESIGN-001',
+      status: 'draft',
+      type: 'prototype',
+      prototype: './purchase-order.html',
+    }, {
+      projectRoot: REPO_ROOT,
+      sourceFileDir: path.join(REPO_ROOT, 'examples/purchase-order-demo/prototype'),
+    });
+    expect(relativeOk).toEqual([]);
   });
 
   it('validates swimlane-diagram on SCEN in stories', () => {
@@ -261,6 +280,47 @@ unknown-field: bad
       });
       expect(issues.some(i => i.path.includes('specs/nlp/spec.mdx'))).toBe(true);
       expect(issues.some(i => i.message.includes('unknown-field'))).toBe(true);
+    } finally {
+      await tc.cleanup();
+    }
+  });
+
+  it('validator flags dangling prototype path in product-design.mdx', async () => {
+    const tc = await createTestChange({
+      schema: 'pd-driven',
+      changeType: 'l',
+      extraMeta: 'scale: large',
+    });
+    await tc.writeFile(
+      'product-design.mdx',
+      `---
+schema: pd-driven
+artifact: product-design
+---
+## DESIGN-001：结账页
+
+\`\`\`yaml
+id: DESIGN-001
+status: draft
+type: prototype
+description: 结账
+prototype: examples/missing-demo/prototype/checkout.html
+\`\`\`
+`
+    );
+    try {
+      const issues = entitySchemaValidator.run({
+        changeDir: tc.changeDir,
+        projectRoot: tc.projectRoot,
+        metadata: {
+          schema: 'pd-driven',
+          'change-type': 'l',
+          scale: 'large',
+          status: 'draft',
+          'status-source': 'local',
+        },
+      });
+      expect(issues.some(i => i.message.includes('无法访问'))).toBe(true);
     } finally {
       await tc.cleanup();
     }

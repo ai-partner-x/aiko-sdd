@@ -15,46 +15,61 @@ language: zh-CN
 trace:
   upstream:
     - requirements.mdx
+    - stories.mdx
   downstream: []
 ---
 
 # 产品设计约束：<名称>
 
-本文是**产品给工程的设计约束**，不是技术架构。技术架构归 `architecture.md`，本文只装产品层面的"必须如此"。
+PD 需求包 = **PRD 叙事**（vision / stories / requirements / …）+ **可交互原型**（本文）。
+
+本文是产品给工程的**原型与设计约束**，不是技术架构。跨角色泳道流程在 `stories.mdx` 的 `SCEN-*.swimlane-diagram`；技术架构归 `architecture.mdx`。
 
 ## 索引
 
 | ID | 类型 | 标题 | 等级 | 状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| DESIGN-001 | prototype | 原型链接 | core | draft |
-| IA-001 | info-arch | 页面层级 | extended | draft |
-| INTERACT-001 | interaction | 关键交互 | core | draft |
-| INTEG-001 | integration | 集成点 | extended | draft |
-| CONSTR-001 | constraint | 已知技术约束 | extended | draft |
+| DESIGN-001 | prototype | 核心页面原型 | core | draft |
+| IA-001 | page-hierarchy | 页面层级 | extended | draft |
+| INTERACT-001 | state-handling | 关键交互 | core | draft |
+| INTEG-001 | product-integration | 集成点 | extended | draft |
+| CONSTR-001 | known-constraint | 已知技术约束 | extended | draft |
 
 ---
 
 ## 1. DESIGN-* 原型
 
-### DESIGN-001：原型与流程图
+> HTML 原型文件与本文同 change 目录放置；`prototype` 填相对路径。Workbench 可 iframe 预览。
+
+### DESIGN-001：核心页面原型
 
 ```yaml
 id: DESIGN-001
 status: draft
-type: prototype                    # [core] 至少首屏 + 核心流程
-links:
-  high-fidelity: <Figma / Sketch 链接>
-  flow-chart: <用户流程图链接>
-  screenshots:                     # 关键页面截图
-    - <截图链接 1>
-    - <截图链接 2>
-covered-screens:                   # 覆盖的页面/状态
-  - <页面 / 状态名>
+type: prototype
 owner: 产品.<姓名>
+description: <覆盖哪些页面 / 状态，与哪条 SCEN 对应>
+layout: |
+  <首屏布局说明：区块、主操作、关键字段>
+prototype: ./prototype/<feature>.html
+covered-screens:
+  - <页面 / 状态名>
+changes:
+  - action: add
+    field: <字段名>
+    detail: <相对上一版的变更说明>
 trace:
   upstream:
+    - SCEN-001
     - REQ-FN-<...>
 ```
+
+<!-- 可选：正文混排预览（与 yaml 字段二选一或并存） -->
+<!--
+## 原型预览
+
+<PrototypeFrame src="./prototype/<feature>.html" height="600" />
+-->
 
 ---
 
@@ -67,24 +82,26 @@ trace:
 ```yaml
 id: IA-001
 status: draft
-type: page-hierarchy               # [extended]
-hierarchy: |                       # 站点地图 / 页面层级
-  - 首页
-    - 工位申请
-      - 自然语言输入
-      - 表单输入
-    - 我的申请
-navigation:                        # 导航结构
-  primary:                         # 一级菜单
+type: page-hierarchy
+description: <站点地图说明>
+hierarchy-diagram: |
+  flowchart TD
+    Home[首页] --> A[模块 A]
+    A --> A1[子页面]
+navigation:
+  primary:
     - <菜单 1>
     - <菜单 2>
-  secondary:                       # 二级菜单
+  secondary:
     - <菜单 1.1>
-content-classification:            # [full] 内容分类
+content-classification:
   - by: <分类维度>
     values:
       - <分类 1>
       - <分类 2>
+trace:
+  upstream:
+    - DESIGN-001
 ```
 
 ---
@@ -96,26 +113,29 @@ content-classification:            # [full] 内容分类
 ```yaml
 id: INTERACT-001
 status: draft
-type: state-handling               # [core] 任何项目必填
+type: state-handling
+description: <页面 / 组件交互概述>
 related-screen: <页面名>
-states:                            # [core] loading / 空 / 错 必填
+states:
   - state: loading
     behavior: <显示什么 / 多久后超时 / 是否可取消>
   - state: empty
     behavior: <无数据时显示什么 / 是否提供引导>
   - state: error
-    behavior: <错误提示文案 / 是否提供重试 / 是否记录日志>
-  - state: unauthorized            # [extended]
-    behavior: <未登录时如何跳转 / 是否保留意图>
-feedback:                          # [extended] 操作反馈
+    behavior: <错误提示文案 / 是否提供重试>
+feedback:
   - action: <用户动作>
     feedback: <系统反馈,例: toast / 模态 / 内联>
     duration: <持续时长>
-related-acceptance:
-  - ACC-<...>
+state-diagram: |
+  flowchart LR
+    idle --> loading
+    loading --> success
+    loading --> error
 trace:
   upstream:
     - REQ-FN-<...>
+    - DESIGN-001
 ```
 
 ---
@@ -127,13 +147,19 @@ trace:
 ```yaml
 id: INTEG-001
 status: draft
-type: product-integration          # [extended] 产品视角的集成需求,不是技术方案
+type: product-integration
+description: <集成概述>
 target: <集成对象,例: 企业微信扫码登录>
 purpose: <为什么必须打通>
 user-experience: <用户视角的体验要求>
-data-flow: <信息流向,产品视角>
-constraints:                       # 产品视角约束
-  - <约束 1>
+data-flow-diagram: |
+  sequenceDiagram
+    participant U as 用户
+    participant S as 本系统
+    participant X as 外部系统
+    U->>S: 发起操作
+    S->>X: 调用集成
+    X-->>S: 返回结果
 trace:
   upstream:
     - REQ-FN-<...>
@@ -148,13 +174,13 @@ trace:
 ```yaml
 id: CONSTR-001
 status: draft
-type: known-constraint             # [extended]
+type: known-constraint
 constraint: <必须用 X / 兼容 Y / 本地化部署 / ...>
 reason: <来自合规 / 现有系统 / 战略决策 / 客户合同>
 impact: <对设计的影响>
 trace:
   upstream:
-    - VISION-001                   # 来源
+    - VISION-001
 ```
 
 ---
@@ -173,7 +199,8 @@ trace:
 
 ## 禁止
 
-- 不写表结构、API 字段、缓存 key（那是 `architecture.md` / `design.md`）。
+- 不写表结构、API 字段、缓存 key（那是 `architecture.mdx` / `design.mdx`）。
+- 不写跨角色业务泳道流程（那是 `stories.mdx` 的 `SCEN-*.swimlane-diagram`）。
 - 不写视觉规范 / Design System（跨项目复用，不在 PD 范围）。
 - 不把交互逻辑写在 `requirements.mdx` 里。
 - 不写工程实施步骤（那是 `tasks.md`）。

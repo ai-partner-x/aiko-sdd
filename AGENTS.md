@@ -75,7 +75,7 @@ PD(10)、架构(3)、测试(2)三个 schema 不分档,但**每个制品的 instr
   - 通用: review-log
 - 全部 schema 与模板: `openspec/schemas/**/*.yaml` 的 `description` / `instruction` / `notes`,以及 `openspec/schemas/**/templates/*.md` 的正文与说明性注释。
 - 全部项目文档: `docs/**/*.md`、`requirements/**/*.md`、`README.md`。
-- 全部 skill / command 描述与正文: `.cursor/skills/**/SKILL.md`、`.cursor/commands/*.md`。
+- 全部 skill / command 描述与正文: `plugins/aiko-openspec/skills/**/SKILL.md`、`plugins/aiko-openspec/commands/*.md`（Studio/Cursor 安装 plugin；`.cursor/skills/` 为开发副本）。
 - review-log、PR description、commit message 中文优先。
 
 ### 允许保留英文（不算违规）

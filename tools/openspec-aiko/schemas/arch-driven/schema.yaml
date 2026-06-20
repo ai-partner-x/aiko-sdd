@@ -1,0 +1,149 @@
+name: arch-driven
+version: 2
+lane: arch
+laneLabel: 架构
+laneShortLabel: 架构
+laneOrder: 1
+description: |
+  架构师工作流。产出系统级架构: architecture / adr / quality-attributes。
+  上游: pd-driven (requirements / acceptance / nfr / ai-spec)。
+  下游: spec-driven-* 5 档变体 (proposal / specs / design / tasks)。
+  约束: docs/single-source-of-truth.md (架构层制品只写跨 capability 的决策,
+  不重复 PRD 业务规则,不写 capability 内部实现)。
+  change-type 分档(docs/agile-tiers.md): xs / s / tech / m / l 决定本 schema 哪些制品启用。
+
+# change-type SSoT:
+#   每个 artifact 下的 `changeTypes` 字段是档位启用规则的唯一真相源。
+#   AI 起草前先读 .openspec.yaml 的 change-type,再查 artifact.changeTypes。
+#
+# Entity schema:
+#   每个 artifact 可选 `entitySchema: entities/<artifact>.yaml`。
+#   定义 ## ID + ```yaml 实体的字段类型、布局与校验规则。
+
+artifacts:
+  - id: architecture
+    generates: architecture.mdx
+    description: 系统级架构概览 (跨 capability 集成、共享接口、全局降级、安全/可观测体系)
+    template: architecture.mdx
+    entitySchema: entities/architecture.yaml
+    changeTypes: { xs: skip, s: skip, tech: optional, m: required, l: required }
+    instruction: |
+      编写 architecture.md。本文是架构层 SSoT。
+
+      职责边界 (P0):
+      - 只写跨 capability 的架构决策。
+      - 不重复需求包内容 (REQ-*/ACC-*/NFR-*) ,通过 ID 引用。
+      - 不写 capability 内部实现 (那是开发 design.md 的事)。
+      - capability 内部技术栈、表结构、API 字段细节属于 design.md,不进 architecture.md。
+
+      必填章节:
+      - 系统目标: trace 到 requirements.md (REQ-*),不重写。
+      - 系统分层图: 前端 / 后端 / AI / 数据,mermaid。
+      - 跨 capability 集成图: 各 capability 模块、调用关系、消息流,mermaid。
+      - 关键边界: 哪些是本架构定义、哪些是 capability 内部 (清单)。
+      - 共享接口契约: 跨 capability 的接口规范 (传输协议、字段约定、错误码)。
+      - 全局降级策略: AI 不可用 / 数据库降级 / 网络故障的统一处理 (trace 到 ACC-FALLBACK)。
+      - 安全体系: 网络隔离、鉴权、加密 (trace 到 REQ-NFR-SEC-*)。
+      - 可观测体系: traceId 传递、日志、metric、trace 链路 (trace 到 REQ-NFR-OBS-*)。
+      - 引用 ADR 列表: 关键决策都要有 adr.md 条目。
+      - 引用 quality-attributes 列表: 架构层质量属性目标。
+
+      ID 规范:
+      - ARCH-* 三位数序号,例 ARCH-001 (系统分层) / ARCH-010 (NLP 集成图) /
+        ARCH-020 (全局降级)。
+      - 一经 approved 不可改名。
+
+      AI 守门:
+      - 所有 AI capability 必须列出降级路径,无降级路径拒绝 review 通过。
+      - 不允许引入公网 LLM/API/SaaS (AGENTS.md §Hard Constraints)。
+
+      change-type 适配:
+      - xs / s: 跳过本制品。
+      - tech: 选填(本档以 ADR 承担决策记录,architecture 仅当影响系统分层时才补)。
+      - m / l: 必填。
+    requires: []
+
+  - id: adr
+    generates: adr.mdx
+    description: 架构决策记录 (Architecture Decision Records)
+    template: adr.mdx
+    entitySchema: entities/adr.yaml
+    changeTypes: { xs: skip, s: conditional, tech: required, m: required, l: required }
+    conditionalWhen:
+      s: 本次改动引入新依赖 / 新选型 / 新协议
+    instruction: |
+      编写 adr.md。承载架构层所有关键决策的 4 段式记录。
+
+      四段式 (每条 ADR 必填):
+      - Context: 决策背景、约束、相关需求 (REQ-*/ACC-*)。
+      - Options: 候选方案列表,每个含优缺点、成本估算、风险。
+      - Decision: 选定方案 + 理由 (为什么选这个而不是其他)。
+      - Consequences: 正面后果、负面后果、后续动作。
+
+      ID 规范:
+      - ADR-* 三位数序号,例 ADR-001 (NLP 模型选型) / ADR-002 (向量库选型)。
+      - status: proposed | accepted | deprecated | superseded
+      - superseded 时必须填 superseded-by: ADR-XXX。
+
+      触发 ADR 的情况:
+      - 选型决策 (框架/库/服务)。
+      - 跨 capability 的接口约定。
+      - 降级、熔断、缓存、限流策略选择。
+      - 数据存储与索引方案。
+      - 任何"将来要后悔的决策"。
+
+      不进 ADR 的情况:
+      - capability 内部实现细节。
+      - 业务规则 (那是 PD 的事)。
+      - 验收门禁 (那是 acceptance.md)。
+
+      change-type 适配:
+      - xs: 跳过(无决策容器,有决策即升档)。
+      - s:  触发条件式必填: 引入新依赖 / 新选型 / 新协议时创建; 否则留 SKIPPED-CONDITIONAL。
+      - tech: 必填(本档承担「为什么改」+「选了哪个方案」双重职能)。
+      - m / l: 必填。
+
+      与 spec-driven-tech ADR 的 ID 关系:
+      - 共享 ADR-* 顺序 ID 空间, tech 档延续 m/l 档已有序号继续递增。
+      - 本制品(arch-driven)是产品上线前主档 ADR;
+        tech 档 ADR 是上线后日常工程决策。两者按时间顺序衔接 ID,不重复。
+    requires:
+      - architecture
+
+  - id: quality-attributes
+    generates: quality-attributes.mdx
+    description: 架构层质量属性目标与实现策略
+    template: quality-attributes.mdx
+    entitySchema: entities/quality-attributes.yaml
+    changeTypes: { xs: skip, s: skip, tech: skip, m: optional, l: required }
+    instruction: |
+      编写 quality-attributes.md。本文连接 nfr.md (业务侧目标) 与 architecture.md
+      (技术侧实现) 的桥梁。
+
+      职责:
+      - 每条 QA-* 对应一条或多条 REQ-NFR-*,声明架构层如何实现 NFR 目标。
+      - 描述 "实现策略" 而不是 "目标值" (目标值在 nfr.md)。
+      - 例: nfr.md 写 "parse_latency_p95_ms <= 5000",quality-attributes.md 写
+        "通过 ASR 流式 + 模型本地化 + 50 并发线程池实现 <= 5s,瓶颈在 GPU 推理"。
+
+      必填章节 (每条 QA):
+      - id: QA-*
+      - trace: REQ-NFR-* (上游) + ARCH-* / ADR-* (相关架构)
+      - 目标摘要 (引用 nfr.md 目标值)
+      - 实现策略 (技术手段)
+      - 风险与缓解 (实现策略不到位时的后备)
+      - 验证方式 (架构层如何观测/测试)
+
+      ID 规范:
+      - QA-PERF-* / QA-AVAIL-* / QA-SEC-* / QA-OBS-* / QA-COMPAT-*。
+
+      可选:
+      - 简单项目可省略本文,直接在 architecture.md 各章节末尾标 "implements REQ-NFR-*"。
+      - 中大型项目必填,作为架构层与需求层的对账表。
+
+      change-type 适配:
+      - xs / s / tech: 跳过本制品。
+      - m: 选填(scale: medium 可省, scale: large 必填)。
+      - l: 必填。
+    requires:
+      - architecture

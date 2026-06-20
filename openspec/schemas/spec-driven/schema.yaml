@@ -17,12 +17,16 @@ description: |
 #   s 档无 design,可在 tasks 中用注释承载关键实现思路(<= 5 行)。
 #   m 档为标准档(proposal + specs + design + tasks 全 4 件)。
 #   l 档同 m 但每件 instruction 更严(详见各 artifact 的「档位适配」段)。
+#
+# Entity schema:
+#   每个 artifact 可选 `entitySchema: entities/<artifact>.yaml`（specs 扫描 specs/** 下所有 spec.mdx）。
 
 artifacts:
   - id: proposal
     generates: proposal.mdx
     description: 工程 change 启动说明 (Why / What Changes / Impact)
     template: proposal.mdx
+    entitySchema: entities/proposal.yaml
     changeTypes: { xs: skip, s: required, tech: skip, m: required, l: required }
     instruction: |
       编写 proposal.md。引用上游 PD + 架构,不重述。
@@ -54,6 +58,7 @@ artifacts:
     generates: "specs/**/*.mdx"
     description: capability 对外行为契约 (EARS + Gherkin 场景)
     template: spec.mdx
+    entitySchema: entities/specs.yaml
     changeTypes: { xs: skip, s: required, tech: skip, m: required, l: required }
     instruction: |
       编写 specs/<capability>/spec.md。
@@ -93,6 +98,7 @@ artifacts:
     generates: design.mdx
     description: capability 内部实现设计 (架构引用 + 数据流 + 降级实现 + 回滚)
     template: design.mdx
+    entitySchema: entities/design.yaml
     changeTypes: { xs: skip, s: skip, tech: required, m: required, l: required }
     instruction: |
       编写 design.md。引用 arch-driven 的 ARCH- / ADR- / QA-,只写 capability 内部实现。
@@ -137,6 +143,7 @@ artifacts:
     generates: tasks.mdx
     description: 可执行实施清单 (按档位含正常 / 降级 / 性能 / 兼容性 / 灰度 / 回滚)
     template: tasks.mdx
+    entitySchema: entities/tasks.yaml
     changeTypes: { xs: required, s: required, tech: required, m: required, l: required }
     instruction: |
       编写 tasks.md。checkbox 格式 `- [ ] X.Y 描述`,供 /opsx:apply 跟踪。

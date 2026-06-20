@@ -89,6 +89,8 @@ export const entitySchemaValidator: AikoValidator = {
         for (const block of blocks) {
           const blockIssues = validateEntityYamlBlock(entitySchema, block.entityId, block.data, {
             enforceCoreTier: enforceCore,
+            projectRoot,
+            sourceFileDir: path.dirname(absPath),
           });
           for (const bi of blockIssues) {
             issues.push({

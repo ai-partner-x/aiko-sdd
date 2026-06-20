@@ -11,4 +11,4 @@ tests/e2e/api/test_inactive_store_block.py .                             [ 75%]
 tests/e2e/api/test_store_onboard.py .                                    [100%]
 
 - generated xml file: /Users/moyin/Documents/code/local/ai/aiko-sdd/examples/store-admin-demo/artifacts/pytest-junit.xml -
-============================== 4 passed in 0.04s ===============================
+============================== 4 passed in 0.05s ===============================

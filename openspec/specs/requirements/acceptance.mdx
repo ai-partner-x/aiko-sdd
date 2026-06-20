@@ -354,3 +354,50 @@ baseline: 0.98
   2. 渠道成功回调
   3. 订单详情与支付单均为 paid；重复回调幂等
 ```
+
+## ACC-EMF-LOGIN-SUCCESS：登录成功并建立会话
+
+```yaml
+id: ACC-EMF-LOGIN-SUCCESS
+status: draft
+type: functional
+requirements:
+  - REQ-FN-EMF-001
+expr: login_success_rate == 1.0
+metric: login_success_rate
+target: "= 1.0"
+unit: ratio
+measurement: api-e2e-and-browser-e2e
+dataset: emf-login-20-samples
+baseline: 0.95
+description: |
+  1. 合法账号 + 密码登录返回成功并建立会话
+  2. 非法账号或密码登录返回失败且无会话
+  3. 未登录访问下单/支付接口返回 401
+owner: 产品.E2E
+```
+
+---
+
+## ACC-EMF-ORDER-PAID：下单到支付端到端
+
+```yaml
+id: ACC-EMF-ORDER-PAID
+status: draft
+type: functional
+requirements:
+  - REQ-FN-EMF-002
+  - REQ-FN-EMF-003
+expr: order_paid_e2e_success_rate == 1.0
+metric: order_paid_e2e_success_rate
+target: "= 1.0"
+unit: ratio
+measurement: api-e2e-and-browser-e2e
+dataset: emf-order-paid-20-samples
+baseline: 0.95
+description: |
+  1. 已登录用户选择 SKU 并提交订单（pending_payment）
+  2. 通过 mock-pay 发起并完成支付
+  3. 订单状态推进至 paid，重复支付被拒绝
+owner: 产品.E2E
+```

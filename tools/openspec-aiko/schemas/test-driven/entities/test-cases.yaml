@@ -1,0 +1,93 @@
+artifact: test-cases
+version: 2
+description: |
+  test-cases.mdx 内 TC-* 实体。E2E 步骤矩阵(table)；可选 mermaid 流程图。
+
+entityTypes:
+  TC:
+    label: 测试用例
+    idPattern: '^TC-[A-Z0-9-]+-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, priority, type, automation] }
+        - { title: 说明, fields: [description, flow, preconditions] }
+        - { title: 步骤, fields: [steps] }
+        - { title: 流程, fields: [flow-diagram] }
+        - { title: 执行, fields: [expected, verification, dataset] }
+        - { title: 追溯, fields: [acc-ref, trace] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [designed, ready, blocked, deprecated]
+    layout: badge
+    tier: core
+  priority:
+    role: metadata
+    type: enum
+    label: 优先级
+    values: [P0, P1, P2, P3]
+    layout: badge
+    tier: core
+  type:
+    role: metadata
+    type: enum
+    label: 类型
+    values: [e2e, api, ui, integration, performance, accuracy, security, fallback, unit]
+    layout: badge
+    tier: core
+  automation:
+    role: metadata
+    type: enum
+    label: 自动化
+    values: [api, browser, manual, benchmark]
+    layout: badge
+    tier: core
+  description: { role: body, type: markdown, label: 说明, layout: block, inline: true, tier: core }
+  flow: { role: body, type: string, label: 流程摘要, layout: row, tier: core }
+  preconditions: { role: body, type: string-list, label: 前置条件, layout: list, tier: core }
+  steps:
+    role: body
+    type: table
+    label: 步骤
+    layout: table
+    tier: core
+    itemFields:
+      step: { type: number, label: 序号 }
+      action: { type: markdown, label: 操作 }
+      expected: { type: markdown, label: 期望 }
+  flow-diagram:
+    role: body
+    type: mermaid
+    label: 用例流程图
+    layout: diagram-block
+    tier: extended
+  expected: { role: body, type: markdown, label: 总体期望, layout: block, inline: true, tier: core }
+  verification: { role: body, type: string, label: 脚本路径, layout: row, tier: core }
+  dataset: { role: body, type: string, label: 数据集, layout: row, tier: extended }
+  acc-ref:
+    role: body
+    type: entity-ref-list
+    label: ACC 引用
+    refPrefixes: [ACC]
+    tier: core
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core
+
+layouts:
+  index:
+    kind: table
+    columns:
+      - { key: id, label: ID }
+      - { key: automation, label: 自动化 }
+      - { key: type, label: 类型 }
+      - { key: acc-ref, label: ACC }
+      - { key: priority, label: 优先级 }
+      - { key: status, label: 状态 }

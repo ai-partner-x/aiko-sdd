@@ -1,0 +1,175 @@
+artifact: product-design
+version: 2
+description: |
+  product-design.mdx 内 DESIGN / IA / INTERACT / INTEG / CONSTR 实体。
+  原型层：HTML 原型(prototype)、信息架构与交互约束；跨角色泳道流程在 stories.mdx 的 SCEN-*。
+
+entityTypes:
+  DESIGN:
+    label: 设计稿与流程
+    idPattern: '^DESIGN-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, type, owner] }
+        - { title: 说明, fields: [description, layout, changes] }
+        - { title: 原型, fields: [prototype] }
+        - { title: 关联, fields: [covered-screens, trace] }
+  IA:
+    label: 信息架构
+    idPattern: '^IA-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 架构, fields: [description, hierarchy-diagram, navigation] }
+        - { title: 分类, fields: [content-classification] }
+  INTERACT:
+    label: 交互
+    idPattern: '^INTERACT-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 交互, fields: [description, related-screen, states, feedback] }
+        - { title: 状态机, fields: [state-diagram] }
+  INTEG:
+    label: 集成点
+    idPattern: '^INTEG-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 集成, fields: [description, target, purpose, user-experience] }
+        - { title: 数据流, fields: [data-flow-diagram] }
+  CONSTR:
+    label: 已知约束
+    idPattern: '^CONSTR-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 约束, fields: [description, constraint, reason, impact] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  type:
+    role: metadata
+    type: enum
+    label: 类型
+    values: [prototype, page-hierarchy, state-handling, product-integration, known-constraint, modification]
+    layout: badge
+    tier: core
+  owner: { role: system, type: string, label: Owner, layout: readonly, tier: core }
+  description:
+    role: body
+    type: markdown
+    label: 说明
+    layout: block
+    inline: true
+    tier: core
+  layout:
+    role: body
+    type: markdown
+    label: 布局说明
+    layout: block
+    inline: true
+    tier: core
+  changes:
+    role: body
+    type: table
+    label: 字段变更
+    layout: table
+    tier: core
+    itemFields:
+      action: { type: enum, label: 动作 }
+      field: { type: string, label: 字段 }
+      detail: { type: string, label: 说明 }
+  prototype:
+    role: body
+    type: prototype
+    label: 原型预览
+    layout: iframe
+    tier: core
+    nullable: false
+    notes: |
+      路径字符串或 { src, height? }。nullable=false：不得为空；一旦填写则目标须在项目内存在且可读。
+      以 examples/、openspec/、docs/、scripts/ 开头时相对项目根解析；否则相对制品文件所在目录。
+  covered-screens: { role: body, type: string-list, label: 覆盖页面, layout: list, tier: extended }
+  hierarchy-diagram:
+    role: body
+    type: mermaid
+    label: 站点地图
+    layout: diagram-block
+    tier: core
+  navigation:
+    role: body
+    type: object
+    label: 导航结构
+    layout: block
+    tier: extended
+  content-classification:
+    role: body
+    type: table
+    label: 内容分类
+    layout: table
+    tier: full
+    itemFields:
+      by: { type: string, label: 维度 }
+      values: { type: string-list, label: 取值 }
+  related-screen: { role: body, type: string, label: 关联页面, layout: row, tier: core }
+  states:
+    role: body
+    type: table
+    label: 交互状态
+    layout: table
+    tier: core
+    itemFields:
+      state: { type: string, label: 状态 }
+      behavior: { type: markdown, label: 行为 }
+  feedback:
+    role: body
+    type: table
+    label: 操作反馈
+    layout: table
+    tier: extended
+    itemFields:
+      action: { type: string, label: 动作 }
+      feedback: { type: string, label: 反馈 }
+      duration: { type: string, label: 时长 }
+  state-diagram:
+    role: body
+    type: mermaid
+    label: 状态机图
+    layout: diagram-block
+    tier: extended
+  target: { role: body, type: string, label: 集成对象, layout: row, tier: core }
+  purpose: { role: body, type: markdown, label: 目的, layout: block, inline: true, tier: core }
+  user-experience: { role: body, type: markdown, label: 用户体验, layout: block, inline: true, tier: extended }
+  data-flow-diagram:
+    role: body
+    type: mermaid
+    label: 数据流（产品视角）
+    layout: diagram-block
+    tier: extended
+  constraint: { role: body, type: markdown, label: 约束, layout: block, inline: true, tier: core }
+  reason: { role: body, type: markdown, label: 原因, layout: block, inline: true, tier: extended }
+  impact: { role: body, type: markdown, label: 影响, layout: block, inline: true, tier: core }
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core
+
+# 制品级：跨平台一致性矩阵（正文 markdown 表，非 yaml 实体）
+layouts:
+  index:
+    kind: table
+    columns:
+      - { key: id, label: ID }
+      - { key: type, label: 类型 }
+      - { key: title, label: 标题, source: heading }
+      - { key: tier, label: 等级 }
+      - { key: status, label: 状态 }
+  platform-matrix:
+    kind: table
+    description: 跨平台一致性矩阵（full 档必填，正文 markdown 表）

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "./hooks/run-hook.cmd session-start"
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "./hooks/run-hook.cmd diagram-lint-post-tool-use",
+        "matcher": "Write|StrReplace|Edit|ApplyPatch|MultiEdit|NotebookEdit"
+      }
+    ]
+  }
+}

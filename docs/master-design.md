@@ -723,9 +723,12 @@ aiko:
 | **决策树 + 19×5 矩阵详细版** | [agile-tiers.md](agile-tiers.md) | 建新 change 时 |
 | **SSoT 准则 + 禁止重复清单** | [single-source-of-truth.md](single-source-of-truth.md) | 起草任意制品时 |
 | **12 个 Validator 完整规则** | [validator-catalog.md](validator-catalog.md) | Validator 报错时 |
+| **Entity Schema 实现定义** | [entity-schema.md](entity-schema.md) | 起草 / 校验 / 渲染实体字段时 |
 | **本地 + CI 集成** | [openspec-ci.md](openspec-ci.md) | 配置 hook / CI |
 | **端到端真实日志** | [end-to-end-walkthrough.md](end-to-end-walkthrough.md) | 想看完整流程 demo |
 | **跨 change 引用图** | [trace-graph.md](trace-graph.md) | 自动生成,看依赖网络 |
+| **开发 × 分支 × 门禁总览** | [architecture-overview.md](architecture-overview.md) | 一图读懂主流程 |
+| **原子能力与编排配方** | [atomic-capabilities.md](atomic-capabilities.md) | 需求类型如何组合原子 |
 | **Validator 源码 README** | [../tools/openspec-aiko/src/aiko/README.md](../tools/openspec-aiko/src/aiko/README.md) | 加新 Validator 时 |
 | **项目宪法** | [../AGENTS.md](../AGENTS.md) | **必读** |
 

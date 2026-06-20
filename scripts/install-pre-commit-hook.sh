@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# 安装 git pre-commit hook,使每次 commit 自动跑 aiko-validate.sh。
+# 安装 pre-commit framework hook（.pre-commit-config.yaml 为单一真相源）。
 #
 # 用法:
-#   ./scripts/install-pre-commit-hook.sh         # 安装
+#   ./scripts/install-pre-commit-hook.sh              # 安装
 #   ./scripts/install-pre-commit-hook.sh --uninstall  # 卸载
 #
+# 依赖:
+#   pip install -r requirements-dev.txt   # 或 brew install pre-commit
+#
 # 跳过 hook 提交(紧急情况):
+#   SKIP_AIKO_VALIDATE=1 git commit ...
 #   git commit --no-verify
 
 set -euo pipefail
@@ -18,55 +22,54 @@ if [ ! -d ".git" ]; then
   exit 1
 fi
 
-HOOK_PATH=".git/hooks/pre-commit"
-MARKER='# AIKO_PRE_COMMIT_HOOK_v1'
+LEGACY_HOOK=".git/hooks/pre-commit"
+LEGACY_MARKER='# AIKO_PRE_COMMIT_HOOK_v1'
+CONFIG=".pre-commit-config.yaml"
+
+remove_legacy_hook() {
+  if [ -f "$LEGACY_HOOK" ] && grep -q "$LEGACY_MARKER" "$LEGACY_HOOK"; then
+    rm "$LEGACY_HOOK"
+    echo "已移除旧版手写 hook: $LEGACY_HOOK"
+  fi
+}
 
 if [ "${1:-}" = "--uninstall" ]; then
-  if [ -f "$HOOK_PATH" ] && grep -q "$MARKER" "$HOOK_PATH"; then
-    rm "$HOOK_PATH"
-    echo "已卸载 pre-commit hook: $HOOK_PATH"
-  else
+  removed=0
+  if command -v pre-commit >/dev/null 2>&1; then
+    if pre-commit uninstall >/dev/null 2>&1; then
+      echo "已卸载 pre-commit framework hook"
+      removed=1
+    fi
+  fi
+  if [ -f "$LEGACY_HOOK" ] && grep -q "$LEGACY_MARKER" "$LEGACY_HOOK"; then
+    rm "$LEGACY_HOOK"
+    echo "已移除旧版手写 hook: $LEGACY_HOOK"
+    removed=1
+  fi
+  if [ "$removed" -eq 0 ]; then
     echo "未发现已安装的 Aiko pre-commit hook,无需卸载。"
   fi
   exit 0
 fi
 
-# 已存在的 hook 不属于 Aiko: 备份并提示
-if [ -f "$HOOK_PATH" ] && ! grep -q "$MARKER" "$HOOK_PATH"; then
-  BACKUP="${HOOK_PATH}.bak.$(date +%Y%m%d-%H%M%S)"
-  echo "WARNING: $HOOK_PATH 已存在,已备份到 $BACKUP" >&2
-  mv "$HOOK_PATH" "$BACKUP"
+if [ ! -f "$CONFIG" ]; then
+  echo "ERROR: 找不到 $CONFIG" >&2
+  exit 1
 fi
 
-cat > "$HOOK_PATH" <<EOF
-#!/usr/bin/env bash
-$MARKER
-
-# 仅当本次 commit 包含 openspec/ / AGENTS.md / docs/ 改动时才跑校验
-if ! git diff --cached --name-only | grep -qE '^(openspec/|AGENTS\.md|docs/|scripts/aiko-validate\.sh|\.github/workflows/openspec-validate\.yml)'; then
-  exit 0
+if ! command -v pre-commit >/dev/null 2>&1; then
+  echo "ERROR: 未找到 pre-commit CLI。" >&2
+  echo "请先安装: pip install -r requirements-dev.txt" >&2
+  echo "或: brew install pre-commit" >&2
+  exit 1
 fi
 
-# 可设置 SKIP_AIKO_VALIDATE=1 跳过(例如 WIP commit)
-if [ "\${SKIP_AIKO_VALIDATE:-0}" = "1" ]; then
-  echo "[aiko-pre-commit] SKIP_AIKO_VALIDATE=1,跳过校验。" >&2
-  exit 0
-fi
+remove_legacy_hook
+chmod +x scripts/hooks/aiko-validate-precommit.sh scripts/aiko-validate.sh scripts/bootstrap-openspec.sh 2>/dev/null || true
+pre-commit install --install-hooks
 
-# 项目根
-PROJECT_ROOT="\$(git rev-parse --show-toplevel)"
-SCRIPT="\$PROJECT_ROOT/scripts/aiko-validate.sh"
-
-if [ ! -x "\$SCRIPT" ]; then
-  echo "[aiko-pre-commit] WARNING: \$SCRIPT 不可执行,跳过 Aiko 校验。" >&2
-  exit 0
-fi
-
-cd "\$PROJECT_ROOT"
-"\$SCRIPT"
-EOF
-
-chmod +x "$HOOK_PATH"
-echo "已安装 pre-commit hook: $HOOK_PATH"
-echo "跳过本次校验: SKIP_AIKO_VALIDATE=1 git commit ..."
+echo "已安装 pre-commit framework: $CONFIG"
+echo "手动全量校验: pre-commit run --all-files"
+echo "跳过 OpenSpec 校验: SKIP_AIKO_VALIDATE=1 git commit ..."
+echo "跳过全部 hook: git commit --no-verify ..."
 echo "永久卸载: ./scripts/install-pre-commit-hook.sh --uninstall"

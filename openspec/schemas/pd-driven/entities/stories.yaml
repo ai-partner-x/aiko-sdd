@@ -1,0 +1,132 @@
+artifact: stories
+version: 2
+description: |
+  stories.mdx 内 SCEN / STORY 实体。
+  PRD 叙事层：每条 SCEN-* 用 PlantUML 泳道图表达跨角色主路径/异常路径。
+
+entityTypes:
+  SCEN:
+    label: 用户场景
+    idPattern: '^SCEN-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, type, persona] }
+        - { title: 触发与路径, fields: [trigger, main-flow, expected-outcome] }
+        - { title: 泳道流程图, fields: [swimlane-diagram] }
+        - { title: 约束与关联, fields: [constraints, related-scenarios, trace] }
+  STORY:
+    label: 用户故事
+    idPattern: '^STORY-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 故事, fields: [narrative, priority, persona] }
+        - { title: 关联, fields: [scenarios, acceptance, related-stories, trace] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  type:
+    role: metadata
+    type: enum
+    label: 场景类型
+    values: [happy-path, error-path, edge-case]
+    layout: badge
+    tier: core
+  priority:
+    role: metadata
+    type: enum
+    label: 优先级
+    values: [P0, P1, P2]
+    layout: badge
+    tier: core
+  narrative:
+    role: body
+    type: markdown
+    label: 叙事
+    layout: block
+    inline: true
+    tier: core
+  trigger:
+    role: body
+    type: markdown
+    label: 触发条件
+    layout: block
+    inline: true
+    tier: core
+  persona:
+    role: body
+    type: entity-ref
+    label: 角色
+    refPrefixes: [PERSONA]
+    tier: extended
+  main-flow:
+    role: body
+    type: string-list
+    label: 主路径步骤
+    layout: list
+    tier: core
+  expected-outcome:
+    role: body
+    type: markdown
+    label: 期望结果
+    layout: block
+    inline: true
+    tier: core
+  swimlane-diagram:
+    role: body
+    type: plantuml
+    label: 泳道流程图
+    layout: diagram-block
+    tier: core
+  constraints:
+    role: body
+    type: string-list
+    label: 约束
+    layout: list
+    tier: extended
+  related-scenarios:
+    role: body
+    type: entity-ref-list
+    label: 关联场景
+    refPrefixes: [SCEN]
+    tier: full
+  acceptance:
+    role: body
+    type: entity-ref-list
+    label: 验收
+    refPrefixes: [ACC]
+    tier: core
+  related-stories:
+    role: body
+    type: entity-ref-list
+    label: 关联故事
+    refPrefixes: [STORY]
+    tier: extended
+  scenarios:
+    role: body
+    type: entity-ref-list
+    label: 场景
+    refPrefixes: [SCEN]
+    tier: extended
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core
+
+layouts:
+  index:
+    kind: table
+    columns:
+      - { key: id, label: ID }
+      - { key: type, label: 类型 }
+      - { key: title, label: 标题, source: heading }
+      - { key: priority, label: 优先级 }
+      - { key: status, label: 状态 }

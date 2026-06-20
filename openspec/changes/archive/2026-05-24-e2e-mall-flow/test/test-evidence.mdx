@@ -1,0 +1,83 @@
+---
+id: e2e-mall-flow-test
+schema: test-driven
+artifact: test-evidence
+version: 1
+status: partial
+owner: 测试.E2E
+language: zh-CN
+scale: small
+trace:
+  upstream:
+    - openspec/changes/e2e-mall-flow-pd/acceptance.mdx
+    - openspec/changes/e2e-mall-flow-test/test-cases.mdx
+---
+
+# 测试证据：商城端到端生命周期
+
+> 跑测命令：`cd examples/e2e-mall-flow-demo && python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt && PYTHONPATH=$PWD .venv/bin/python -m pytest tests/ -q`
+> 日期 2026-05-24 · pipeline gate `e2e_run` exit=0（仅 pytest；playwright 已落脚本，gate 阶段跳过执行）。
+
+## 总览
+
+| ACC | TC | 结果 | 实测 | 证据 |
+| :--- | :--- | :--- | :--- | :--- |
+| ACC-EMF-LOGIN-SUCCESS | TC-EMF-API-E2E-001 | pass | pytest 1/1 | examples/e2e-mall-flow-demo/artifacts/pytest-result.txt |
+| ACC-EMF-LOGIN-SUCCESS | TC-EMF-UI-E2E-001 | skip | playwright 未在 gate 执行 | examples/e2e-mall-flow-demo/tests/e2e/browser/test_login_session.spec.ts |
+| ACC-EMF-ORDER-PAID | TC-EMF-API-E2E-002 | pass | pytest 1/1 | examples/e2e-mall-flow-demo/artifacts/pytest-result.txt |
+| ACC-EMF-ORDER-PAID | TC-EMF-UI-E2E-002 | skip | playwright 未在 gate 执行 | examples/e2e-mall-flow-demo/tests/e2e/browser/test_order_paid_flow.spec.ts |
+
+## ACC-EMF-LOGIN-SUCCESS
+
+```yaml
+id: ACC-EMF-LOGIN-SUCCESS
+status: partial
+related-tcs:
+  - TC-EMF-API-E2E-001
+  - TC-EMF-UI-E2E-001
+target: login_success_rate == 1.0
+measured: 1.0 (API only)
+unit: ratio
+run-date: 2026-05-24
+run-by: 测试.E2E
+build: develop@HEAD
+dataset: emf-login-20-samples
+evidence-files:
+  - examples/e2e-mall-flow-demo/artifacts/pytest-result.txt
+  - examples/e2e-mall-flow-demo/artifacts/pytest-junit.xml
+```
+
+### 摘要
+
+- API: `tests/e2e/api/test_login_session.py::test_login_session_flow` PASSED（合法/非法/未带 token 三场景）。
+- Browser: `tests/e2e/browser/test_login_session.spec.ts` 脚本已落地，gate 仅跑 pytest，未触发 playwright；后续随 CI playwright job 补齐。
+
+## ACC-EMF-ORDER-PAID
+
+```yaml
+id: ACC-EMF-ORDER-PAID
+status: partial
+related-tcs:
+  - TC-EMF-API-E2E-002
+  - TC-EMF-UI-E2E-002
+target: order_paid_e2e_success_rate == 1.0
+measured: 1.0 (API only)
+unit: ratio
+run-date: 2026-05-24
+run-by: 测试.E2E
+build: develop@HEAD
+dataset: emf-order-paid-20-samples
+evidence-files:
+  - examples/e2e-mall-flow-demo/artifacts/pytest-result.txt
+  - examples/e2e-mall-flow-demo/artifacts/pytest-junit.xml
+```
+
+### 摘要
+
+- API: `tests/e2e/api/test_order_paid_flow.py::test_order_to_paid_e2e` PASSED（pending → paid，重复支付 409）。
+- Browser: `tests/e2e/browser/test_order_paid_flow.spec.ts` 脚本已落地，gate 阶段未执行 playwright。
+
+### 备注
+
+- gate 历史见 `e2e-mall-flow/.openspec.yaml#aiko.pipeline.history[e2e_run]`，exit=0。
+- 归档说明：浏览器侧 TC 暂记 `skip`，下次 CI 接入 playwright 后回填 evidence 与 status=pass。

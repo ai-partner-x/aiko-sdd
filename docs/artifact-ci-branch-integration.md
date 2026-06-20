@@ -6,7 +6,7 @@
 >
 > - OpenSpec 三包：[payment-pd / payment-test / payment](../openspec/changes/)（`group: payment`）
 > - 代码 + E2E：[examples/payment-demo/](../examples/payment-demo/)
-> - CI 门禁：[.gitlab-ci.yml](../.gitlab-ci.yml) + [scripts/ci/payment-demo-e2e.sh](../scripts/ci/payment-demo-e2e.sh)
+> - CI 门禁（工程级）：[.gitlab-ci.yml](../.gitlab-ci.yml)（OpenSpec validate）；功能级 E2E：[scripts/aiko-merge-gate.sh](../scripts/aiko-merge-gate.sh) + [scripts/ci/](../scripts/ci/)
 > - MR 贴图（可选）：[examples/ci-mr-e2e-report/](../examples/ci-mr-e2e-report/)
 
 ---

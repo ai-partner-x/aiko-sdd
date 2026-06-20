@@ -34,7 +34,7 @@ aiko-sdd/
 ├── scripts/
 │   ├── bootstrap-openspec.sh    ← 初始化(只跑一次)
 │   ├── aiko-validate.sh         ← 校验脚本
-│   ├── install-pre-commit-hook.sh  ← 装 hook
+│   ├── install-pre-commit-hook.sh  ← 装 pre-commit framework
 │   └── build-trace-graph.sh     ← 生成 mermaid 引用图
 ├── tools/
 │   └── openspec-aiko/       ← vendored OpenSpec + Aiko 扩展(签入 git)
@@ -90,12 +90,15 @@ Aiko OpenSpec 校验汇总
 ## 3. 装 pre-commit hook(1 min)
 
 ```bash
+pip install -r requirements-dev.txt   # 或 brew install pre-commit
 ./scripts/install-pre-commit-hook.sh
 ```
 
-之后每次 `git commit` 会自动跑校验,违规拒提交。仅在你 stage 了 `openspec/`、`AGENTS.md`、`docs/`、`scripts/aiko-validate.sh` 等相关文件时才跑(无关 commit 0 影响)。
+之后每次 `git commit` 会自动跑 `.pre-commit-config.yaml` 里的 hook,其中 **`aiko-validate`** 在你 stage 了 `openspec/`、`scripts/`、`docs/` 等相关文件时跑 OpenSpec strict 全量校验,违规拒提交。
 
-紧急绕过:`SKIP_AIKO_VALIDATE=1 git commit ...`(应在 review-log 留痕)。
+手动全量:`pre-commit run --all-files`
+
+紧急绕过:`SKIP_AIKO_VALIDATE=1 git commit ...` 或 `git commit --no-verify`(应在 review-log 留痕)。
 
 ## 4. 建第一个 change(15 min)
 

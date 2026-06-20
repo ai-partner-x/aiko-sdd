@@ -1,0 +1,78 @@
+artifact: ai-spec
+version: 1
+description: ai-spec.mdx 内 AI-FRAME / MODEL / DATA / EVAL / GUARD 实体
+
+entityTypes:
+  AI-FRAME:
+    label: AI 问题框架
+    idPattern: '^AI-FRAME-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 框架, fields: [description, problem, approach] }
+  MODEL:
+    label: 模型
+    idPattern: '^MODEL-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 模型, fields: [description, provider, version, deployment] }
+  DATA:
+    label: 数据
+    idPattern: '^DATA-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 数据, fields: [description, source, isolation, retention] }
+  EVAL:
+    label: 评估
+    idPattern: '^EVAL-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 评估, fields: [description, metric, target, dataset, cadence] }
+  GUARD:
+    label: 护栏
+    idPattern: '^GUARD-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 护栏, fields: [description, rules, fallback] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  description:
+    role: body
+    type: markdown
+    label: 说明
+    layout: block
+    inline: true
+    tier: core
+  problem: { role: body, type: markdown, label: 问题, layout: block, inline: true, tier: core }
+  approach: { role: body, type: markdown, label: 方案, layout: block, inline: true, tier: core }
+  provider: { role: body, type: string, label: 提供方, layout: row, tier: core }
+  version: { role: body, type: string, label: 版本, layout: row, tier: core }
+  deployment:
+    role: body
+    type: enum
+    label: 部署
+    values: [enterprise-internal-only]
+    layout: row
+    tier: core
+  source: { role: body, type: string, label: 来源, layout: row, tier: core }
+  isolation:
+    role: body
+    type: enum
+    label: 隔离
+    values: [strict, moderate]
+    layout: row
+    tier: core
+  retention: { role: body, type: string, label: 保留, layout: row, tier: extended }
+  metric: { role: body, type: string, label: 指标, layout: row, tier: core }
+  target: { role: body, type: string, label: 目标, layout: row, tier: core }
+  dataset: { role: body, type: string, label: 数据集, layout: row, tier: core }
+  cadence: { role: body, type: string, label: 频率, layout: row, tier: extended }
+  rules: { role: body, type: string-list, label: 规则, layout: list, tier: core }
+  fallback: { role: body, type: markdown, label: 降级, layout: block, inline: true, tier: core }

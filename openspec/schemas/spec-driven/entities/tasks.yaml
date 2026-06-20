@@ -1,0 +1,59 @@
+artifact: tasks
+version: 1
+description: |
+  tasks.mdx 内 TASK-GRP-* 实体。按实施阶段分组的 checkbox 任务清单。
+
+entityTypes:
+  TASK-GRP:
+    label: 任务分组
+    idPattern: '^TASK-GRP-[0-9]{2}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, phase] }
+        - { title: 任务项, fields: [items] }
+        - { title: 追溯, fields: [trace] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, in-progress, done]
+    layout: badge
+    tier: core
+  phase:
+    role: metadata
+    type: enum
+    label: 阶段
+    values:
+      - prep
+      - implement
+      - unit-test
+      - perf
+      - fallback
+      - compat
+      - rollout
+      - rollback
+      - change-approval
+      - post-monitor
+    layout: badge
+    tier: core
+  items:
+    role: body
+    type: table
+    label: 任务项
+    layout: table
+    tier: core
+    itemFields:
+      seq: { type: string, label: 序号 }
+      description: { type: markdown, label: 描述 }
+      done: { type: enum, label: 完成, values: [yes, no] }
+      spec-scenario-ref: { type: string, label: 关联 Scenario }
+      acc-ref: { type: entity-ref, label: ACC, refPrefixes: [ACC] }
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core

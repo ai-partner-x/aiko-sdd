@@ -1,0 +1,18 @@
+{
+  "name": "aiko-openspec-dev",
+  "description": "Development marketplace for Aiko OpenSpec plugin",
+  "owner": {
+    "name": "Aiko Team"
+  },
+  "plugins": [
+    {
+      "name": "aiko-openspec",
+      "description": "Aiko OpenSpec skills, commands, and Claude Code hooks",
+      "version": "1.0.0",
+      "source": "./",
+      "author": {
+        "name": "Aiko Team"
+      }
+    }
+  ]
+}

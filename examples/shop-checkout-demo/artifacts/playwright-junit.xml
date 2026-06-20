@@ -1,0 +1,24 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="1.3623899999999998">
+<testsuite name="test_shop_payment_success.spec.ts" timestamp="2026-05-24T05:27:23.980Z" hostname="" tests="1" failures="0" skipped="0" time="0.429" errors="0">
+<testcase name="shop full payment success shows order paid" classname="test_shop_payment_success.spec.ts" time="0.429">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|playwright-test-results/test_shop_payment_success--bf1ee-nt-success-shows-order-paid/attachments/evidence-screenshot-7f3cf528e056868208bb6387ae466d516b633797.png]]
+
+[[ATTACHMENT|playwright-test-results/test_shop_payment_success--bf1ee-nt-success-shows-order-paid/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="test_shop_to_pending.spec.ts" timestamp="2026-05-24T05:27:23.980Z" hostname="" tests="1" failures="0" skipped="0" time="0.365" errors="0">
+<testcase name="shop select product to pending payment" classname="test_shop_to_pending.spec.ts" time="0.365">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|playwright-test-results/test_shop_to_pending-shop-select-product-to-pending-payment/attachments/evidence-screenshot-1c339a048613e4caae0d547cc792d41490029483.png]]
+
+[[ATTACHMENT|playwright-test-results/test_shop_to_pending-shop-select-product-to-pending-payment/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

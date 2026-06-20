@@ -1,0 +1,106 @@
+artifact: design
+version: 2
+description: |
+  design.mdx 内 DEV-DESIGN-* 实体（capability 内部实现设计）。
+  数据流/时序用 mermaid；tech 档含兼容性矩阵 table。
+
+entityTypes:
+  DEV-DESIGN:
+    label: 能力设计
+    idPattern: '^DEV-DESIGN-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 元数据, fields: [id, status, capability] }
+        - { title: 概述, fields: [description, scope, goals, non-goals] }
+        - { title: 架构引用, fields: [arch-refs] }
+        - { title: 数据与接口, fields: [data-model-table, api-table] }
+        - { title: 图表, fields: [data-flow-diagram, sequence-diagram, swimlane-diagram] }
+        - { title: 降级与回滚, fields: [degradation, rollback] }
+        - { title: tech 档, fields: [compat-matrix, drill-record] }
+        - { title: 追溯, fields: [req-ref, trace] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved]
+    layout: badge
+    tier: core
+  capability: { role: metadata, type: string, label: Capability, layout: row, tier: core }
+  description: { role: body, type: markdown, label: 说明, layout: block, inline: true, tier: core }
+  scope: { role: body, type: markdown, label: 范围, layout: block, inline: true, tier: core }
+  goals: { role: body, type: string-list, label: Goals, layout: list, tier: core }
+  non-goals: { role: body, type: string-list, label: Non-Goals, layout: list, tier: core }
+  arch-refs:
+    role: body
+    type: entity-ref-list
+    label: 架构引用
+    refPrefixes: [ARCH, ADR, QA]
+    tier: core
+  data-model-table:
+    role: body
+    type: table
+    label: 数据模型
+    layout: table
+    tier: core
+    itemFields:
+      entity: { type: string, label: 实体 }
+      field: { type: string, label: 字段 }
+      type: { type: string, label: 类型 }
+      notes: { type: string, label: 说明 }
+  api-table:
+    role: body
+    type: table
+    label: API
+    layout: table
+    tier: core
+    itemFields:
+      method: { type: enum, label: 方法, values: [GET, POST, PUT, PATCH, DELETE] }
+      path: { type: string, label: 路径 }
+      description: { type: string, label: 说明 }
+  data-flow-diagram:
+    role: body
+    type: mermaid
+    label: 数据流图
+    layout: diagram-block
+    tier: core
+  sequence-diagram:
+    role: body
+    type: mermaid
+    label: 时序图
+    layout: diagram-block
+    tier: core
+  swimlane-diagram:
+    role: body
+    type: plantuml
+    label: 泳道流程
+    layout: diagram-block
+    tier: extended
+  degradation: { role: body, type: markdown, label: 降级实现, layout: block, inline: true, tier: core }
+  rollback: { role: body, type: markdown, label: 回滚步骤, layout: block, inline: true, tier: core }
+  compat-matrix:
+    role: body
+    type: table
+    label: 兼容性矩阵
+    layout: table
+    tier: extended
+    itemFields:
+      dimension: { type: string, label: 维度 }
+      before: { type: string, label: 升级前 }
+      after: { type: string, label: 升级后 }
+      compat: { type: enum, label: 兼容性, values: [break, compat, unknown] }
+  drill-record: { role: body, type: markdown, label: 演练记录, layout: block, inline: true, tier: extended }
+  req-ref:
+    role: body
+    type: entity-ref-list
+    label: REQ 引用
+    refPrefixes: [REQ-FN, REQ-NFR]
+    tier: core
+  trace:
+    role: system
+    type: object
+    label: Trace
+    layout: readonly
+    tier: core

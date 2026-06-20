@@ -1,0 +1,60 @@
+artifact: risks
+version: 1
+description: risks.mdx 内 ASSUM / DEP / RISK 实体
+
+entityTypes:
+  ASSUM:
+    label: 假设
+    idPattern: '^ASSUM-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 假设, fields: [description, validation, impact-if-false] }
+  DEP:
+    label: 依赖
+    idPattern: '^DEP-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 依赖, fields: [description, owner, sla, fallback] }
+  RISK:
+    label: 风险
+    idPattern: '^RISK-[0-9]{3}$'
+    detailLayout:
+      sections:
+        - { title: 风险, fields: [description, probability, impact, mitigation] }
+
+fields:
+  id: { role: metadata, type: entity-id, label: ID, readonly: true }
+  status:
+    role: metadata
+    type: enum
+    label: 状态
+    values: [draft, review, approved, mitigated]
+    layout: badge
+    tier: core
+  description:
+    role: body
+    type: markdown
+    label: 说明
+    layout: block
+    inline: true
+    tier: core
+  validation: { role: body, type: string, label: 验证方式, layout: row, tier: extended }
+  impact-if-false: { role: body, type: markdown, label: 不成立影响, layout: block, inline: true, tier: extended }
+  owner: { role: system, type: string, label: Owner, layout: readonly, tier: core }
+  sla: { role: body, type: string, label: SLA, layout: row, tier: extended }
+  fallback: { role: body, type: markdown, label: 降级, layout: block, inline: true, tier: extended }
+  probability:
+    role: body
+    type: enum
+    label: 概率
+    values: [low, medium, high]
+    layout: row
+    tier: core
+  impact:
+    role: body
+    type: enum
+    label: 影响
+    values: [low, medium, high]
+    layout: row
+    tier: core
+  mitigation: { role: body, type: markdown, label: 缓解, layout: block, inline: true, tier: core }

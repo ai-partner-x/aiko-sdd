@@ -5,6 +5,34 @@
 > **代码位置**:`tools/openspec-aiko/src/aiko/validators/*.ts`
 > **测试位置**:`tools/openspec-aiko/test/aiko/*-validator.test.ts`
 > **集成入口**:`tools/openspec-aiko/src/aiko/registry.ts` 的 `VALIDATORS` 数组。
+> **编排关系**:[atomic-capabilities.md](atomic-capabilities.md) §2.1 — profile 只编排「何时跑 validate」，不可编排 L0/L1 子 Validator。
+
+## 硬检验分层
+
+与 [atomic-capabilities.md](atomic-capabilities.md) §2.1 对齐。下表 **L 列** = 硬检验层级；**profile** = 能否用 workflow profile 关掉。
+
+| Validator | L | profile 可关? | 启用条件 |
+| :--- | :---: | :---: | :--- |
+| *(OpenSpec 原校验)* | L0 | ❌ | 每次 `openspec validate` |
+| *(metadata gate)* | L0 | ❌ | `aiko.enabled: true` |
+| `matrix` | L0 | ❌ | 总是 |
+| `trace` | L0 | ❌ | 总是 |
+| `language` | L0 | ❌ | 总是（NFC=ERROR；比例/空格=INFO） |
+| `id-uniqueness` | L0 | ❌ | 总是 |
+| `scenario-quality` | L0 | ❌ | 有 `specs/` 目录 |
+| `ssot` | L1 | ❌ | pd-driven / spec-driven |
+| `perf-budget` | L1 | ❌ | pd-driven / spec-driven |
+| `ai-constraints` | L1 | ❌ | 含 AI 能力声明 |
+| `nfr-acceptance-coverage` | L1 | ❌ | pd-driven |
+| `dev-coverage` | L1 | ❌ | spec-driven 且 `pd-package` ≠ none |
+| `bundle-references` | L1 | ❌ | 有 `group:` 字段 |
+| `glossary-usage` | L1 | ⚠️ | pd-driven + m/l（INFO，软） |
+| `entity-schema` | L0 | ❌ | 制品配置了 `entitySchema` 时 |
+| `template-entity-schema` | L0 | ✅ | `AIKO_TEMPLATE_LINT=0` 可关 |
+| `pipeline-gate` | L1 | ✅ | 关 `ATOM-PIPELINE` 即不跑 |
+| `pre-archive` | L2 | ✅ | `AIKO_PRE_ARCHIVE=1` 或 `status: ready-to-archive` |
+
+**`AIKO_VALIDATORS=…`** 仅本地调试子集，**不是** workflow profile 能力。
 
 ## 目录
 
@@ -21,15 +49,18 @@
 11. [dev-coverage](#11-dev-coverage)
 12. [pre-archive](#12-pre-archive)
 13. [pipeline-gate](#13-pipeline-gate)
+14. [bundle-references](#14-bundle-references)
+15. [entity-schema](#15-entity-schema)
+16. [template-entity-schema](#16-template-entity-schema)
 
 ## 全局开关
 
-| 开关 | 作用 | 默认值 |
-| :--- | :--- | :--- |
-| `openspec/config.yaml: aiko.enabled` | 项目级总开关 | `false`(向后兼容) |
-| `AIKO_OPENSPEC_ENABLED=1` / `0` | 环境级总开关(优先于 config) | 未设置 |
-| `AIKO_VALIDATORS=matrix,trace` | 仅启用指定 Validator | 全部启用 |
-| `AIKO_PRE_ARCHIVE=1` | 启用 pre-archive(默认关闭) | `false` |
+| 开关 | 作用 | 默认值 | profile? |
+| :--- | :--- | :--- | :---: |
+| `openspec/config.yaml: aiko.enabled` | 项目级总开关 | `false`(向后兼容) | 项目级 |
+| `AIKO_OPENSPEC_ENABLED=1` / `0` | 环境级总开关(优先于 config) | 未设置 | 否 |
+| `AIKO_VALIDATORS=matrix,trace` | 仅启用指定 Validator | 全部启用 | **否（仅调试）** |
+| `AIKO_PRE_ARCHIVE=1` | 启用 pre-archive(默认关闭) | `false` | 是（L2 门禁） |
 
 启用后,`openspec validate <change> --type change` 会在 OpenSpec 原校验完成后追加 Aiko 校验。
 
@@ -577,6 +608,71 @@ AIKO_PRE_ARCHIVE=1 ./scripts/aiko-validate.sh
 
 ---
 
+## 14. bundle-references
+
+**ID**:`bundle-references`
+**职责**:校验 `.openspec.yaml` 的 `group` + `references` 是否符合 feature-bundle 模板(SSoT)。
+**代码**:`src/aiko/validators/bundle-references.ts` + `src/aiko/feature-bundle.ts`
+**enabled**:仅当 metadata 含 `group:` 且 schema 为 pd/arch/dev/test 之一。
+**层级**:L1 硬检验(profile 不可关);属于 Group 交付单元(见 [atomic-capabilities.md](atomic-capabilities.md) §3.1)。
+
+### 规则
+
+- 各角色(pd/arch/dev/test)的 `references` 必须与 `openspec/config.yaml` → `aiko.bundle.referenceTemplates`(或内置默认)推导结果一致
+- 期望的上游 change 目录不存在 → **WARNING**(`BUNDLE_UPSTREAM_MISSING`)
+- references 与模板不一致 → **ERROR**(`BUNDLE_REFERENCES_MISMATCH`)
+
+### 典型修复
+
+- DoR 前跑成对 bundle:`openspec bundle resolve` + `openspec bundle apply-metadata`
+- 手工改 references 后仍 ERROR → 以 apply-metadata 输出为准,勿只 resolve 不 apply
+
+---
+
+## 15. entity-schema
+
+**ID**:`entity-schema`
+**职责**:按制品 `entities/*.yaml` 校验 change 内 `## ID + ```yaml` 实体块的字段类型与 enum。
+**代码**:`src/aiko/validators/entity-schema.ts` + `src/aiko/entity-schema/*`
+**测试**:`test/aiko/entity-schema-validator.test.ts`
+**enabled**:制品在 `schema.yaml` 中配置了 `entitySchema` 时；`specs` 扫描 `specs/**/spec.mdx`。
+**层级**:L0 硬检验(profile 不可关)。
+
+### 规则
+
+- 字段必须在 entity schema 的 `fields` 中声明,否则 ERROR
+- `enum` / `plantuml` / `mermaid` / `prototype` / `table` 等按 type 分支校验(详见 [entity-schema.md](entity-schema.md))
+- **diagram lint**：`plantuml` / `mermaid` 字段额外跑语法规则（缺 `@enduml`、语言混用、Mermaid 首行非法等）
+- `scale !== small` 时 enforce `tier: core` 字段非空
+
+### 典型修复
+
+- 查 [entity-schema.md §5–§6](entity-schema.md#5-四-lane-制品--entity-清单) 确认该制品允许的字段名与 type
+- PlantUML 字段补上 `@startuml` … `@enduml`；Mermaid 以 `flowchart TB` / `sequenceDiagram` 等开头
+- 生成后跑 `node scripts/lint-diagram-fields.mjs <file>` 或依赖 Cursor diagram lint hook 自动提示
+- 删除 schema 未定义的字段,或升 schema 版本新增字段
+
+---
+
+## 16. template-entity-schema
+
+**ID**:`template-entity-schema`
+**层级**:L0（schema 包 template 与 entity 定义对齐）
+**代码**:`src/aiko/validators/template-entity-schema.ts`
+**开关**:`AIKO_TEMPLATE_LINT=0` 可关闭
+
+**检查什么**:
+
+- `openspec/schemas/<lane>/templates/*.mdx` 中 `## ID + yaml` 块是否符合 `entities/*.yaml`
+- template 缺失或无 yaml 块时 INFO
+
+**怎么修**:
+
+- 按 entity schema 改 template 示例字段
+- arch/dev/test 模板未迁移时可能 WARNING，可临时关 lint
+
+---
+
 ## 加新 Validator 的步骤
 
 参 `tools/openspec-aiko/src/aiko/README.md`「加新硬约束的步骤(5 步)」:
@@ -604,6 +700,7 @@ AIKO_PRE_ARCHIVE=1 ./scripts/aiko-validate.sh
 ## 相关文档
 
 - [敏捷分档](agile-tiers.md):19×5 矩阵与档位决策
+- [Entity Schema 实现定义](entity-schema.md):制品实体字段 type / layout / 19 制品清单
 - [单一事实源](single-source-of-truth.md):SSoT 准则与禁止重复清单
 - [本地 / CI 集成](openspec-ci.md):scripts/ 与 GitHub Actions
 - 项目宪法:[../AGENTS.md](../AGENTS.md)
