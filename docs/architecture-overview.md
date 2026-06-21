@@ -10,7 +10,7 @@
 
 下图同时表达三件事：
 
-1. **纵轴（上→下）**：四角色制品起草顺序 → dev 包 §1–§5 实施 → 归档
+1. **纵轴（上→下）**：四 lane 制品起草顺序（prd / architecture / dev+spec / test）→ dev 包 §1–§5 实施 → 归档
 2. **横轴（左→右）**：代码与制品随 **Git 合并边** 流动（下图 = `git-enterprise` 默认 profile，非唯一路径）
 3. **菱形 / 标注**：各阶段的 **硬门禁**（本地 / Validator / CI）
 
@@ -18,17 +18,17 @@
 flowchart TB
   subgraph ARTIFACTS["① 开发主流程 — 制品与实施顺序"]
     direction TB
-    A0(["立项 · 选 change-type 档位<br/>━━━━━━━━<br/>目的：按改动规模选 xs/s/tech/m/l<br/>决定必填制品集合，避免流程过重或过轻"])
-    A1["PD 包<br/>requirements + acceptance<br/>━━━━━━━━<br/>目的：定义「做什么、怎样算达标」<br/>ACC 是后续 E2E 与签收的单一验收根"]
-    A2["Arch 包（m/l）<br/>adr + architecture<br/>━━━━━━━━<br/>目的：记录系统边界与关键架构决策<br/>约束 dev 实现，不写 capability 细节"]
-    A3["Test 包<br/>test-cases<br/>━━━━━━━━<br/>目的：把 ACC 落成可执行 TC（api/browser）<br/>为 §3 脚本与 §4 E2E 提供设计输入"]
-    A4["Dev 包<br/>specs + tasks + aiko.pipeline<br/>━━━━━━━━<br/>目的：capability 行为契约 + 实施清单<br/>pipeline 锚定 DoR→ready 流程状态"]
+    A0(["立项 · 选 change-type 档位<br/>━━━━━━━━<br/>目的：按改动规模开关 lane（xs/s/tech/m/l）<br/>决定哪几条 lane 必填，避免流程过重或过轻"])
+    A1["产品 lane（PD）<br/>prd.md（REQ-FN/ACC/…）+ prototype/<br/>━━━━━━━━<br/>目的：定义「做什么、怎样算达标」<br/>ACC 是后续测试与签收的单一验收根"]
+    A2["架构 lane（arch，tech/m/l）<br/>architecture.md（ARCH-/ADR-/降级）<br/>━━━━━━━━<br/>目的：记录系统边界与关键架构决策<br/>约束 dev 实现，不写 capability 细节"]
+    A3["测试 lane（test）<br/>test.md（TC-* 引 ACC）<br/>━━━━━━━━<br/>目的：把 ACC 落成可执行 TC（api/browser）<br/>为 §3 脚本与 §4 E2E 提供设计输入"]
+    A4["开发 lane（dev+spec）<br/>dev.md + specs/&lt;cap&gt;/spec.md<br/>━━━━━━━━<br/>目的：方案/设计/任务 + capability 行为契约 delta<br/>frontmatter trace.upstream 指向 prd/test/arch"]
     A5["§1 实现 capability<br/>━━━━━━━━<br/>目的：按 dev spec 写业务代码<br/>完成 tasks §1，对应 pipeline node=impl"]
     A6["§2 TDD 单测<br/>━━━━━━━━<br/>目的：单 API/单规则级自证（L1）<br/>防「单点看起来对」的基础错误"]
-    A7["§3 生成 E2E 脚本<br/>━━━━━━━━<br/>目的：按 test-cases 生成 tests/e2e/*<br/>把验收设计变成可重复执行的自动化"]
+    A7["§3 生成 E2E 脚本<br/>━━━━━━━━<br/>目的：按 test.md TC 生成 tests/e2e/*<br/>把验收设计变成可重复执行的自动化"]
     A8["§4 跑 E2E（L2）<br/>━━━━━━━━<br/>目的：跑通本 change 波及的 ACC 业务链路<br/>feature 合 develop 前的硬验收门槛"]
-    A9["§5 test-evidence<br/>━━━━━━━━<br/>目的：回填测试执行记录与截图/报告<br/>feature 可 draft；release 写正式 pass"]
-    A10["status: ready-to-archive<br/>━━━━━━━━<br/>目的：声明 dev 包实施完成、可归档<br/>触发 pre-archive 校验与 bulk-archive"]
+    A9["§5 test 证据回填<br/>━━━━━━━━<br/>目的：在 test.md 回填执行记录与 ACC↔TC 对账<br/>feature 可 draft；release 写正式 pass"]
+    A10["status: ready-to-archive<br/>━━━━━━━━<br/>目的：声明 dev 包实施完成、可归档<br/>触发 pre-archive 校验与 archive --group"]
 
     A0 --> A1
     A1 --> A2
@@ -42,22 +42,22 @@ flowchart TB
     direction LR
     B0["feature/*<br/>本 change 编码<br/>━━━━━━━━<br/>目的：隔离单次能力交付<br/>DoR 后 ACC/TC 冻结；§1–§4 + L2 在此完成"]
     B1["develop<br/>多 feature 集成<br/>━━━━━━━━<br/>目的：汇集已验收 feature<br/>暴露跨 change 集成问题（L3）"]
-    B2["release/*<br/>发布候选<br/>━━━━━━━━<br/>目的：冻结制品与 ACC/TC<br/>只修 release 缺陷；填 L4 正式 evidence"]
+    B2["release/*<br/>发布候选<br/>━━━━━━━━<br/>目的：冻结制品与 ACC/TC<br/>只修 release 缺陷；填 L4 正式证据"]
     B3["main<br/>发布基线<br/>━━━━━━━━<br/>目的：对外可发布的代码 + OpenSpec 基线<br/>制品 status=ready-to-archive"]
-    B4["archive<br/>bulk-archive<br/>━━━━━━━━<br/>目的：能力 merge 进 openspec/specs/<br/>原 change 移入 changes/archive/"]
+    B4["archive<br/>openspec archive --group<br/>━━━━━━━━<br/>目的：各 lane merge 进 specs/<br/>原 change 移入 changes/archive/"]
 
     B0 --> B1 --> B2 --> B3 --> B4
   end
 
   subgraph GATES["③ 门禁层"]
     direction TB
-    G0{{"G0 DoR<br/>aiko-validate strict<br/>━━━━━━━━<br/>目的：写代码前制品必须合规<br/>矩阵/trace/覆盖/语言等 14 Validator 全过"}}
+    G0{{"G0 DoR<br/>aiko-validate（mode=flow）<br/>━━━━━━━━<br/>目的：写代码前制品流转必须合规<br/>matrix/trace 闭环/scenario-quality/coverage/顺序全过"}}
     G1{{"G1 流程<br/>pipeline-gate + advance-node<br/>━━━━━━━━<br/>目的：防 AI 跳过 validate/TDD/E2E 直接勾 task<br/>仅 gate 脚本可写 node/history"}}
     G2{{"G2 L1<br/>§2 pytest<br/>━━━━━━━━<br/>目的：拦截单点逻辑与回归<br/>不能替代业务流程 E2E"}}
     G3{{"G3 L2<br/>§4 本 change E2E<br/>━━━━━━━━<br/>目的：拦截 ACC 链路/业务流程错误<br/>feature→develop 合并硬门槛"}}
-    G4{{"G4 L3<br/>develop 全量 E2E<br/>━━━━━━━━<br/>目的：拦截多 feature 集成后的回归<br/>develop/release CI 跑 test-cases 全集"}}
-    G5{{"G5 L4<br/>test-evidence pass<br/>━━━━━━━━<br/>目的：产品/测试正式签收发布<br/>release→main 前 measured 证据必填"}}
-    G6{{"G6 归档<br/>pre-archive + bulk-archive<br/>━━━━━━━━<br/>目的：归档前 tasks 勾完、evidence 齐<br/>merge 到 specs/ 并移 archive/"}}
+    G4{{"G4 L3<br/>develop 全量 E2E<br/>━━━━━━━━<br/>目的：拦截多 feature 集成后的回归<br/>develop/release CI 跑 test.md TC 全集"}}
+    G5{{"G5 L4<br/>test 证据 pass<br/>━━━━━━━━<br/>目的：产品/测试正式签收发布<br/>release→main 前 measured 证据必填"}}
+    G6{{"G6 归档<br/>pre-archive + archive --group<br/>━━━━━━━━<br/>目的：归档前 tasks 勾完、证据齐<br/>merge 到 specs/ 并移 archive/"}}
     G7{{"本地 pre-commit<br/>hygiene + aiko-validate<br/>━━━━━━━━<br/>目的：commit 前本地早失败<br/>减少脏提交进入 MR/CI"}}
     G8{{"CI GitLab/GitHub<br/>validate + E2E + pipeline check<br/>━━━━━━━━<br/>目的：远端硬门禁，与本地 validate 同源<br/>MR/主干不可绕过（无 || true）"}}
 
@@ -94,16 +94,17 @@ flowchart TB
 
 **读图要点**
 
-- **DoR（G0）**：拉 `feature/*` 写代码前，四包（或 PD+Test+Dev）validate 通过；`bundle resolve` 通过。
+- **DoR（G0）**：拉 `feature/*` 写代码前，按档位开启的各 lane（prd/architecture/dev+spec/test）validate 通过；`trace.upstream` 全路径闭环、`bundle resolve` 通过。
 - **流程门禁（G1）**：dev 包有 `aiko.pipeline` 时，`advance-node.sh` 唯一写 node；`pipeline-gate` 校验 node 与 tasks § 一致。
+- **校验模式（flow）**：`aiko.validation.mode: flow` —— 关掉格式类（entity-schema / perf-budget），守住流转类（matrix / trace 闭环 / scenario-quality / coverage / 顺序）。
 - **L1–L4 测试分层**（AI 模式，E2E 前移到 feature）：
 
 | 层级 | 防什么 | 定义来源 | 最早必须绿 |
 | :--- | :--- | :--- | :--- |
 | **L1** | 单 API / 单规则 | dev spec Scenario | feature（§2） |
-| **L2** | 本 group 波及的 ACC 链路 | test-cases + ACC | **feature 合 develop 前（§4）** |
-| **L3** | 多 feature 集成回归 | test-cases 全集 | develop / release CI |
-| **L4** | 正式发布证据 | test-evidence | release → main |
+| **L2** | 本 group 波及的 ACC 链路 | test.md TC + ACC | **feature 合 develop 前（§4）** |
+| **L3** | 多 feature 集成回归 | test.md TC 全集 | develop / release CI |
+| **L4** | 正式发布证据 | test.md 证据对账 | release → main |
 
 ---
 
@@ -112,26 +113,26 @@ flowchart TB
 ### 1.1 制品起草顺序（与分支无关）
 
 ```text
-① PD 包          ACC/REQ — 验收根
-② Arch 包        m/l 才有；可与 ③ 并行
-③ Test 包        test-cases trace ACC
-④ Dev 包         specs/tasks；references → PD + Test
-⑤ 代码 + apply   aiko-apply-dev / aiko-dev-pipeline：§1→§5
-⑥ 归档           main 上 bulk-archive → openspec/specs/
+① 产品 lane (prd)        prd.md：ACC/REQ — 验收根（+ prototype/）
+② 架构 lane (arch)       tech/m/l 才有；可与 ③ 并行（architecture.md）
+③ 测试 lane (test)       test.md：TC trace ACC
+④ 开发 lane (dev+spec)   dev.md + specs/<cap>/spec.md；trace.upstream → prd + test (+ arch)
+⑤ 代码 + apply           aiko-apply-dev / aiko-dev-pipeline：§1→§5
+⑥ 归档                   main 上 openspec archive --group → 合并进 specs/
 ```
 
-s 档无 Arch 包；tech 档跳过 PD 包（见 [agile-tiers.md](agile-tiers.md)）。
+分档是 **lane 级开关**：xs 仅 dev lane；s = prd+dev+spec+test；tech = arch+dev+spec+test（无 PD）；m/l = 全 lane（见 [agile-tiers.md](agile-tiers.md)）。
 
 ### 1.2 Dev 包实施（tasks + pipeline 双状态）
 
 | tasks 段 | pipeline node | 动作 |
 | :--- | :--- | :--- |
-| DoR | `dor` | 三包 validate |
+| DoR | `dor` | 按档位各 lane validate |
 | §1 | `impl` | 实现 capability |
 | §2 | `tdd` | 单测（L1） |
-| §3 | `e2e_gen` | 按 test-cases 写 E2E 脚本 |
+| §3 | `e2e_gen` | 按 test.md TC 写 E2E 脚本 |
 | §4 | `e2e_run` | 跑 E2E gate（L2） |
-| §5 | `evidence` | 回填 test-evidence |
+| §5 | `evidence` | 回填 test.md 证据 |
 | 可归档 | `ready` | pre-archive 校验 |
 
 Skill：[`.cursor/skills/aiko-dev-pipeline/`](../.cursor/skills/aiko-dev-pipeline/SKILL.md) · 细节：[pipeline-state.md](pipeline-state.md)
@@ -140,10 +141,10 @@ Skill：[`.cursor/skills/aiko-dev-pipeline/`](../.cursor/skills/aiko-dev-pipelin
 
 | # | 条件 | 制品 |
 | :---: | :--- | :--- |
-| 1 | ACC 可测 | PD `acceptance.mdx` |
-| 2 | 每 ACC ≥ 1 条 E2E 用例 | Test `test-cases.mdx` |
-| 3 | tasks 映射 ACC ↔ TC ↔ §3/§4 | Dev `tasks.mdx` |
-| 4 | bundle resolve 通过 | 同 `group` 三包 |
+| 1 | ACC 可测 | 产品 lane `prd.md`（ACC 段） |
+| 2 | 每 ACC ≥ 1 条 E2E 用例 | 测试 lane `test.md`（TC-*） |
+| 3 | tasks 映射 ACC ↔ TC ↔ §3/§4 | 开发 lane `dev.md`（tasks） |
+| 4 | trace.upstream 闭环 + bundle resolve 通过 | 同 `group` 各 lane 文件 |
 
 ---
 
@@ -159,7 +160,7 @@ feature/xxx ──merge──→ develop ──开分支──→ release/vX.Y �
                               └── hotfix 回灌 ──────┘
 ```
 
-归档 **不是长期分支**：在 **main** 上执行 `bulk-archive`，把 `openspec/changes/<group>*/` 合并进 `openspec/specs/` 并挪到 `changes/archive/`。
+归档 **不是长期分支**：在 **main** 上执行 `openspec archive --group <feat>`，把 `openspec/changes/<group>*/` 各 lane 合并进 `openspec/specs/`（架构→`specs/architecture`、dev spec→`specs/capabilities`、prd→`specs/requirements`、test→`specs/test-baseline`）并挪到 `changes/archive/`。
 
 ### 2.2 其他常见 profile（示意）
 
@@ -167,16 +168,16 @@ feature/xxx ──merge──→ develop ──开分支──→ release/vX.Y �
 | :--- | :--- | :--- |
 | `git-saas-trunk` | feature → main | 无 develop/release；L2+L3 叠在合 main 前 |
 | `git-simple` | feature → develop → main | 无 release；L4 可合 main 前做 |
-| `git-hotfix` | hotfix → release → main | 门禁偏 L1/L2，evidence 在合 main |
+| `git-hotfix` | hotfix → release → main | 门禁偏 L1/L2，证据在合 main |
 
 ### 2.3 分支 × 允许改动（enterprise 表，其他 profile 按实际阶段裁剪）
 
-| 分支 | PD / Arch / Test | Dev 包 | 代码仓 | 测试 |
+| 分支 | prd / arch / test | dev+spec | 代码仓 | 测试 |
 | :--- | :--- | :--- | :--- | :--- |
 | **feature/** | DoR 后 ACC/TC **冻结** | §1–§4 + pipeline | §1–§2 + **L2 E2E** | L1 + **L2** |
 | **develop** | 未开 release 的 group 可修订 | 集成回归项 | 集成代码 | **L3 全量 E2E** |
-| **release/** | **冻结** | §4–§5；evidence 正式 | 只修缺陷 | L3 再跑 + **L4 evidence** |
-| **main** | 与 release 一致 | ready-to-archive | 发布基线 | **bulk-archive** |
+| **release/** | **冻结** | §4–§5；证据正式 | 只修缺陷 | L3 再跑 + **L4 证据** |
+| **main** | 与 release 一致 | ready-to-archive | 发布基线 | **archive --group** |
 
 MR（GitLab）是合入 develop/release 的 **审查 UI**；**验收入口是 validate + CI**，不是 MR 本身。
 
@@ -191,7 +192,7 @@ Walkthrough 实例：[store-admin-lifecycle.md](walkthroughs/store-admin-lifecyc
 | 执行面 | 时机 | 工具 | 硬/软 |
 | :--- | :--- | :--- | :---: |
 | **本地 pre-commit** | `git commit`（staged 命中 openspec/scripts/docs 等） | `.pre-commit-config.yaml` → `aiko-validate` + hygiene | 硬（可 `--no-verify` 绕过） |
-| **OpenSpec Validator** | validate / commit / CI | `./scripts/aiko-validate.sh`（14 个 Validator） | 硬 |
+| **OpenSpec Validator** | validate / commit / CI | `./scripts/aiko-validate.sh`（mode=flow：守流转类，关格式类） | 硬 |
 | **CI** | MR / default branch | GitLab：validate + E2E +（store-admin）pipeline check | 硬 |
 
 Validator 目录：[validator-catalog.md](validator-catalog.md) · CI 集成：[openspec-ci.md](openspec-ci.md)
@@ -212,7 +213,8 @@ Validator 目录：[validator-catalog.md](validator-catalog.md) · CI 集成：[
 | **tasks 勾选** | 任务是否做完（可被 AI 越级勾选） |
 | **aiko.pipeline** | 是否按 DoR→impl→…→ready 顺序推进（仅 `advance-node.sh` 可写 history） |
 | **pipeline-gate** | tasks § 与 node 不一致 → ERROR |
-| **pre-archive** | `ready-to-archive` 时 tasks 未勾完 / 缺 evidence → ERROR |
+| **flow 校验** | matrix / trace 闭环 / scenario-quality / coverage / 顺序 缺一 → ERROR（格式类 entity-schema/perf-budget 关闭） |
+| **pre-archive** | `ready-to-archive` 时 tasks 未勾完 / 缺证据 → ERROR |
 
 ---
 
@@ -221,7 +223,7 @@ Validator 目录：[validator-catalog.md](validator-catalog.md) · CI 集成：[
 ```bash
 # DoR / 制品门禁
 ./scripts/bootstrap-openspec.sh
-./scripts/aiko-validate.sh
+./scripts/aiko-validate.sh          # mode=flow
 
 # 本地 pre-commit
 pip install -r requirements-dev.txt
@@ -236,6 +238,7 @@ pip install -r requirements-dev.txt
 ./scripts/ci/store-admin-e2e.sh
 
 # 归档（main 上）
+openspec archive --group <feat>
 # 见 .cursor/skills/openspec-bulk-archive-change/
 ```
 
@@ -260,3 +263,4 @@ pip install -r requirements-dev.txt
 
 - 修订 **分支门禁** 或 **L1–L4 定义** 时，同步改本文 + [artifact-ci-branch-integration.md](artifact-ci-branch-integration.md) §0.7。
 - 新增 pipeline 节点或 Validator 时，同步改本文总图标注 + [pipeline-state.md](pipeline-state.md) / [validator-catalog.md](validator-catalog.md)。
+- 调整 **lane 制品模型 / 分档开关 / flow 校验 / 归档 merge 目标** 时，同步改本文 §1.1 + [master-design.md](master-design.md) 与 [agile-tiers.md](agile-tiers.md)。

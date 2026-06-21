@@ -9,23 +9,25 @@
 - 跨 change 引用边:17
 - 孤立 change(无任何跨 change 边):0
 
+边由各 change 下游文档 frontmatter 的 `trace.upstream` 解析而来:下游文档以全路径指向上游 lane 文档(prd.md / architecture.md / dev.md+spec / test.md),正文只引上游 ID 不重写。下表中每个节点对应一条 lane 文档;`lane` 列标明该 change 落在哪条 lane,`change-type` 为 lane 级开关(xs=仅 dev|s=prd+dev+spec+test|tech=arch+dev+spec+test|m/l=全 lane)。
+
 ## Mermaid 图
 
 ```mermaid
 graph LR
-  add_meeting_room_apply["🔵 add-meeting-room-apply<br/><small>spec-driven-s · s</small>"]
-  add_meeting_room_apply_pd["🔵 add-meeting-room-apply-pd<br/><small>pd-driven · s</small>"]
-  add_meeting_room_apply_test["🔵 add-meeting-room-apply-test<br/><small>test-driven · s</small>"]
-  add_nlp_intent_slot["🔵 add-nlp-intent-slot<br/><small>spec-driven-s · s</small>"]
-  add_nlp_intent_slot_pd["🔵 add-nlp-intent-slot-pd<br/><small>pd-driven · s</small>"]
-  add_nlp_intent_slot_test["🔵 add-nlp-intent-slot-test<br/><small>test-driven · s</small>"]
-  expand_building_dictionary["🟢 expand-building-dictionary<br/><small>spec-driven-xs · xs</small>"]
-  nlp_command_intake["🟠 nlp-command-intake<br/><small>spec-driven-m · m</small>"]
-  nlp_command_intake_arch["🟠 nlp-command-intake-arch<br/><small>arch-driven · m</small>"]
-  nlp_command_intake_pd["🟠 nlp-command-intake-pd<br/><small>pd-driven · m</small>"]
-  nlp_command_intake_test["🟠 nlp-command-intake-test<br/><small>test-driven · m</small>"]
-  refactor_slot_extractor_config["⚙️ refactor-slot-extractor-config<br/><small>spec-driven-tech · tech</small>"]
-  refactor_slot_extractor_config_arch["⚙️ refactor-slot-extractor-config-arch<br/><small>arch-driven · tech</small>"]
+  add_meeting_room_apply["🔵 add-meeting-room-apply<br/><small>dev.md+spec · s</small>"]
+  add_meeting_room_apply_pd["🔵 add-meeting-room-apply-pd<br/><small>prd.md · s</small>"]
+  add_meeting_room_apply_test["🔵 add-meeting-room-apply-test<br/><small>test.md · s</small>"]
+  add_nlp_intent_slot["🔵 add-nlp-intent-slot<br/><small>dev.md+spec · s</small>"]
+  add_nlp_intent_slot_pd["🔵 add-nlp-intent-slot-pd<br/><small>prd.md · s</small>"]
+  add_nlp_intent_slot_test["🔵 add-nlp-intent-slot-test<br/><small>test.md · s</small>"]
+  expand_building_dictionary["🟢 expand-building-dictionary<br/><small>dev.md · xs</small>"]
+  nlp_command_intake["🟠 nlp-command-intake<br/><small>dev.md+spec · m</small>"]
+  nlp_command_intake_arch["🟠 nlp-command-intake-arch<br/><small>architecture.md · m</small>"]
+  nlp_command_intake_pd["🟠 nlp-command-intake-pd<br/><small>prd.md · m</small>"]
+  nlp_command_intake_test["🟠 nlp-command-intake-test<br/><small>test.md · m</small>"]
+  refactor_slot_extractor_config["⚙️ refactor-slot-extractor-config<br/><small>dev.md+spec · tech</small>"]
+  refactor_slot_extractor_config_arch["⚙️ refactor-slot-extractor-config-arch<br/><small>architecture.md · tech</small>"]
   add_meeting_room_apply --> add_meeting_room_apply_pd
   add_meeting_room_apply_pd --> nlp_command_intake_pd
   add_meeting_room_apply_test --> add_meeting_room_apply_pd
@@ -66,21 +68,23 @@ graph LR
 
 ## change 摘要
 
-| change | schema | change-type | 出度 | 入度 |
+`lane` 列对应该 change 的 lane 文档:`prd.md`(产品 PD)、`architecture.md`(架构 arch)、`dev.md`(开发,m/tech change 另含 `specs/<cap>/spec.md` 行为契约 delta)、`test.md`(测试)。`change-type` 为 lane 级开关。
+
+| change | lane | change-type | 出度 | 入度 |
 | :--- | :--- | :---: | :---: | :---: |
-| `add-meeting-room-apply` | spec-driven-s | s | 1 | 1 |
-| `add-meeting-room-apply-pd` | pd-driven | s | 1 | 2 |
-| `add-meeting-room-apply-test` | test-driven | s | 2 | 0 |
-| `add-nlp-intent-slot` | spec-driven-s | s | 1 | 2 |
-| `add-nlp-intent-slot-pd` | pd-driven | s | 1 | 3 |
-| `add-nlp-intent-slot-test` | test-driven | s | 2 | 0 |
-| `expand-building-dictionary` | spec-driven-xs | xs | 1 | 0 |
-| `nlp-command-intake` | spec-driven-m | m | 2 | 2 |
-| `nlp-command-intake-arch` | arch-driven | m | 2 | 1 |
-| `nlp-command-intake-pd` | pd-driven | m | 0 | 4 |
-| `nlp-command-intake-test` | test-driven | m | 2 | 0 |
-| `refactor-slot-extractor-config` | spec-driven-tech | tech | 1 | 1 |
-| `refactor-slot-extractor-config-arch` | arch-driven | tech | 1 | 1 |
+| `add-meeting-room-apply` | dev.md+spec | s | 1 | 1 |
+| `add-meeting-room-apply-pd` | prd.md | s | 1 | 2 |
+| `add-meeting-room-apply-test` | test.md | s | 2 | 0 |
+| `add-nlp-intent-slot` | dev.md+spec | s | 1 | 2 |
+| `add-nlp-intent-slot-pd` | prd.md | s | 1 | 3 |
+| `add-nlp-intent-slot-test` | test.md | s | 2 | 0 |
+| `expand-building-dictionary` | dev.md | xs | 1 | 0 |
+| `nlp-command-intake` | dev.md+spec | m | 2 | 2 |
+| `nlp-command-intake-arch` | architecture.md | m | 2 | 1 |
+| `nlp-command-intake-pd` | prd.md | m | 0 | 4 |
+| `nlp-command-intake-test` | test.md | m | 2 | 0 |
+| `refactor-slot-extractor-config` | dev.md+spec | tech | 1 | 1 |
+| `refactor-slot-extractor-config-arch` | architecture.md | tech | 1 | 1 |
 
 ## 外部引用
 
