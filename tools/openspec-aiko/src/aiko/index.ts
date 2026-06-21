@@ -420,6 +420,41 @@ function reportMissingMetadata(changeDir: string): ValidationIssue[] {
  * @param projectRoot 项目根目录(可选,用于跨 change 引用类校验)
  * @returns           校验问题列表(可能为空)
  */
+// ── 流转为中心的校验模式(flow mode) ────────────────────────────────
+//
+// config.yaml 的 aiko.validation.mode: flow 时,关掉「格式类」Validator,
+// 只跑「流转类」(制品齐全 + trace 闭环 + 顺序 + 覆盖)。让单个制品(如 PRD)
+// 的内部格式随项目自由,不被 entity-yaml / predicate 等格式校验卡住。
+
+/** flow 模式下默认关闭的「格式类」Validator id。 */
+const FLOW_MODE_DISABLED = new Set<string>(['entity-schema', 'perf-budget']);
+
+/**
+ * 读 openspec/config.yaml 的 aiko.validation,得到要关闭的 Validator id 集合。
+ *   - mode: flow       → 关闭 FLOW_MODE_DISABLED(格式类)
+ *   - disabled: [...]  → 额外手动关闭的 id
+ * 读不到 / 出错 → 空集合(回到严格模式,向后兼容)。
+ */
+function getConfigDisabledValidatorIds(changeDir: string): Set<string> {
+  const disabled = new Set<string>();
+  try {
+    const cfgPath = path.join(changeDir, '..', '..', 'config.yaml');
+    const cfg = parseYaml(fs.readFileSync(cfgPath, 'utf-8')) as
+      | { aiko?: { validation?: { mode?: string; disabled?: unknown } } }
+      | null;
+    const v = cfg?.aiko?.validation;
+    if (v?.mode === 'flow') {
+      for (const id of FLOW_MODE_DISABLED) disabled.add(id);
+    }
+    if (Array.isArray(v?.disabled)) {
+      for (const id of v.disabled) disabled.add(String(id));
+    }
+  } catch {
+    // 读不到 config → 严格模式
+  }
+  return disabled;
+}
+
 export function applyAikoChangeDirRules(
   changeDir: string,
   projectRoot?: string
@@ -434,10 +469,12 @@ export function applyAikoChangeDirRules(
     // 2. 组装上下文,跑全部已注册 Validator
     const ctx: ValidatorContext = { changeDir, projectRoot, metadata };
     const allowedIds = getEnabledValidatorIds();
+    const disabledIds = getConfigDisabledValidatorIds(changeDir);
     const issues: ValidationIssue[] = [];
 
     for (const validator of VALIDATORS) {
       if (allowedIds && !allowedIds.has(validator.id)) continue;
+      if (disabledIds.has(validator.id)) continue;
       issues.push(...safeRunValidator(validator, ctx));
     }
 

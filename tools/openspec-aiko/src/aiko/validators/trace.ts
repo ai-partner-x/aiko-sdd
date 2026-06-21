@@ -312,6 +312,11 @@ function collectLocalIds(mdFiles: string[]): Set<string> {
     while ((m = headingIdRegex.exec(content)) !== null) {
       if (BARE_ID_REGEX.test(m[1])) ids.add(m[1]);
     }
+    // Markdown 加粗/表格中的 ID(**REQ-NFR-PERF-001** / | ACC-EXPORT-001 |)
+    const boldIdRegex = /\*\*([A-Z][A-Z0-9_-]+)/g;
+    while ((m = boldIdRegex.exec(content)) !== null) {
+      if (BARE_ID_REGEX.test(m[1])) ids.add(m[1]);
+    }
   }
   return ids;
 }

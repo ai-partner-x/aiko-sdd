@@ -1,6 +1,8 @@
 # 单一事实源 (Single Source of Truth)
 
-本文是项目里"什么放在哪里"的最终裁决。每个事实只在一个制品中定义，其他制品只通过 ID 引用。
+本文是项目里"什么放在哪里"的最终裁决。每个事实只在一份 lane 文档中定义，其他文档只通过 ID 引用。
+
+> v2 / 流转为中心：制品内容随项目自由，制品之间怎么「流转」(trace) 才是核心资产。SSoT 不再约束单个制品的内部格式，只裁决「哪个事实归哪条 lane」。
 
 ## 核心立场
 
@@ -13,180 +15,153 @@
 
 四条铁律：
 
-1. **一处定义**：每个事实只有一个主笔制品。
-2. **ID 引用**：其他制品引用主笔制品的稳定 ID。
+1. **一处定义**：每个事实只有一份主笔 lane 文档。
+2. **ID 引用**：其他文档引用主笔文档里的稳定 ID（`REQ-*` / `ACC-*` / `ARCH-*` / `ADR-*` 等）。
 3. **延伸不重复**：下游可以增加自己阶段的新事实，不能复述上游事实。
-4. **职责单一**：每个制品只回答一个核心问题。
+4. **职责单一**：每条 lane 只回答一个核心问题。
 
-## 事实归属表（19 个标准制品）
+## 事实归属表（4 条 lane）
 
-### PD 需求层（10 个）
+新模型用 4 条 lane 文档取代旧的 19 制品。每条 lane 收成「整体 Markdown 文档」，可读优先；几乎不写 entity-yaml，只在文件顶部 frontmatter 用少量 yaml 承载 `trace`。文档内的 ID 用 `###` 标题或加粗承载。
 
-| 事实 | 主笔制品 | 引用 ID | 下游怎么用 |
+### 产品 lane（PD）
+
+主笔文件 `prd.md`（整体 PRD），按固定章节承载所有产品事实：
+
+| 事实 | 主笔位置 | ID | 下游怎么用 |
 | :--- | :--- | :--- | :--- |
-| 问题陈述 / 目标 / 用户 / 范围 / 里程碑 | `vision.md` | `VISION-* / GOAL-* / PERSONA-* / SCOPE-* / MILE-*` | 其它 PD 制品引用，下游不重述业务背景 |
-| 用户场景 + 用户故事 | `stories.md` | `SCEN-* / STORY-*` | requirements 引用，不重写 |
-| 系统功能能力 | `requirements.md` | `REQ-FN/ALG/SEC/DOC-*` | 架构 / 开发 / 测试引用，不重写 |
-| 非功能数字目标 | `nfr.md` | `REQ-NFR-*` | 架构 / 测试引用，不复制数字 |
-| 验收门禁 | `acceptance.md` | `ACC-*` | spec / test / evidence 引用，不自造标准 |
-| 产品设计约束 | `product-design.md` | `DESIGN-/IA-/INTERACT-/INTEG-/CONSTR-*` | 架构 / 开发 design 引用，不重写交互 |
-| 假设 / 依赖 / 风险 | `risks.md` | `ASSUM-* / DEP-* / RISK-*` | 别处只引用，不复写 |
-| 灰度 / 监控 / 告警 / 回滚 | `rollout.md` | `ROLL-* / METRIC-* / ALERT-* / SOP-*` | 测试 / 工程 design 引用，不复写 |
-| 术语定义 | `glossary.md` | `GLOSS-*` | 全部制品引用，不重复解释 |
-| AI 问题框架 / 模型 / 数据 / 评估 / 护栏 | `ai-spec.md` | `AI-FRAME-* / MODEL-* / DATA-* / EVAL-* / GUARD-*` | adr / architecture / design 引用，不重写 AI 方案 |
+| 背景与目标 | `prd.md` 1 背景与目标 | `VISION-* / GOAL-*` | 全部下游引用，不重述业务背景 |
+| 用户与场景 | `prd.md` 2 用户与场景 | `PERSONA-* / SCEN-*` | architecture / dev / test 引用，不重写 |
+| 功能需求 | `prd.md` 3 功能需求（含优先级 + 「验收→ACC-」） | `REQ-FN-* / REQ-SEC-*` | architecture / dev / test 引用，不重写 |
+| 非功能需求 | `prd.md` 4 非功能（表格） | `REQ-NFR-*` | architecture / test 引用，不复制数字 |
+| 验收门禁 | `prd.md` 5 验收门禁（←REQ，可断言判据 + 例） | `ACC-*` | dev / spec / test 引用，不自造标准 |
+| 术语定义 | `prd.md` 6 术语 | `GLOSS-*` | 全部文档引用，不重复解释 |
+| 上线灰度 / 监控 / 回滚 | `prd.md` 7 上线 | `ROLL-* / ALERT-* / SOP-*` | architecture / test 引用，不复写 |
+| 前端原型工程 | `prototype/`（一个完整 html/react/vue 工程） | 由 `prd.md` frontmatter `prototype:` 字段指向 | 评审 / 开发参照，不在 prd 正文重抄交互 |
 
-### 架构设计层（3 个）
+### 架构 lane（arch）
 
-| 事实 | 主笔制品 | 引用 ID | 下游怎么用 |
+主笔文件 `architecture.md`：
+
+| 事实 | 主笔位置 | ID | 下游怎么用 |
 | :--- | :--- | :--- | :--- |
-| 系统架构边界 | `architecture.md` | `ARCH-*` | proposal / design 引用，不重画全局架构 |
-| 关键技术决策 | `adr.md` | `ADR-*` | architecture / design / tasks 引用，不重复取舍过程 |
-| NFR 实现策略 | `quality-attributes.md` | `QA-*` | design / test 引用，不重定义目标 |
+| 系统分层 / 跨服务集成拓扑 / 关键边界 | `architecture.md` | `ARCH-*` | dev 引用，不重画全局架构 |
+| 关键技术决策（Context-Options-Decision-Consequences） | `architecture.md` | `ADR-*` | dev / spec / 任务引用，不重复取舍过程 |
+| 全局降级 / 安全 / 可观测 | `architecture.md` | `ARCH-*` | dev / test 引用，不重定义 |
 
-### 开发实现层（4 个）
+架构 lane 引用上游 `REQ-*` / `ACC-*`，不重写需求内容。
 
-| 事实 | 主笔制品 | 引用 ID | 下游怎么用 |
+### 开发 lane（dev）
+
+主笔文件 `dev.md` + 每个能力一份 `specs/<capability>/spec.md`：
+
+| 事实 | 主笔位置 | 引用 ID | 下游怎么用 |
 | :--- | :--- | :--- | :--- |
-| 工程 change 说明 | `proposal.md` | change id | specs / design / review 消费，不承载需求事实 |
-| capability 行为契约 | `specs/**/*.md` | OpenSpec Requirement / Scenario | design / test 引用 |
-| capability 内部实现 | `design.md` | 章节标题 + 上游 trace | tasks / code 消费 |
-| 实施步骤 | `tasks.md` | checkbox / task id | `/opsx:apply` 跟踪 |
+| 实现方案（引上游 ID 不重写） | `dev.md` 1 方案 | 上游 `REQ-*` / `ACC-*` / `ARCH-*` / `ADR-*` | spec / test 消费 |
+| 内部设计（mermaid 数据流 + 关键决策，引 ARCH/ADR） | `dev.md` 2 内部设计 | 章节标题 + 上游 trace | spec / 代码消费 |
+| 实施任务 | `dev.md` 3 任务（`- [ ]`） | checkbox / 任务行 | `/opsx:apply` 跟踪 |
+| 对外行为契约（delta） | `specs/<cap>/spec.md` | `## ADDED Requirements` + `### Requirement:` + `#### Scenario:` GIVEN/WHEN/THEN | test 引用 |
 
-### 测试验证层（2 个）
+`specs/<cap>/spec.md` 每条 scenario 都 trace 到 `REQ-*` / `ACC-*`，且含 happy + fallback 两类路径。
 
-| 事实 | 主笔制品 | 引用 ID | 下游怎么用 |
+### 测试 lane（test）
+
+主笔文件 `test.md`：
+
+| 事实 | 主笔位置 | ID | 下游怎么用 |
 | :--- | :--- | :--- | :--- |
-| 测试用例 | `test-cases.md` | `TC-*` | evidence 引用 |
-| 测试证据 | `test-evidence.md` | `EV-*` | archive 与验收报告引用 |
+| 测试用例 | `test.md` 1 测试用例（`### TC-*`，引 `ACC-*` / scenario） | `TC-*` | 证据对账引用 |
+| 测试证据 | `test.md` 2 证据（`ACC↔TC` 对账表 pass / 实测值） | 对账行 | archive 与验收报告引用 |
 
-## 制品职责表
+## Lane 职责表
 
-| 制品 | 唯一回答的问题 | 严禁写 |
+| Lane 文档 | 唯一回答的问题 | 严禁写 |
 | :--- | :--- | :--- |
-| `vision.md` | 为什么做、给谁、做什么范围、什么时候发 | 功能能力、NFR 数字、AI 方案、技术架构 |
-| `stories.md` | 用户视角的场景与故事 | 系统视角规则、业务规则细节 |
-| `requirements.md` | 系统应做哪些功能 | 行为契约、技术选型、AI 详细方案、UI 文案 |
-| `nfr.md` | 系统属性的目标值是多少 | 功能行为、实现策略 |
-| `acceptance.md` | 怎样算达标 | 需求叙述、测试执行步骤、实现方案 |
-| `product-design.md` | 产品层的设计约束（原型 / IA / 交互） | 表结构、API 字段、技术架构 |
-| `risks.md` | 产品视角的不确定性和缓解 | 工程实施风险细节、技术解决方案 |
-| `rollout.md` | 怎么发布、监控、回滚、客服 | 工程部署细节、代码级监控 |
-| `glossary.md` | 术语是什么意思 | 需求流程、架构方案 |
-| `ai-spec.md` | 为什么用 AI、怎么用、怎么评、怎么兜底 | 具体模型品牌、Prompt 话术、代码实现 |
-| `architecture.md` | 系统级边界和共享机制 | capability 内部实现 |
-| `adr.md` | 哪些关键决策被选择、为什么 | 业务规则、普通任务 |
-| `quality-attributes.md` | 非功能目标如何通过架构策略保障 | 重新定义目标值 |
-| `proposal.md` | 本次工程 change 启动原因、改什么、影响什么 | PD 需求、架构正文、内部实现细节 |
-| `specs/**/*.md` | capability 对外行为契约 | 业务背景、架构选型、任务清单 |
-| `design.md` | capability 内部怎么实现 | 系统级架构、需求目标 |
-| `tasks.md` | 怎么实施、怎么验证 | 新方案、新需求 |
-| `test-cases.md` | 怎么测 | 验收标准重述、实测结果 |
-| `test-evidence.md` | 实际跑了什么、结果如何 | 用例步骤重述、标准改写 |
+| `prd.md` | 为什么做、给谁、做什么功能、什么算达标、术语、怎么上线 | 跨 capability 架构方案、ADR 取舍、内部实现细节、行为契约 GIVEN/WHEN/THEN |
+| `prototype/` | 产品长什么样、怎么交互（可运行原型） | 后端架构、表结构、API 字段 |
+| `architecture.md` | 系统怎么分层、跨服务怎么集成、关键决策为什么这么选 | 需求目标、capability 内部实现、测试步骤 |
+| `dev.md` | 单个 change 怎么实现、内部怎么设计、要做哪些任务 | 系统级架构、需求目标重述、行为契约 |
+| `specs/<cap>/spec.md` | capability 对外行为契约 | 业务背景、架构选型、任务清单 |
+| `test.md` | 怎么测、实际跑了什么、结果如何 | 验收标准重述、需求改写 |
 
 ## 易混边界
 
-### `vision.md` vs `requirements.md`
+### `prd.md` 需求段 vs `architecture.md`
 
-| 维度 | `vision.md` | `requirements.md` |
+| 维度 | `prd.md`（功能需求 / 非功能 / 验收） | `architecture.md` |
 | :--- | :--- | :--- |
-| 视角 | 业务决策：为什么做、给谁、做哪些 | 系统视角：要实现哪些功能 |
-| 颗粒度 | 一个版本 / 一条业务线 | 单条功能能力 |
-| 内容 | VISION / GOAL / PERSONA / SCOPE / MILE | REQ-FN/ALG/SEC/DOC |
-| 谁先写 | 先 | 后（引用 vision 的范围与目标） |
+| 视角 | 业务/产品：要实现哪些功能、什么算达标 | 系统级：跨 capability 怎么分层、怎么集成 |
+| 颗粒度 | 单条功能能力 / 验收判据 | 系统边界 / 集成拓扑 / 决策 |
+| 内容 | `VISION/GOAL/PERSONA/SCEN/REQ-*/ACC-*/GLOSS` | `ARCH-* / ADR-*` |
+| 谁先写 | 先 | 后（引用 prd 的 `REQ-*` / `ACC-*`） |
 
 判断口诀：
-- 影响"做不做、做到哪、给谁做"的决策，归 `vision.md`。
-- "做这个具体功能"的能力描述，归 `requirements.md`。
+- "做这个功能、什么算达标"的事实，归 `prd.md`。
+- "系统怎么分层、跨服务怎么调、关键取舍为什么这么定"，归 `architecture.md`。
 
-### `requirements.md` vs `ai-spec.md`
+### `architecture.md` vs `dev.md` vs `specs/<cap>/spec.md`
 
-| 维度 | `requirements.md` | `ai-spec.md` |
-| :--- | :--- | :--- |
-| 装什么 | AI 类功能的能力描述 + AI-Boundary 概要 | AI 方案详细规约（框架 / 模型 / 数据 / 评估 / 护栏） |
-| 关系 | 上游 | 引用并扩展 |
-
-判断口诀：
-- "用户能用 AI 做什么"，归 `requirements.md`。
-- "为什么用 AI、用什么数据训、达到什么评估指标、失败怎么办"，归 `ai-spec.md`。
-
-### `product-design.md` vs `architecture.md` vs `design.md`
-
-| 维度 | `product-design.md` | `architecture.md` | `design.md` |
+| 维度 | `architecture.md` | `dev.md` | `specs/<cap>/spec.md` |
 | :--- | :--- | :--- | :--- |
-| 视角 | 产品层（信息 + 交互） | 系统级（跨 capability） | capability 内部 |
-| 内容 | 原型 / IA / loading-空-错 / 集成点 / 已知约束 | 系统分层、共享接口、降级、安全、可观测 | 内部 API、数据结构、状态流、错误处理 |
-| 主笔 | PD | 架构师 | 开发 |
+| 视角 | 系统级（跨 capability） | capability 内部实现 | capability 对外行为契约 |
+| 内容 | 系统分层、集成拓扑、`ARCH-*` / `ADR-*`、全局降级 / 安全 / 可观测 | 方案（引上游 ID）、内部 mermaid 数据流 + 关键决策、`- [ ]` 任务 | `### Requirement:` + `#### Scenario:` GIVEN/WHEN/THEN |
+| 主笔 | 架构师 | 开发 | 开发 |
 
 判断口诀：
-- "信息怎么组织、用户看到什么"，归 `product-design.md`。
-- "系统怎么分层、跨系统怎么调用"，归 `architecture.md`。
-- "单个 capability 内部怎么实现"，归 `design.md`。
+- "系统怎么分层、跨系统怎么集成、关键决策为什么"，归 `architecture.md`。
+- "单个 change 内部怎么实现、要做哪些任务"，归 `dev.md`。
+- "这个 capability 对外承诺什么行为（含 fallback）"，归 `specs/<cap>/spec.md`。
 
-### `acceptance.md` vs `ai-spec.md EVAL-*`
+### `prd.md` 验收门禁 ACC-* vs `prd.md` 上线段 ROLL/ALERT-*
 
-| 维度 | `acceptance.md` | `ai-spec.md EVAL-*` |
+| 维度 | `prd.md` 5 验收门禁 `ACC-*` | `prd.md` 7 上线 `ROLL-* / ALERT-*` |
 | :--- | :--- | :--- |
-| 装什么 | 上线门禁（功能 + 性能 + 准确率 + fallback） | AI 持续运营评估（在线 / 回归 / 类别级 / 节奏） |
-| 时机 | 上线前必过 | 上线后持续监督 |
+| 装什么 | 上线前必过的门禁（功能 + 性能 + 准确率 + fallback） | 上线灰度策略、上线后埋点与告警阈值 |
+| 时机 | 上线前必过 | 上线及上线后持续监督 |
 
 判断口诀：
-- 上线前必须达标的指标，归 `acceptance.md`。
-- 上线后持续监督的指标和回归阈值，归 `ai-spec.md` 的 `EVAL-*`。
+- 上线前必须达标的判据，归 `ACC-*`。
+- 上线后持续监督的埋点与阈值，归 `ROLL-*` / `ALERT-*`。
 
-### `risks.md` vs `proposal.md` 风险段
+### `prd.md` 验收门禁 ACC-* vs `test.md` 测试用例 TC-*
 
-| 维度 | `risks.md` | `proposal.md` 风险段 |
-| :--- | :--- | :--- |
-| 视角 | 产品层（价值 / 可用性 / 可行性 / 商业可行性） | 工程层（架构耦合 / 性能预算 / 数据迁移） |
-| 时间窗 | 立项到生命周期 | 本次工程 change |
-
-判断口诀：
-- 产品视角的 4 类风险，归 `risks.md`。
-- 单次工程变更的实施风险，归 `proposal.md`。
-
-### `acceptance.md` vs `test-cases.md`
-
-| 维度 | `acceptance.md` | `test-cases.md` |
+| 维度 | `prd.md` `ACC-*` | `test.md` `TC-*` |
 | :--- | :--- | :--- |
 | 视角 | PD：什么算通过 | 测试：怎样验证 |
-| 内容 | predicate、target、dataset、measurement | 前置条件、步骤、数据、预期、执行方式 |
-| 下游关系 | 验收事实源 | 引用 `ACC-*` 后设计测试 |
+| 内容 | 断言判据、目标值、样例 | 前置条件、步骤、数据、预期、执行方式 |
+| 下游关系 | 验收事实源 | 引用 `ACC-*` / scenario 后设计测试 |
+
+判断口诀：
+- "什么算达标"，归 `prd.md` 的 `ACC-*`。
+- "怎样验证它达标了"，归 `test.md` 的 `TC-*`。
 
 ## 禁止重复清单
 
 ```text
-[ ] vision.md 不出现功能能力描述、NFR 数字、AI 模型方案。
-[ ] stories.md 不写系统规则,只写用户视角场景与故事。
-[ ] requirements.md 不出现完整 GIVEN/WHEN/THEN、表名、接口字段、AI 模型方案。
-[ ] nfr.md 是唯一非功能目标值来源,架构层不重写目标值。
-[ ] acceptance.md 不复述需求正文,只写 predicate、样例、验证方法。
-[ ] product-design.md 不出现表结构、API 字段、视觉规范。
-[ ] risks.md 是产品视角风险,工程实施风险归 proposal.md。
-[ ] rollout.md 不写代码级监控实现,只写埋什么、阈值多少。
-[ ] glossary.md 是术语唯一事实源,其他制品只引用 GLOSS-*。
-[ ] ai-spec.md 不指定具体模型品牌或版本,品牌选型归 adr.md。
-[ ] architecture.md 不写 capability 内部实现。
-[ ] design.md 不重写 architecture 中的共享接口和全局决策。
-[ ] proposal.md 不复述需求和架构,只引用上游 ID。
-[ ] specs/**/*.md 不写业务背景,只写行为契约。
-[ ] test-cases.md 不重写 ACC-* predicate。
-[ ] test-evidence.md 不修改通过标准。
+[ ] prd.md 不出现跨 capability 架构方案、ADR 取舍过程、内部实现细节、行为契约 GIVEN/WHEN/THEN。
+[ ] prd.md 6 术语是术语唯一事实源，其它文档只引用 GLOSS-*。
+[ ] prd.md 4 非功能是唯一非功能目标值来源，架构层不重写目标值。
+[ ] prd.md 5 验收门禁只写断言判据、样例、验证方法，不复述需求正文。
+[ ] prototype/ 不承载后端架构、表结构、API 字段。
+[ ] architecture.md 不写 capability 内部实现，不重述需求目标。
+[ ] architecture.md 是 ARCH-*/ADR-* 唯一事实源，dev 不重写共享接口和全局决策。
+[ ] dev.md 不复述需求和架构，只引用上游 ID（REQ-*/ACC-*/ARCH-*/ADR-*）。
+[ ] specs/<cap>/spec.md 不写业务背景，只写行为契约（含 happy + fallback）。
+[ ] test.md 不重写 ACC-* 判据，不修改通过标准。
 ```
 
 ## 引用语法规范
 
-推荐统一写在 front-matter：
+下游在文件顶部 frontmatter 用 `trace.upstream`，以工作区根相对全路径指向上游文件；正文引用上游 ID，不重写上游内容。
 
 ```yaml
 trace:
   upstream:
-    - openspec/changes/nlp-command-intake-pd/vision.mdx#VISION-001
-    - openspec/changes/nlp-command-intake-pd/requirements.mdx#REQ-FN-NLP-001
-    - openspec/changes/nlp-command-intake-pd/acceptance.mdx#ACC-NLP-LATENCY
-    - openspec/changes/nlp-command-intake-pd/ai-spec.mdx#GUARD-001
-    - openspec/changes/nlp-command-intake-arch/architecture.mdx#ARCH-010
-    - openspec/changes/nlp-command-intake-arch/adr.mdx#ADR-001
+    - openspec/changes/nlp-command-intake-pd/prd.md       # 引 VISION-001 / REQ-FN-NLP-001 / ACC-NLP-LATENCY / GLOSS-*
+    - openspec/changes/nlp-command-intake-arch/architecture.md  # 引 ARCH-010 / ADR-001
 ```
+
+正文引用对应 ID（`VISION-001` / `REQ-FN-NLP-001` / `ACC-NLP-LATENCY` / `ARCH-010` / `ADR-001` 等）。
 
 不允许：
 
@@ -196,18 +171,50 @@ trace:
 "和之前实现一致"
 ```
 
+## 分档（change-type）= lane 级开关
+
+SSoT 的归属不变，但每次 change 按分档决定**启用哪几条 lane**（取代旧「19 制品 × 5 档」矩阵）：
+
+| 档 | 启用的 lane 文档 |
+| :--- | :--- |
+| xs | 仅 `dev.md` |
+| s | `prd.md` + `dev.md`+`spec` + `test.md`（原型选填） |
+| tech | `architecture.md` + `dev.md`+`spec` + `test.md`（无 PD） |
+| m | 全 lane（`prd.md`+原型 + `architecture.md` + `dev.md`+`spec` + `test.md`） |
+| l | 同 m，校验最严 |
+
+分档决策树（是否改外部行为 / 跨业务线 / 跨子模块 / 1 天内…）与升降档规则保留，见[敏捷分档](agile-tiers.md)。
+
+## 校验：flow 模式
+
+`config.yaml` 设 `aiko.validation.mode: flow`：从宽校验，只守「制品齐全 + trace 闭环 + 场景质量 + 顺序」，不卡单个制品的内部格式。
+
+- **关掉**格式类校验器（entity-schema / perf-budget 等）。
+- **保留**流转类校验器：
+  - matrix（按分档检查该启用的 lane 文档齐全）
+  - trace 引用闭环（`trace.upstream` 可机器解析、ID 存在）
+  - scenario-quality（`specs/<cap>/spec.md` 场景质量，含 fallback）
+  - coverage（`ACC-*` ↔ `TC-*` 覆盖）
+  - 顺序（PD → arch → dev → test）
+
+## 归档晋升
+
+`openspec archive --group <feat>` → PD / arch / dev / test 一起 merge 进 `openspec/specs/` 基线，并把本次 change 移入 `changes/archive/`。
+
 ## Review Checklist
 
 ```text
-[ ] 制品只回答自己的核心问题。
-[ ] 上游事实只通过 ID 引用。
-[ ] 下游有真实延伸,而不是复述。
-[ ] trace.upstream 可机器解析。
+[ ] 每条 lane 只回答自己的核心问题。
+[ ] 上游事实只通过 ID 引用，不复述。
+[ ] 下游有真实延伸，而不是复述。
+[ ] trace.upstream 用工作区根相对全路径，可机器解析。
 [ ] approved ID 未被重命名。
-[ ] 所有 AI 能力都有可测试降级路径 (ACC-*-FALLBACK + GUARD-*)。
-[ ] AI 类制品声明"不调用公网 LLM/API/SaaS"。
-[ ] 训练集与评估集严格隔离。
+[ ] 所有 AI 能力都有可测试的手动降级路径（ACC-*-FALLBACK + spec fallback scenario）。
+[ ] 声明"不调用公网 LLM/API/SaaS"，数据不出企业内网。
+[ ] 性能预算达标；中文实体 UTF-8 NFC。
 ```
+
+> 硬约束（来自 [AGENTS.md](../AGENTS.md)，任何标准都保留、勿删）：中文优先；AI 必须有手动降级；不调公网 LLM/API/SaaS；数据不出企业内网；性能预算；中文实体 UTF-8 NFC。
 
 ## 相关文档
 

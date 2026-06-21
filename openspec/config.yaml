@@ -4,6 +4,8 @@ schema: spec-driven
 # 详见 OpenSpec-1.3.1/src/aiko/README.md 与 docs/agile-tiers.md。
 aiko:
   enabled: true
+  validation:
+    mode: flow                    # flow=流转为中心(制品齐+trace+顺序,不卡格式) | strict=严格(默认)
   archive:
     requireReview: false          # true=归档前强制 status 检查 / false=跳过(默认宽松)
     groupByNaming: true           # 按 *-pd/*-test/*-arch 命名自动识别关联包
@@ -40,6 +42,15 @@ aiko:
     defaultGitPath: saas-trunk
 
   workflowProfiles:
+    feature-m:
+      tier: m
+      packages: [pd, arch, dev, test]
+      bundle: at-dor
+      sections: [impl, tdd, e2e-gen, e2e-run, evidence]
+      tests: [unit, change-e2e, integration, release]
+      gates: [validate, pipeline, ci-e2e]
+      ready-at: merge-to-main
+      archive: group
     new-feature-s:
       tier: s
       packages: [pd, test, dev]

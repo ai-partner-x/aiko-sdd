@@ -1,0 +1,9 @@
+schema: pd-driven
+change-type: m
+scale: medium
+created: 2026-06-21
+summary: 异步报表导出 — PRD（新格式：整体 PRD + 原型工程）
+references: []
+status: draft
+status-source: local
+workflowProfile: feature-m

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>下载中心 · 原型</title>
+<style>
+  body{font-family:system-ui,"Microsoft YaHei";margin:0;background:#f6f7f9;color:#1f2329}
+  header{background:#fff;border-bottom:1px solid #e5e6eb;padding:14px 24px;font-weight:600}
+  .wrap{max-width:880px;margin:24px auto;background:#fff;border:1px solid #e5e6eb;border-radius:8px}
+  .bar{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #f0f1f3}
+  button{background:#165dff;color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:12px 18px;text-align:left;border-bottom:1px solid #f0f1f3}
+  th{color:#86909c;font-weight:500}
+  .s{padding:2px 8px;border-radius:10px;font-size:12px}
+  .queued{background:#f2f3f5;color:#86909c}.gen{background:#e8f3ff;color:#165dff}
+  .ok{background:#e8ffea;color:#00b42a}.exp{background:#fef3e6;color:#ff7d00}
+  a{color:#165dff;text-decoration:none}
+</style></head>
+<body>
+<header>下载中心 · Download Center　<span style="color:#86909c;font-weight:400;font-size:13px">原型（REQ-FN-EXPORT-002/003）</span></header>
+<div class="wrap">
+  <div class="bar"><div style="font-weight:600">我的导出任务</div><button>+ 新建导出</button></div>
+  <table>
+    <thead><tr><th>报表</th><th>格式</th><th>状态</th><th>大小</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr><td>销售月报</td><td>xlsx</td><td><span class="s ok">可下载</span></td><td>8.2 MB</td><td><a href="#">下载</a></td></tr>
+      <tr><td>库存明细</td><td>pdf</td><td><span class="s gen">生成中 62%</span></td><td>—</td><td>—</td></tr>
+      <tr><td>用户行为</td><td>xlsx</td><td><span class="s queued">排队中</span></td><td>—</td><td>—</td></tr>
+      <tr><td>财务对账</td><td>xlsx</td><td><span class="s exp">已过期</span></td><td>—</td><td style="color:#c9cdd4">已清理</td></tr>
+    </tbody>
+  </table>
+</div>
+</body></html>

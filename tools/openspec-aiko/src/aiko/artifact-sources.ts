@@ -161,6 +161,16 @@ export function artifactExistsInChange(
   const generatesMap = buildGeneratesMap(schemaName, projectRoot);
   const canonical = generatesMap.get(artifactId) ?? defaultGeneratesForArtifact(artifactId);
 
+  // 目录型制品(generates 以 / 结尾,如 prototype/): 目录存在且非空即视为存在。
+  if (canonical.endsWith('/')) {
+    const dir = path.join(changeDir, canonical);
+    try {
+      return fs.statSync(dir).isDirectory() && fs.readdirSync(dir).length > 0;
+    } catch {
+      return false;
+    }
+  }
+
   if (artifactOutputExists(changeDir, canonical)) {
     return true;
   }

@@ -1,0 +1,7 @@
+schema: test-driven
+change-type: m
+scale: medium
+summary: 异步报表导出 — 测试（整体文档）
+references: []
+status: draft
+workflowProfile: feature-m
