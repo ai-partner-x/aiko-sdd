@@ -427,7 +427,7 @@ async function collectAppendSources(
     const sourceFile = path.join(memberDir, name);
     try {
       await fs.access(sourceFile);
-      const targetRel = name.endsWith('.md') ? `${name.slice(0, -3)}.mdx` : name;
+      const targetRel = name.replace(/\.mdx$/, '.md');
       results.push({ sourceFile, targetRel });
     } catch {
       // not present in this change package
