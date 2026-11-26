@@ -137,6 +137,20 @@ export function defaultGeneratesForArtifact(artifactId: string): string {
   return `${artifactId}.mdx`;
 }
 
+/** prd 的 frontmatter 是否有 prototype: 引用（引用共享原型基座，不在本包放 prototype/）。 */
+function changeHasPrototypeReference(changeDir: string): boolean {
+  for (const name of ['prd.md', 'prd.mdx']) {
+    try {
+      const text = fs.readFileSync(path.join(changeDir, name), 'utf-8');
+      const fm = text.match(/^---\n([\s\S]*?)\n---/);
+      if (fm && /^prototype:\s*\S/m.test(fm[1])) { return true; }
+    } catch {
+      // 文件不存在则继续
+    }
+  }
+  return false;
+}
+
 /**
  * 检查 change 目录下制品是否存在（读 schema generates，含 glob）。
  */
@@ -165,10 +179,17 @@ export function artifactExistsInChange(
   if (canonical.endsWith('/')) {
     const dir = path.join(changeDir, canonical);
     try {
-      return fs.statSync(dir).isDirectory() && fs.readdirSync(dir).length > 0;
+      if (fs.statSync(dir).isDirectory() && fs.readdirSync(dir).length > 0) {
+        return true;
+      }
     } catch {
-      return false;
+      // 落到引用模型判定
     }
+    // prototype 引用模型：无本地 prototype/ 时，prd frontmatter 有 prototype: 引用也算存在（引用共享 kit，保 SSOT）。
+    if (artifactId === 'prototype' && changeHasPrototypeReference(changeDir)) {
+      return true;
+    }
+    return false;
   }
 
   if (artifactOutputExists(changeDir, canonical)) {

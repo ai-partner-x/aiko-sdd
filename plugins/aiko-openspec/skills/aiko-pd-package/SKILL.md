@@ -142,6 +142,8 @@ trace:
 
 门禁 predicate,**←REQ**,给**可断言的判据 + 例子**。AI 项目必含至少一条 `ACC-*-FALLBACK`。
 
+> **页面效果里能断言的,搬进这里成 ACC**,别只留在原型:空态/错误态文案、必填与格式校验、分页条数、列表排序、关键交互后的可见结果等。这样代码生成有规范可依、测试有判据可验。纯美学(圆角/阴影/微动效)才留给原型 + design tokens,不进 ACC。
+
 ```markdown
 ## 5. 验收门禁
 
@@ -186,13 +188,54 @@ parse_latency_p95_ms > 5000 持续 5 分钟 → 企业内网告警通道。
 触发条件 / 一键回退步骤 / 责任人 / 回退后数据补偿。
 ```
 
-## prototype/:完整前端工程
+## prototype/:前端原型(引用共享基座或包内自带)
 
-m / l 档必出,s 档选填。在 PD 包内建 `prototype/` 子目录,放**可直接运行的前端工程**(html / react / vue 三选一),覆盖关键场景(SCEN-*)的交互、loading / 空 / 错三态。`prd.md` 的 frontmatter `prototype:` 指向该目录。
+m / l 档必出,s 档选填。**可直接运行的前端工程**(html / react / vue 三选一),构建成**自包含 html**(react/vue 用 vite + vite-plugin-singlefile 把 JS/CSS 全内联、离线可渲染),覆盖关键场景(SCEN-*)的交互、loading / 空 / 错三态。
+
+> **定位:原型 = 视觉参考(效果图),不是契约、不是生产代码。** 它表达「页面长什么样 / 怎么交互」,供架构/开发/测试**看图理解**,**不被代码生成复用为源码**(PM 产出、不达生产标准)。spec 本就描述不了页面效果——别让它描述;"页面效果"分三层、各归各位:
+> - **① 行为(做什么)** → §5 ACC / 下游 Scenario(**规范契约**,代码读它定对错)。凡**可断言**的页面规则——空态文案、错误态、必填/格式校验、分页条数、列表排序、关键交互后的可见结果——都**升级成 ACC**,别只躺在原型里。
+> - **② 视觉参考(长什么样)** → 本节原型 `@kit/<page>.html`(**non-normative**):布局、交互观感、页面结构。给人/AI 看,不抄。
+> - **③ 视觉规范(用什么样式)** → design-system / tokens(**持久视觉 SSOT**,原型与生产**共用同一份**):间距/色板/字阶/组件语义。原型与生产对齐视觉靠共用 tokens,不靠复用原型实现——这才是"原型与代码同一份"的正确粒度。
+
+**两种组织方式(SSOT 优先)**:
+- **引用共享基座(推荐)**:原型工程放在**工作区根** `prototype-kit/`,各 change **引用**不复制。`prd.md` frontmatter 写 `prototype: prototype-kit/dist` + `prototype-kit-version: <ver>`(钉版本),正文用 `<PrototypeFrame src="@kit/<page>.html" height="440" />`(`@kit/` = 工作区根 `prototype-kit/dist/`)。design-system / 页面是单一事实源,迭代在 kit 里用 git 演进,change 之间不再各存一份副本。**归档时引擎自动定格**:把引用的 html 快照进归档包 `prototype/`、`@kit/` 与 frontmatter 改写成 `./prototype/<page>.html`,归档包自包含、可独立查阅(`group-archive` 的 freeze 步)。
+- **包内自带副本**:小项目 / 无共享基座时,直接在 PD 包内建 `prototype/`,frontmatter `prototype: ./prototype`,src 用 `./prototype/<page>.html`。
+
+**单页 vs 多页(配置开关)**:
+- **单页**:整套原型一个 `index.html`(页内导航),frontmatter `prototype:` 指整套即可,正文可不写 `<PrototypeFrame>`。
+- **多页**(推荐用于多功能):每个功能页构建成一个 `<page>.html`(如 `list.html` / `edit.html`),复用同一套 design-system 组件。`prd.md` 的**每个功能节内**用内联 `<PrototypeFrame>` 嵌该功能对应页面 —— 对应「每功能 = 业务逻辑 + 交互逻辑 + 原型页」。
 
 - 中文优先;界面文案、占位、错误提示用中文(NFC 规范化)。
 - 原型只演示**产品交互**,不实现真实后端 / 不连公网服务。
 - AI 相关交互必须演示**手动降级路径**(AI 不可用 → 表单兜底)。
+- react/vue 原型按「离线沙盒」写:不连 CDN/API、数据 mock、**不用 `BrowserRouter`**(srcdoc 无真实 URL,用 state 或 `MemoryRouter`/`HashRouter`)、不做代码分割(singlefile 不支持懒加载 chunk);改完 `npm run build` 才看得到预览更新。
+
+## design-system / 组件晋升(promote)
+
+**组件不预建,从原型里"长出来"。** tokens 第 0 步先行(唯一硬视觉 SSOT,禁裸值、强制引 `--ds-*`);组件按「用一次就建、用两次留意、第三次才抽」演进 —— 这条演进轨道叫 **promote(晋升)**:把原型里临时手搓、被验证过的 UI 模式,提炼成 `design-system` 里的正式组件。
+
+**registry.json = 晋升状态的 SSOT。** 放 `prototype-kit/design-system/registry.json`(或 `prototype-kit/src/design-system/registry.json`),登记每个组件/UI 模式的状态。aiko IDE 扩展读它,在「设计系统」树视图按三态分组、`pending`/`candidate` 节点显示 🚀 一键 promote。
+
+```jsonc
+{
+  "version": "0.1.0",
+  "components": [
+    // file 相对 prototype-kit/;usedBy 为复用它的原型页名
+    { "name": "Button", "status": "promoted", "file": "src/design-system/Button.tsx", "usedBy": ["list","edit"], "promotedAt": "2026-06-01" },
+    { "name": "ArticleCard", "status": "pending",   "usedBy": ["list","edit"], "note": "复用 2 次,命中 Rule of Three,够格抽取" },
+    { "name": "TagFilterBar", "status": "candidate", "usedBy": ["list"], "note": "暂用 1 次,先观察" }
+  ]
+}
+```
+
+**三态与判定(Rule of Three):**
+- **`candidate`(候选)**:刚手搓出来的临时 UI 块,先登记、等复用。手搓时也**必须引 `--ds-*` token**(留干净接口,日后好抽)。
+- **`pending`(待 promote)**:命中**任一**扳机即够格,系统/人翻成此态 —— ① 同一模式被 **≥2** 个原型页 / change 复用;② 其结构被 **≥1** 条 ACC 依赖;③ 视觉连续两个 change 未改(已稳定)。
+- **`promoted`(已 promote)**:已抽进 `design-system`,成正式组件。之后所有页面(含 code-gen)**引用它**,不再各自手搓。
+
+**晋升 = 发起一次 AI 提取(不是只改标记)。** IDE 里点 🚀 → 扩展组装结构化 prompt + 把原型页/tokens/registry 当上下文,交给 **aiko agent** 真抽取,执行四步:① 从原型页扒出重复 JSX,抽到 `design-system/components/<Name>.tsx`;② 样式全绑 `--ds-*` token(禁裸值);③ bump `prototype-kit-version`;④ 各原型页改成 `import` 正式组件;⑤ **最后**由 agent 把 registry 该组件标 `promoted`。**产出当 PR 一样 review**(AI 可能抽错边界);registry 被写回后「设计系统」树自动刷新。
+
+> 最致命的风险是 **promote 永不发生**(评审过了没人回头抽 → 组件库停滞、视觉漂移)。所以把 `pending` 标在 IDE 眼前、一键可发起;并设 design-system owner 负责定期审计候选清单。
 
 ## 校验(validation.mode: flow)
 

@@ -1,0 +1,7 @@
+schema: test-driven
+change-type: m
+scale: medium
+summary: 站内公告 — 测试
+references: []
+status: archived
+workflowProfile: feature-m

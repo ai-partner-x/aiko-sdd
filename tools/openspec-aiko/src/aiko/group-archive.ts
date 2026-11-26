@@ -586,6 +586,14 @@ export async function executeGroupArchive(
     const dest = path.join(archiveBase, sub);
     await fs.rename(member.dir, dest);
 
+    // 归档即冻结: 把 prd 引用的共享原型 html 快照进本包 prototype/，引用改写为 ./prototype/<file>，
+    // 使归档自包含(SSOT 引用模型 → 归档后定格)。非 PD 包(无 prd)自动 no-op。
+    try {
+      await freezePrototypeRefs(dest, projectRoot);
+    } catch {
+      // 冻结失败不阻断归档
+    }
+
     // 更新 status 为 archived
     const metaPath = path.join(dest, '.openspec.yaml');
     try {
@@ -619,6 +627,116 @@ export async function executeGroupArchive(
  * - 单角色 → role 名(pm / dev / test / arch)
  * - 多 dev 包 → dev-<去前缀的名字>
  */
+/** 路径存在性(promises 版)。 */
+async function pathExists(p: string): Promise<boolean> {
+  try {
+    await fs.access(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 归档即冻结: 将归档包(memberDir)内 prd 引用的共享原型 html 复制进 memberDir/prototype/，
+ * 并把引用(frontmatter `prototype:` + 正文 `<PrototypeFrame src=...>`)改写为 ./prototype/<file>。
+ * 引用模型(SSOT)在 change 阶段共享 prototype-kit；归档时定格快照，使归档包自包含、可独立查阅。
+ * @returns 冻结的 html 数量(0 表示无原型引用或非 PD 包)。
+ */
+async function freezePrototypeRefs(memberDir: string, projectRoot: string): Promise<number> {
+  // 1. 定位 prd 文件
+  let prdFile = '';
+  for (const name of ['prd.md', 'prd.mdx']) {
+    const p = path.join(memberDir, name);
+    if (await pathExists(p)) {
+      prdFile = p;
+      break;
+    }
+  }
+  if (!prdFile) return 0;
+
+  let text = await fs.readFile(prdFile, 'utf-8');
+  const protoDir = path.join(memberDir, 'prototype');
+  let frozen = 0;
+
+  // src → 绝对路径(@kit/ 指共享 kit dist；相对优先 memberDir 再回退 projectRoot)
+  const resolveSrc = (src: string): string => {
+    if (src.startsWith('@kit/')) {
+      return path.join(projectRoot, 'prototype-kit', 'dist', src.slice(5));
+    }
+    if (path.isAbsolute(src)) return src;
+    return path.resolve(projectRoot, src);
+  };
+
+  // 复制单个 html → prototype/<base>，返回归档内相对路径
+  const freezeFile = async (abs: string): Promise<string | null> => {
+    if (!(await pathExists(abs))) return null;
+    try {
+      const stat = await fs.stat(abs);
+      if (!stat.isFile()) return null;
+      const base = path.basename(abs);
+      await fs.mkdir(protoDir, { recursive: true });
+      await fs.copyFile(abs, path.join(protoDir, base));
+      frozen++;
+      return `./prototype/${base}`;
+    } catch {
+      return null;
+    }
+  };
+
+  // 2. 正文 <PrototypeFrame src="..."> 逐个改写
+  const tags = text.match(/<PrototypeFrame\b[^>]*>/g) ?? [];
+  for (const tag of tags) {
+    const m = tag.match(/src=(["'])([^"']+)\1/);
+    if (!m) continue;
+    const src = m[2];
+    if (src.startsWith('./prototype/')) continue; // 已是本地快照
+    const local = path.resolve(memberDir, src);
+    const abs = (await pathExists(local)) ? local : resolveSrc(src);
+    const rel = await freezeFile(abs);
+    if (!rel) continue;
+    const newTag = tag.replace(/src=(["'])[^"']+\1/, `src="${rel}"`);
+    text = text.replace(tag, newTag);
+  }
+
+  // 3. frontmatter prototype: 引用(目录→拷全部 html；单文件→拷该文件)
+  const fmMatch = text.match(/^---\n([\s\S]*?)\n---/);
+  if (fmMatch) {
+    const protoLine = fmMatch[1].match(/^prototype:\s*([^\n#]+?)\s*(?:#.*)?$/m);
+    if (protoLine) {
+      const val = protoLine[1].trim().replace(/^["']|["']$/g, '');
+      if (val && !val.startsWith('./prototype')) {
+        const abs = resolveSrc(val);
+        if (await pathExists(abs)) {
+          const stat = await fs.stat(abs);
+          if (stat.isDirectory()) {
+            await fs.mkdir(protoDir, { recursive: true });
+            for (const e of await fs.readdir(abs)) {
+              if (e.endsWith('.html')) {
+                await fs.copyFile(path.join(abs, e), path.join(protoDir, e));
+                frozen++;
+              }
+            }
+          } else {
+            await freezeFile(abs);
+          }
+          // frontmatter 引用统一改写为本地目录(整行替换，保留行内注释格式，避免吃掉 # 前空格致 YAML 误读)
+          text = text.replace(
+            /^prototype:[^\n]*/m,
+            'prototype: ./prototype          # 归档已定格快照(原引用共享 kit)'
+          );
+        }
+      }
+    }
+  }
+
+  if (frozen > 0) {
+    await fs.writeFile(prdFile, text);
+    console.log(`  冻结原型: ${frozen} 个 html → ${path.basename(memberDir)}/prototype/`);
+  }
+  return frozen;
+}
+
 function roleSubdir(member: GroupedChange, all: GroupedChange[]): string {
   if (member.role !== 'dev') return member.role;
   const devCount = all.filter(c => c.role === 'dev').length;

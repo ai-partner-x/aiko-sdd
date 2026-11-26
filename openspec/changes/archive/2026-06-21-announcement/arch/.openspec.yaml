@@ -1,0 +1,7 @@
+schema: arch-driven
+change-type: m
+scale: medium
+summary: 站内公告 — 系统架构
+references: []
+status: archived
+workflowProfile: feature-m

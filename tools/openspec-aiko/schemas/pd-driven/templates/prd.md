@@ -5,7 +5,8 @@ change-type: <xs|s|tech|m|l>
 scale: <small|medium|large>
 status: draft
 owner: 产品.<姓名>
-prototype: ./prototype          # 原型工程（html/react/vue）路径或 URL
+prototype: prototype-kit/dist   # 原型基座产物目录。推荐【引用】工作区根共享 kit（SSOT，不复制；正文用 @kit/<page>.html）；也可写 ./prototype 在包内自带副本。归档时引用会自动定格快照
+prototype-kit-version: 0.1.0    # （引用模式）钉住所基于的 kit 版本，归档可复现
 ---
 
 # PRD · <名称>
@@ -23,8 +24,14 @@ prototype: ./prototype          # 原型工程（html/react/vue）路径或 URL
 **SCEN-002 异常**：<失败/降级路径>
 
 ## 3. 功能需求
+> 原型两种引用法：**单页**只在 frontmatter 写 `prototype:` 指整套；**多页**则每个功能节内用 `<PrototypeFrame src="..." height="440" />` 嵌该功能对应页面（如下）。每个功能写「业务逻辑 + 交互逻辑 + 原型」。
+> src 三选一：`@kit/<page>.html`（**推荐**，引用工作区根 `prototype-kit/dist`，SSOT 不复制，迭代在 kit 里 git 演进）｜`./prototype/<page>.html`（包内自带副本）｜工作区根相对路径。归档时 `@kit/` 与共享引用会被**自动定格**进归档包 `prototype/` 并改写为 `./prototype/<page>.html`。
+
 ### REQ-FN-<模块>-001 <名> · `P0`
-<一句话需求>。验收 → **ACC-<…>** ｜ 非目标：<…>
+**业务逻辑**：<系统应做什么，一句话>。验收 → **ACC-<…>** ｜ 非目标：<…>
+**交互逻辑**：<关键交互；边界态 加载 / 空 / 错误 / 降级>
+**原型**：
+<PrototypeFrame src="@kit/<page>.html" height="440" />
 
 ## 4. 非功能需求
 | ID | 类别 | 目标 | 验收 |

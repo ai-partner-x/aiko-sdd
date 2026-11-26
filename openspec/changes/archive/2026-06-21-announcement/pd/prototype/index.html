@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>公告中心 · 原型</title>
+<style>
+  body{font-family:system-ui,"Microsoft YaHei";margin:0;background:#f6f7f9;color:#1f2329}
+  header{background:#fff;border-bottom:1px solid #e5e6eb;padding:14px 24px;font-weight:600}
+  .layout{max-width:920px;margin:24px auto;display:grid;grid-template-columns:340px 1fr;gap:16px}
+  .card{background:#fff;border:1px solid #e5e6eb;border-radius:8px;overflow:hidden}
+  .ttl{padding:14px 18px;border-bottom:1px solid #f0f1f3;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .badge{background:#165dff;color:#fff;font-size:12px;border-radius:10px;padding:1px 8px}
+  ul{list-style:none;margin:0;padding:0}
+  li{padding:13px 18px;border-bottom:1px solid #f0f1f3;cursor:pointer}
+  li.unread{background:#f3f7ff;border-left:3px solid #165dff;padding-left:15px}
+  li.read{color:#86909c}
+  li.active{background:#e8f3ff}
+  .row{display:flex;justify-content:space-between;align-items:center}
+  .name{font-weight:500}
+  li.read .name{font-weight:400}
+  .dot{width:7px;height:7px;border-radius:50%;background:#165dff;display:inline-block;margin-right:6px}
+  .time{font-size:12px;color:#86909c;margin-top:4px}
+  .tag{font-size:12px;color:#86909c}
+  .detail{padding:22px 24px}
+  .detail h2{margin:0 0 6px;font-size:18px}
+  .meta{font-size:13px;color:#86909c;margin-bottom:16px}
+  .meta span{margin-right:14px}
+  .body{font-size:14px;line-height:1.8}
+  .act{margin-top:22px;padding-top:16px;border-top:1px solid #f0f1f3}
+  button{background:#165dff;color:#fff;border:0;padding:8px 16px;border-radius:6px;cursor:pointer}
+  .hint{font-size:12px;color:#c9cdd4;text-align:center;padding:10px}
+</style></head>
+<body>
+<header>公告中心 · Announcement Center　<span style="color:#86909c;font-weight:400;font-size:13px">原型（SCEN-001 发布→查看→已读 ｜ REQ-FN-ANN-002/003）</span></header>
+<div class="layout">
+
+  <div class="card">
+    <div class="ttl">我的公告　<span class="badge">未读 2</span></div>
+    <ul>
+      <li class="unread active"><div class="row"><span class="name"><span class="dot"></span>系统维护通知</span><span class="tag">运营</span></div><div class="time">生效 2026-06-21 22:00 · 全体用户</div></li>
+      <li class="unread"><div class="row"><span class="name"><span class="dot"></span>618 活动上线</span><span class="tag">运营</span></div><div class="time">生效 2026-06-18 10:00 · 活跃用户</div></li>
+      <li class="read"><div class="row"><span class="name">账号安全升级</span><span class="tag">风控</span></div><div class="time">已读 · 2026-06-15</div></li>
+      <li class="read"><div class="row"><span class="name">客户端 v3.2 发布</span><span class="tag">产品</span></div><div class="time">已读 · 2026-06-10</div></li>
+    </ul>
+    <div class="hint">未读优先排序，未读项高亮（ACC-ANN-002）</div>
+  </div>
+
+  <div class="card detail">
+    <h2>系统维护通知</h2>
+    <div class="meta"><span>发布人：运营.示例</span><span>生效时间：2026-06-21 22:00</span><span>目标人群：全体用户</span></div>
+    <div class="body">
+      为提升服务稳定性，平台将于 <b>2026-06-21 22:00 — 23:00</b> 进行例行维护。维护期间部分功能可能短暂不可用，数据不受影响，请提前保存进行中的工作。<br><br>
+      给您带来的不便敬请谅解。如有疑问请联系在线客服。
+    </div>
+    <div class="act">
+      <button>标记已读</button>
+      <span style="font-size:12px;color:#86909c;margin-left:12px">阅读后自动标记已读，幂等不重复计数（ACC-ANN-003）</span>
+    </div>
+  </div>
+
+</div>
+</body></html>
